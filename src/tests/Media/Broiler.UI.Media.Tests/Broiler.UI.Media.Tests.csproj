@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Broiler.UI.Media.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Broiler.UI\Broiler.UI.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Abstractions\Media\Broiler.UI.MediaCard\Broiler.UI.MediaCard.csproj" />
+    <ProjectReference Include="..\..\..\Abstractions\Media\Broiler.UI.MediaStage\Broiler.UI.MediaStage.csproj" />
+    <ProjectReference Include="..\..\..\Abstractions\Media\Broiler.UI.MediaTransport\Broiler.UI.MediaTransport.csproj" />
+    <ProjectReference Include="..\..\..\Abstractions\Media\Broiler.UI.TileGrid\Broiler.UI.TileGrid.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Commands\Broiler.UI.Button.Stage\Broiler.UI.Button.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Media\Broiler.UI.MediaCard.Stage\Broiler.UI.MediaCard.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Media\Broiler.UI.MediaStage.Stage\Broiler.UI.MediaStage.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Media\Broiler.UI.MediaTransport.Stage\Broiler.UI.MediaTransport.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Media\Broiler.UI.TileGrid.Stage\Broiler.UI.TileGrid.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Layout\Broiler.UI.Panel.Stage\Broiler.UI.Panel.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Shell\Broiler.UI.Window.Stage\Broiler.UI.Window.Stage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Broiler.UI.MediaTransport.Stage</RootNamespace>
+    <AssemblyName>Broiler.UI.MediaTransport.Stage</AssemblyName>
+    <PackageId>Broiler.UI.MediaTransport.Stage</PackageId>
+    <Description>Stage ten-foot OSD media transport bar implementation for Broiler.UI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Broiler.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Commands\Broiler.UI.Button.Stage\Broiler.UI.Button.Stage.csproj" />
+    <ProjectReference Include="..\..\Content\Broiler.UI.Label.Stage\Broiler.UI.Label.Stage.csproj" />
+    <ProjectReference Include="..\..\ValueAndSelection\Broiler.UI.Slider.Stage\Broiler.UI.Slider.Stage.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\Commands\Broiler.UI.Button\Broiler.UI.Button.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\Content\Broiler.UI.Label\Broiler.UI.Label.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\Media\Broiler.UI.MediaTransport\Broiler.UI.MediaTransport.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\ValueAndSelection\Broiler.UI.Slider\Broiler.UI.Slider.csproj" />
+    <ProjectReference Include="..\..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+  </ItemGroup>
+
+</Project>

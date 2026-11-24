@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Broiler.UI.Stage.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Foundation\Broiler.UI\Broiler.UI.csproj" />
+    <ProjectReference Include="..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Commands\Broiler.UI.Button.Stage\Broiler.UI.Button.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Commands\Broiler.UI.Menu.Stage\Broiler.UI.Menu.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Commands\Broiler.UI.ToggleButton.Stage\Broiler.UI.ToggleButton.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Content\Broiler.UI.ImageView.Stage\Broiler.UI.ImageView.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Content\Broiler.UI.Label.Stage\Broiler.UI.Label.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Content\Broiler.UI.ProgressBar.Stage\Broiler.UI.ProgressBar.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Layout\Broiler.UI.Panel.Stage\Broiler.UI.Panel.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Layout\Broiler.UI.ScrollView.Stage\Broiler.UI.ScrollView.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Shell\Broiler.UI.Dialog.Stage\Broiler.UI.Dialog.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Shell\Broiler.UI.Window.Stage\Broiler.UI.Window.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\Text\Broiler.UI.Edit.Stage\Broiler.UI.Edit.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\ValueAndSelection\Broiler.UI.ComboBox.Stage\Broiler.UI.ComboBox.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\ValueAndSelection\Broiler.UI.ListView.Stage\Broiler.UI.ListView.Stage.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Stage\ValueAndSelection\Broiler.UI.Slider.Stage\Broiler.UI.Slider.Stage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

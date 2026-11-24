@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Broiler.UI.ProgressBar.Stage</RootNamespace>
+    <AssemblyName>Broiler.UI.ProgressBar.Stage</AssemblyName>
+    <PackageId>Broiler.UI.ProgressBar.Stage</PackageId>
+    <Description>Stage distance-legible progress bar implementation for Broiler.UI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Broiler.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Abstractions\Content\Broiler.UI.ProgressBar\Broiler.UI.ProgressBar.csproj" />
+    <ProjectReference Include="..\..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+  </ItemGroup>
+
+</Project>

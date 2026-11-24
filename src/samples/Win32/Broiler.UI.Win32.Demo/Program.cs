@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Broiler.Native.Windows;
 using Broiler.UI.Standard;
 
 namespace Broiler.UI.Win32.Demo;
@@ -11,7 +12,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        _ = SetProcessDpiAwarenessContext(new IntPtr(-4)); // PER_MONITOR_AWARE_V2, best effort.
+        _ = WindowNative.SetProcessDpiAwarenessContext(new IntPtr(-4)); // PER_MONITOR_AWARE_V2, best effort.
 
         // Apply the palette before the control tree is built; standard controls
         // capture their role colors at construction. Choose via CLI flag
@@ -25,7 +26,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox(IntPtr.Zero, ex.ToString(), "Broiler.UI Win32 Demo", MbIconError | MbOk);
+            WindowNative.MessageBox(IntPtr.Zero, ex.ToString(), "Broiler.UI Win32 Demo", MbIconError | MbOk);
             return 1;
         }
     }
@@ -63,11 +64,4 @@ internal static class Program
 
     private const uint MbOk = 0x00000000;
     private const uint MbIconError = 0x00000010;
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetProcessDpiAwarenessContext(IntPtr dpiContext);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int MessageBox(IntPtr hwnd, string text, string caption, uint type);
 }

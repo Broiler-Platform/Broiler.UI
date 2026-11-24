@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Broiler.UI.Menu.Stage</RootNamespace>
+    <AssemblyName>Broiler.UI.Menu.Stage</AssemblyName>
+    <PackageId>Broiler.UI.Menu.Stage</PackageId>
+    <Description>Stage ten-foot modal action-sheet menu implementation for Broiler.UI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Broiler.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Abstractions\Commands\Broiler.UI.Menu\Broiler.UI.Menu.csproj" />
+    <ProjectReference Include="..\..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+  </ItemGroup>
+
+</Project>

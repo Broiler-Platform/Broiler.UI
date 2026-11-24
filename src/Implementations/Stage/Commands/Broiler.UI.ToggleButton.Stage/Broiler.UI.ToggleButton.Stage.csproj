@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Broiler.UI.ToggleButton.Stage</RootNamespace>
+    <AssemblyName>Broiler.UI.ToggleButton.Stage</AssemblyName>
+    <PackageId>Broiler.UI.ToggleButton.Stage</PackageId>
+    <Description>Stage ten-foot toggle pill button implementation for Broiler.UI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Broiler.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.UI.Button.Stage\Broiler.UI.Button.Stage.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\Commands\Broiler.UI.Button\Broiler.UI.Button.csproj" />
+    <ProjectReference Include="..\..\..\..\Abstractions\Commands\Broiler.UI.ToggleButton\Broiler.UI.ToggleButton.csproj" />
+    <ProjectReference Include="..\..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Broiler.UI.Panel.Stage</RootNamespace>
+    <AssemblyName>Broiler.UI.Panel.Stage</AssemblyName>
+    <PackageId>Broiler.UI.Panel.Stage</PackageId>
+    <Description>Stage ten-foot stack, dock, and overlay panel implementation for Broiler.UI.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Broiler.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Abstractions\Layout\Broiler.UI.Panel\Broiler.UI.Panel.csproj" />
+    <ProjectReference Include="..\..\..\..\Foundation\Broiler.UI.Stage\Broiler.UI.Stage.csproj" />
+  </ItemGroup>
+
+</Project>

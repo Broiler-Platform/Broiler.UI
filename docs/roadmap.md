@@ -27,6 +27,38 @@ acceptance). It is not published, and no pull request exists for it.
   semantics across StandardMenu, Edit, and RichEdit. Separator painting and
   spacing are already shared; the remaining phases are proposed.
 
+## Cloud and network locations in Open and Save
+
+**Status:** Proposed. Let applications open, save, and save back to ordinary
+document files in OneDrive and Google Drive through their public APIs.
+
+1. **Extend the file dialog in Broiler.UI.Shell.** Reuse its asynchronous listing
+   pattern from `IUiFileDialogDirectoryProvider`. Add an optional storage provider
+   for browsing or invoking a service picker, opening a read stream, and committing
+   a save. Return a handle with an opaque item ID scoped to its provider and
+   account, so subsequent saves target the same file. Keep `SelectedPath` available
+   for local callers. Use a local adapter to cover disk, mounted shares, and sync
+   folders where the host exposes them as paths.
+2. **Connect OneDrive first.** Let the host register an optional Microsoft Graph
+   adapter. Use MSAL with delegated `Files.ReadWrite` for Open and Save, reusing
+   cached authorization and prompting in the system browser when required. Keep
+   account selection, disconnect, and protected token storage in the host. Start
+   with an injected `HttpClient` or the provider SDK. Broiler.Net's current
+   transport serves browser Fetch and cookie policy. Revisit shared networking
+   there if the adapters need common transport behavior. [Graph files](https://learn.microsoft.com/en-us/graph/api/drive-get?view=graph-rest-1.0),
+   [MSAL desktop sign-in](https://learn.microsoft.com/entra/identity-platform/scenario-desktop-acquire-token-interactive).
+3. **Add Google Drive.** Use Google OAuth and Picker with `drive.file` for files
+   created by or explicitly shared with the app. Validate choosing a Save As folder
+   and reopening the saved file under that scope before committing to the dialog
+   flow. Defer native Google Docs export and broader Drive browsing.
+   [Google Picker for desktop](https://developers.google.com/workspace/drive/picker/guides/desktop-mobile-picker),
+   [Drive API scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
+
+For the first desktop release, verify Open, Save As, and Save back for each
+provider, including cancellation, expired sign-in, interrupted uploads, and
+conflicting edits. Keep the document marked unsaved until the provider confirms
+the write. Evaluate direct WebDAV and browser-host support after the desktop flow.
+
 ## Remove temporary host and Graphics integration
 
 - Migrate remaining Writer/demo users of `StandardLegacyGraphicsInputAdapter` to

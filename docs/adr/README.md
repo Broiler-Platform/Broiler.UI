@@ -48,3 +48,4 @@ Broiler.UI decisions, not product decisions: the product context is in
 | [0033](0033-scrollbar-theme-roles-and-a-drop-down-arrow-that-grows-with-the-font.md) | Scrollbar theme roles, and a drop-down arrow that grows with the font |
 | [0034](0034-unread-dot-on-the-selection-list-frame-and-ring-over-its-bar-and-form-ring-room.md) | The unread dot on the selection, the list's frame and ring over its bar, room for rings and feedback in forms, and a scroll stop that follows the view as arranged |
 | [0035](0035-printing-host-capability-print-dialog-and-preview.md) | Printing: a host capability, an owner-drawn print dialog, and a preview that replays pages |
+| [0036](0036-stage-design-family-and-media-controls.md) | Stage design family, 2D spatial navigation, and media controls |

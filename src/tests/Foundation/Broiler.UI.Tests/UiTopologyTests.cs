@@ -14,6 +14,7 @@ public sealed class UiTopologyTests
         "Commands",
         "Content",
         "Layout",
+        "Media",
         "Shell",
         "Text",
         "ValueAndSelection",
@@ -62,12 +63,38 @@ public sealed class UiTopologyTests
     }
 
     [Fact]
+    public void Stage_Implementation_Projects_Mirror_Matching_Abstractions()
+    {
+        string componentRoot = FindComponentRoot();
+        string[] violations = UiProjects()
+            .Where(static project => project.RelativePath.StartsWith("src/Implementations/Stage/", StringComparison.Ordinal))
+            .Select(project =>
+            {
+                string category = project.RelativePath.Split('/')[3];
+                string abstractionName = project.Name[..^".Stage".Length];
+                string expected = $"src/Abstractions/{category}/{abstractionName}/{abstractionName}.csproj";
+                return File.Exists(Path.Combine(componentRoot, expected.Replace('/', Path.DirectorySeparatorChar)))
+                    ? null
+                    : $"{project.RelativePath} has no matching abstraction at {expected}";
+            })
+            .Where(static violation => violation is not null)
+            .Cast<string>()
+            .OrderBy(static violation => violation, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Empty(violations);
+    }
+
+    [Fact]
     public void Abstraction_Projects_Do_Not_Reference_Standard_Implementations()
     {
         string[] violations = UiProjects()
             .Where(static project => project.RelativePath.StartsWith("src/Abstractions/", StringComparison.Ordinal))
             .SelectMany(static project => ProjectReferences(project)
-                .Where(static reference => reference.ResolvedRelativePath.StartsWith("src/Implementations/Standard/", StringComparison.Ordinal))
+                .Where(static reference =>
+                    reference.ResolvedRelativePath.StartsWith("src/Implementations/", StringComparison.Ordinal) ||
+                    reference.ResolvedRelativePath.StartsWith("src/Foundation/Broiler.UI.Standard/", StringComparison.Ordinal) ||
+                    reference.ResolvedRelativePath.StartsWith("src/Foundation/Broiler.UI.Stage/", StringComparison.Ordinal))
                 .Select(reference => $"{project.RelativePath} references implementation {reference.RawInclude}"))
             .OrderBy(static violation => violation, StringComparer.Ordinal)
             .ToArray();
@@ -112,12 +139,12 @@ public sealed class UiTopologyTests
                 ? null
                 : $"{relativePath} is a demo project outside {SamplesPrefix}";
 
-        if (name is "Broiler.UI" or "Broiler.UI.Standard")
+        if (name is "Broiler.UI" or "Broiler.UI.Standard" or "Broiler.UI.Stage")
             return relativePath.StartsWith("src/Foundation/", StringComparison.Ordinal)
                 ? null
                 : $"{relativePath} is a foundation project outside src/Foundation/";
 
-        if (name is "Broiler.UI.All")
+        if (name is "Broiler.UI.All" or "Broiler.UI.Stage.All")
             return relativePath.StartsWith("src/Bundles/", StringComparison.Ordinal)
                 ? null
                 : $"{relativePath} is a bundle project outside src/Bundles/";
@@ -129,6 +156,9 @@ public sealed class UiTopologyTests
 
         if (name.EndsWith(".Standard", StringComparison.Ordinal))
             return ValidateCategorizedRuntimeProject(relativePath, "src/Implementations/Standard/", 3, "standard implementation");
+
+        if (name.EndsWith(".Stage", StringComparison.Ordinal))
+            return ValidateCategorizedRuntimeProject(relativePath, "src/Implementations/Stage/", 3, "stage implementation");
 
         if (name.StartsWith("Broiler.UI.", StringComparison.Ordinal))
             return ValidateCategorizedRuntimeProject(relativePath, "src/Abstractions/", 2, "abstraction");

@@ -19,6 +19,7 @@
   <ItemGroup>
     <PackageReference Include="Broiler.Graphics" />
     <PackageReference Include="Broiler.Graphics.Windows" />
+    <PackageReference Include="Broiler.Native.Windows" />
     <PackageReference Include="Broiler.Input.Camera.Windows" />
     <PackageReference Include="Broiler.Input.Microphone.Windows" />
   </ItemGroup>

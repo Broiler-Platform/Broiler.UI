@@ -333,7 +333,32 @@ public sealed class UiSession : IDisposable
     /// Controls opt in. A text editor draws its ring whenever it has focus, because there the ring
     /// says where typing will go; a toolbar button consults this first.
     /// </remarks>
+    private UiFocusVisibilityPolicy _focusVisibilityPolicy;
     public bool IsFocusVisible { get; private set; } = true;
+
+    /// <summary>
+    /// Policy governing whether pointer or touch input hides keyboard focus rings.
+    /// Defaults to <see cref="UiFocusVisibilityPolicy.Auto"/>; ten-foot / stage sessions set
+    /// <see cref="UiFocusVisibilityPolicy.Always"/> so focus remains visible at viewing distance.
+    /// </summary>
+    public UiFocusVisibilityPolicy FocusVisibilityPolicy
+    {
+        get => _focusVisibilityPolicy;
+        set
+        {
+            ThrowIfDisposed();
+            if (_focusVisibilityPolicy == value)
+                return;
+
+            _focusVisibilityPolicy = value;
+            if (value == UiFocusVisibilityPolicy.Always && !IsFocusVisible)
+            {
+                IsFocusVisible = true;
+                if (FocusedElement is not null)
+                    Invalidate(FocusedElement, UiInvalidationKind.Render);
+            }
+        }
+    }
 
     public bool DispatchInput(UiInputEvent input)
     {
@@ -383,6 +408,9 @@ public sealed class UiSession : IDisposable
             // Unknown says nothing about how the user is driving, so it changes nothing.
             _ => null,
         };
+
+        if (_focusVisibilityPolicy == UiFocusVisibilityPolicy.Always)
+            return;
 
         if (visible is not { } resolved || resolved == IsFocusVisible)
             return;
