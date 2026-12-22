@@ -34,6 +34,9 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     }
 
     private int _highlightedIndex = -1;
+    // The first item the open list shows. It follows the highlight and the wheel, so every item can be reached.
+    private int _firstVisibleIndex;
+    private double _wheelRemainder;
     private int _openSelectedIndex = -1;
     private UiElement? _focusBeforeOpen;
     private BColor _background = StandardControlPaint.Surface;
@@ -212,6 +215,28 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
             ? finalRect.Bottom
             : Math.Max(0, finalRect.Top - popupHeight);
         PopupBounds = new BRect(finalRect.Left, popupTop, finalRect.Width, popupHeight).Intersect(new BRect(0, 0, Session?.Host.ViewportSize.Width ?? finalRect.Right, Session?.Host.ViewportSize.Height ?? popupTop + popupHeight));
+        ScrollTo(_firstVisibleIndex);
+    }
+
+    /// <summary>How many items the list has room for: fewer than <see cref="UiComboBox.MaxDropDownItems"/> where the window cuts it short.</summary>
+    private int VisibleItemCount => Math.Max(1, (int)(PopupBounds.Height / Math.Max(1, ItemHeight) + 0.001));
+
+    private void ScrollTo(int index)
+    {
+        index = Math.Clamp(index, 0, Math.Max(0, Items.Count - VisibleItemCount));
+        if (_firstVisibleIndex == index)
+            return;
+
+        _firstVisibleIndex = index;
+        Invalidate(UiInvalidationKind.Render);
+    }
+
+    /// <summary>Highlights an item and scrolls the list no further than it takes to show it.</summary>
+    private void Highlight(int index)
+    {
+        _highlightedIndex = index;
+        ScrollTo(Math.Min(index, Math.Max(_firstVisibleIndex, index - VisibleItemCount + 1)));
+        Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     /// <summary>
@@ -267,9 +292,23 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         return input.Kind switch
         {
             UiInputEventKind.PointerButton => HandlePointerButton(input),
+            UiInputEventKind.PointerWheel => HandleWheel(input),
             UiInputEventKind.KeyboardKey => HandleKeyboard(input),
             _ => false,
         };
+    }
+
+    private bool HandleWheel(UiInputEvent input)
+    {
+        if (!IsDropDownOpen || input.WheelAxis != MouseWheelAxis.Vertical)
+            return false;
+
+        // Three rows a notch. A precision touchpad reports fractions of one, which gather until they make a row.
+        _wheelRemainder += input.WheelDeltaNotches * 3;
+        int rows = (int)_wheelRemainder;
+        _wheelRemainder -= rows;
+        ScrollTo(_firstVisibleIndex - rows);
+        return true;
     }
 
     public bool CommitHighlighted()
@@ -299,7 +338,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
 
         if (IsDropDownOpen && PopupBounds.Contains(input.Position))
         {
-            int index = (int)Math.Floor((input.Position.Y - PopupBounds.Top) / Math.Max(1, ItemHeight));
+            int index = _firstVisibleIndex + (int)Math.Floor((input.Position.Y - PopupBounds.Top) / Math.Max(1, ItemHeight));
             if ((uint)index < (uint)Items.Count)
             {
                 _highlightedIndex = index;
@@ -344,16 +383,14 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
-            _highlightedIndex = Math.Min(Items.Count - 1, Math.Max(0, _highlightedIndex + 1));
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            Highlight(Math.Min(Items.Count - 1, Math.Max(0, _highlightedIndex + 1)));
             return true;
         }
         if (IsKey(input, BVirtualKey.Up, "Up"))
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
-            _highlightedIndex = Math.Max(0, _highlightedIndex - 1);
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            Highlight(Math.Max(0, _highlightedIndex - 1));
             return true;
         }
 
@@ -366,7 +403,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         _openSelectedIndex = SelectedIndex;
         if (!OpenDropDown())
             return false;
-        _highlightedIndex = SelectedIndex >= 0 ? SelectedIndex : 0;
+        Highlight(Math.Max(0, SelectedIndex));
         Session?.SetFocus(this);
         Session?.CaptureInput(this);
         return true;
@@ -387,10 +424,10 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         StandardControlPaint.FillRounded(context.RenderList, PopupBounds, PopupBackground, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, PopupBounds, BorderColor, CornerRadius, 1);
         context.RenderList.PushClip(PopupBounds);
-        int visible = Math.Min(Items.Count, MaxDropDownItems);
-        for (int index = 0; index < visible; index++)
+        int end = Math.Min(Items.Count, _firstVisibleIndex + MaxDropDownItems);
+        for (int index = _firstVisibleIndex; index < end; index++)
         {
-            BRect itemRect = new(PopupBounds.Left, PopupBounds.Top + index * ItemHeight, PopupBounds.Width, ItemHeight);
+            BRect itemRect = new(PopupBounds.Left, PopupBounds.Top + (index - _firstVisibleIndex) * ItemHeight, PopupBounds.Width, ItemHeight);
             bool highlighted = index == _highlightedIndex;
             if (highlighted)
                 context.RenderList.FillRect(StandardControlPaint.Inset(itemRect, 2), SelectedBackground);

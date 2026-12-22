@@ -3,6 +3,10 @@ using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
+using Broiler.Graphics.Windowing;
+using Broiler.Input;
+using Broiler.Input.Keyboard;
+using Broiler.Input.Mouse;
 using Broiler.UI.ComboBox;
 using Broiler.UI.ComboBox.Standard;
 
@@ -93,6 +97,89 @@ public sealed class ComboBoxControlTests
         BRenderCommand.DrawText second = Assert.Single(renderList.Commands.OfType<BRenderCommand.DrawText>(), command => command.Text.Text == "Two");
         Assert.True(second.Origin.Y >= comboBox.PopupBounds.Top + comboBox.ItemHeight, "The second row starts below the first.");
         Assert.True(second.Origin.Y + BTextMeasurer.GetLineHeight(comboBox.Font) <= comboBox.PopupBounds.Bottom, "The second row's text fits its row.");
+    }
+
+    [Theory]
+    [InlineData(400)] // room for all eight rows
+    [InlineData(130)] // the window cuts the list to three and a half rows
+    public void The_List_Scrolls_So_That_The_Highlighted_Item_Can_Always_Be_Seen(double windowHeight)
+    {
+        using UiSession session = AttachLong(out StandardComboBox comboBox, windowHeight);
+        Assert.True(session.DispatchInput(Key(BVirtualKey.Down)));
+        AssertHighlightCanBeSeen(session, comboBox, expected: 0);
+
+        for (int index = 1; index < 20; index++)
+        {
+            session.DispatchInput(Key(BVirtualKey.Down));
+            AssertHighlightCanBeSeen(session, comboBox, index);
+        }
+
+        session.DispatchInput(Key(BVirtualKey.Down));
+        AssertHighlightCanBeSeen(session, comboBox, expected: 19);
+        for (int index = 18; index >= 0; index--)
+        {
+            session.DispatchInput(Key(BVirtualKey.Up));
+            AssertHighlightCanBeSeen(session, comboBox, index);
+        }
+    }
+
+    [Fact]
+    public void The_List_Opens_At_The_Selected_Item()
+    {
+        using UiSession session = AttachLong(out StandardComboBox comboBox);
+        comboBox.SelectIndex(15);
+
+        session.DispatchInput(Key(BVirtualKey.Enter));
+        AssertHighlightCanBeSeen(session, comboBox, expected: 15);
+
+        session.DispatchInput(Key(BVirtualKey.Escape));
+        comboBox.SelectIndex(2);
+        session.DispatchInput(Key(BVirtualKey.Enter));
+        AssertHighlightCanBeSeen(session, comboBox, expected: 2);
+    }
+
+    [Fact]
+    public void The_Wheel_Scrolls_An_Open_List_And_A_Click_Picks_The_Item_Under_The_Pointer()
+    {
+        using UiSession session = AttachLong(out StandardComboBox comboBox);
+        double x = comboBox.Bounds.Left + 5;
+        // A closed box leaves the wheel to whatever contains it.
+        Assert.False(session.DispatchInput(Wheel(x, comboBox.Bounds.Top + 5, notches: -1)));
+
+        session.DispatchInput(PointerDown(x, comboBox.Bounds.Top + 5));
+        session.RenderFrame();
+        BRect popup = comboBox.PopupBounds;
+        Assert.False(session.DispatchInput(Wheel(x, popup.Top + 5, notches: -1, MouseWheelAxis.Horizontal)));
+        Assert.True(session.DispatchInput(Wheel(x, popup.Top + 5, notches: -1)));
+        Assert.Equal(Enumerable.Range(3, 8).Select(ItemText), ListedTexts(session, comboBox));
+
+        session.DispatchInput(PointerDown(x, popup.Top + (1.5 * comboBox.ItemHeight)));
+        Assert.Equal(4, comboBox.SelectedIndex);
+        Assert.False(comboBox.IsDropDownOpen);
+
+        // It stops at either end of the list.
+        session.DispatchInput(PointerDown(x, comboBox.Bounds.Top + 5));
+        session.DispatchInput(Wheel(x, popup.Top + 5, notches: -100));
+        Assert.Equal(Enumerable.Range(12, 8).Select(ItemText), ListedTexts(session, comboBox));
+        session.DispatchInput(Wheel(x, popup.Top + 5, notches: 100));
+        Assert.Equal(Enumerable.Range(0, 8).Select(ItemText), ListedTexts(session, comboBox));
+
+        // A precision touchpad sends a notch in small parts.
+        for (int part = 0; part < 8; part++)
+            session.DispatchInput(Wheel(x, popup.Top + 5, notches: -0.125));
+        Assert.Equal(Enumerable.Range(3, 8).Select(ItemText), ListedTexts(session, comboBox));
+    }
+
+    [Fact]
+    public void A_Scrolled_List_Has_No_Gap_After_Its_Items_Are_Replaced_By_Fewer()
+    {
+        using UiSession session = AttachLong(out StandardComboBox comboBox);
+        session.DispatchInput(Key(BVirtualKey.Enter));
+        session.DispatchInput(Wheel(comboBox.Bounds.Left + 5, comboBox.PopupBounds.Top + 5, notches: -100));
+
+        comboBox.SetItems(Enumerable.Range(0, 9).Select(index => new UiComboBoxItem("item-" + index, ItemText(index))));
+
+        Assert.Equal(Enumerable.Range(1, 8).Select(ItemText), ListedTexts(session, comboBox));
     }
 
     [Fact]
@@ -237,6 +324,56 @@ public sealed class ComboBoxControlTests
             _overlappingSibling.Arrange(new BRect(10, 34, 80, 48));
         }
     }
+
+    private static string ItemText(int index) => "Item " + index;
+
+    /// <summary>Twenty items, of which the list shows eight, in a box at the top of the window.</summary>
+    private static UiSession AttachLong(out StandardComboBox comboBox, double windowHeight = 400)
+    {
+        comboBox = new StandardComboBox { MaxDropDownItems = 8, SelectedBackground = Highlight };
+        comboBox.SetItems(Enumerable.Range(0, 20).Select(index => new UiComboBoxItem("item-" + index, ItemText(index))));
+        UiSession session = new StandardUiSessionBuilder()
+            .WithDispatcher(new ImmediateUiDispatcher())
+            .Build(new TestHost(new BSize(200, windowHeight)));
+        session.AddRoot(new WidthRoot(comboBox, 120));
+        session.RenderFrame();
+        session.SetFocus(comboBox);
+        return session;
+    }
+
+    private static readonly BColor Highlight = BColor.FromArgb(255, 1, 2, 3);
+
+    private static void AssertHighlightCanBeSeen(UiSession session, StandardComboBox comboBox, int expected)
+    {
+        Assert.Equal(expected, comboBox.HighlightedIndex);
+        BRenderList frame = session.RenderFrame();
+        BRect row = Assert.Single(frame.Commands.OfType<BRenderCommand.FillRect>(), command => command.Color == Highlight).Rect;
+        Assert.True(row.Top >= comboBox.PopupBounds.Top && row.Bottom <= comboBox.PopupBounds.Bottom, $"Item {expected} is highlighted at {row}, outside {comboBox.PopupBounds}.");
+        Assert.Contains(frame.Commands.OfType<BRenderCommand.DrawText>(), command =>
+            command.Text.Text == ItemText(expected) && row.Contains(command.Origin));
+    }
+
+    private static IEnumerable<string> ListedTexts(UiSession session, StandardComboBox comboBox) =>
+        [.. session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>()
+            .Where(command => comboBox.PopupBounds.Contains(command.Origin))
+            .Select(command => command.Text.Text)];
+
+    private static UiInputEvent Key(int virtualKey) =>
+        UiInputEvent.FromKeyboardKey(new KeyboardKeyEvent(
+            Header("keyboard"), KeyboardKey.FromName("VirtualKey:" + virtualKey), KeyboardKeyTransition.Down, KeyboardModifierState.None,
+            virtualKey, 0, 0, false, false, Source: InputEventSource.Synthetic));
+
+    private static UiInputEvent PointerDown(double x, double y) =>
+        UiInputEvent.FromMouseButton(new MouseButtonEvent(
+            Header("mouse"), InputPoint.ClientDeviceIndependentPixels(x, y), MouseButtons.Left, MouseButton.Left,
+            MouseButtonTransition.Down, InputEventSource.Synthetic));
+
+    private static UiInputEvent Wheel(double x, double y, double notches, MouseWheelAxis axis = MouseWheelAxis.Vertical) =>
+        UiInputEvent.FromMouseWheel(new MouseWheelEvent(
+            Header("mouse"), InputPoint.ClientDeviceIndependentPixels(x, y), MouseButtons.None, axis, notches, InputEventSource.Synthetic));
+
+    private static InputEventHeader Header(string id) =>
+        new(InputDeviceId.FromOpaqueValue(id), new InputTimestamp(1, TimeSpan.TicksPerSecond, "combo"), 1);
 
     /// <summary>Lays its one child out at a fixed width and the height the child asks for.</summary>
     private sealed class WidthRoot : UiElement
