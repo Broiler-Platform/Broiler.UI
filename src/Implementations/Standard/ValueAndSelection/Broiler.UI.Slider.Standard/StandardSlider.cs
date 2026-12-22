@@ -148,7 +148,7 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
         StandardControlPaint.StrokeRounded(context.RenderList, thumb, BorderColor, StandardControlPaint.PillRadius, 1);
 
         if (Session?.FocusedElement == this)
-            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.ControlRadius, 1);
+            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.GetTheme(this).ControlRadius, 1);
     }
 
     protected override bool OnInput(UiInputEvent input)

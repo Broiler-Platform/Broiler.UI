@@ -432,7 +432,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     private BColor ResolveBackground()
     {
         if (!IsEnabled)
-            return StandardControlPaint.SurfaceDisabled;
+            return StandardControlPaint.GetTheme(this).SurfaceDisabled;
         if (_isPressed)
             return PressedBackground;
         BColor toggledBackground = ToggleState switch

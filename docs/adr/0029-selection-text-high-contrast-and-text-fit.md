@@ -3,6 +3,11 @@
 **Status:** Proposed  
 **Date:** 2026-10-04
 
+> **Update (2026-12-21).** What a control looks up in the palette while it draws, such as the open fill of
+> an unthemed toolbar or the fill of a disabled button, now comes from the theme of its session, and from
+> the shared palette only in a session that has none. What a control takes when it is built still comes
+> from the shared palette.
+
 ## Context
 
 Broiler.Hosting builds a high-contrast palette from the user's Windows system colors

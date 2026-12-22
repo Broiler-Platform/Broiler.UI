@@ -453,7 +453,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     private BColor ResolveBackground()
     {
         if (!IsEnabled)
-            return StandardControlPaint.SurfaceDisabled;
+            return StandardControlPaint.GetTheme(this).SurfaceDisabled;
         if (IsDefault)
         {
             if (_isPressed)

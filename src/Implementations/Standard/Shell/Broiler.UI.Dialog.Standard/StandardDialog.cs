@@ -191,7 +191,8 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
             glyph,
             _chrome.HotPart == part,
             _chrome.PressedPart == part,
-            glyphColor);
+            glyphColor,
+            StandardControlPaint.GetTheme(this));
 
     private bool HandlePointerButton(UiInputEvent input)
     {

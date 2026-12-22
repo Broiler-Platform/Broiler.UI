@@ -184,7 +184,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         if (!Background.IsEmpty && Background.A > 0)
             context.RenderList.FillRect(Bounds, Background);
 
-        StandardControlPaint.FillRounded(context.RenderList, mark, StandardControlPaint.Surface, StandardControlPaint.PillRadius);
+        StandardControlPaint.FillRounded(context.RenderList, mark, StandardControlPaint.GetTheme(this).Surface, StandardControlPaint.PillRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, mark, border, StandardControlPaint.PillRadius, 1);
         if (IsChecked)
         {
@@ -208,7 +208,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         }
 
         if (Session?.FocusedElement == this)
-            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.ControlRadius, 1);
+            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.GetTheme(this).ControlRadius, 1);
     }
 
     protected override bool OnInput(UiInputEvent input)

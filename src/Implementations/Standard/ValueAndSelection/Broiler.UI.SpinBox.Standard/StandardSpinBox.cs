@@ -270,7 +270,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
 
     protected override void RenderCore(UiRenderContext context)
     {
-        BColor background = IsEnabled ? Background : StandardControlPaint.SurfaceDisabled;
+        BColor background = IsEnabled ? Background : StandardControlPaint.GetTheme(this).SurfaceDisabled;
         StandardControlPaint.FillRounded(context.RenderList, Bounds, background, CornerRadius);
 
         // The edit paints over this, so it has to know the fill it is sitting on. Its frame and ring are stripped

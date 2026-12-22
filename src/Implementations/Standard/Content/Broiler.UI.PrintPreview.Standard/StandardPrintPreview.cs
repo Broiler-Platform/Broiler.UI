@@ -139,7 +139,8 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
         if (Session?.FocusedElement == this)
         {
             BRect focus = new(Bounds.Left + 1, Bounds.Top + 1, Math.Max(0, Bounds.Width - 2), Math.Max(0, Bounds.Height - 2));
-            list.StrokeRect(focus, StandardControlPaint.Focus, StandardControlPaint.FocusRingThickness);
+            StandardThemeTokens theme = StandardControlPaint.GetTheme(this);
+            list.StrokeRect(focus, theme.FocusRing, theme.FocusRingThickness);
         }
     }
 

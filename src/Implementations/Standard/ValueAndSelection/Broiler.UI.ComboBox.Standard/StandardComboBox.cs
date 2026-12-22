@@ -259,7 +259,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
 
     protected override void RenderCore(UiRenderContext context)
     {
-        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.SurfaceDisabled, CornerRadius);
+        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.GetTheme(this).SurfaceDisabled, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, Bounds, BorderColor, CornerRadius, 1);
         double arrowScale = ArrowScale;
         double textTop = Bounds.Top + Math.Max(0, (Bounds.Height - BTextMeasurer.GetLineHeight(Font)) / 2);

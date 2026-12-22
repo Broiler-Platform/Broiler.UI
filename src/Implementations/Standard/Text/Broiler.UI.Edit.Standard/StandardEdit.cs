@@ -278,7 +278,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     protected override void RenderCore(UiRenderContext context)
     {
         BRect inner = GetInnerBounds();
-        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.SurfaceDisabled, CornerRadius);
+        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.GetTheme(this).SurfaceDisabled, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, Bounds, Session?.FocusedElement == this ? FocusRing : BorderColor, CornerRadius, Session?.FocusedElement == this ? 2 : 1);
 
         context.RenderList.PushClip(inner);
