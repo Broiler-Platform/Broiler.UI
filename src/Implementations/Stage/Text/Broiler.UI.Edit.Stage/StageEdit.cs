@@ -87,6 +87,9 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
             double.IsFinite(availableSize.Height) ? Math.Min(availableSize.Height, height) : height);
     }
 
+    // Editing ends in the first frame after focus has left, also when the edit has scrolled away by then.
+    protected override bool RenderWhenOutOfView => _isEditing;
+
     protected override void RenderCore(UiRenderContext context)
     {
         if (Bounds.IsEmpty)

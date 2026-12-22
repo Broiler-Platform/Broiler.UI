@@ -3,6 +3,11 @@
 **Status:** Proposed  
 **Date:** 2026-10-04
 
+> **Update (2026-12-21).** The clip a container reports through `GetClipBoundsForChild` now also decides
+> what is drawn: `UiElement.Render` skips an element that the clips of its ancestors hide. A container
+> must report the clip it really draws with. An element that draws outside its own box, or whose
+> `RenderCore` does work that cannot wait until it is shown, overrides `RenderWhenOutOfView`.
+
 ## Context
 
 Broiler.Mail's UI Automation acceptance (UI-09) and its acceptance run on 2026-10-02 found gaps

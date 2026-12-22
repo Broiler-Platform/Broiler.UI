@@ -115,6 +115,9 @@ public abstract class UiTooltip : UiWindow
         protected set => _tooltipBounds = value;
     }
 
+    // Drawn beside its target wherever its own box is, and opened by the first frame after its delay.
+    protected override bool RenderWhenOutOfView => true;
+
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=1; Fingerprint=TBF
     // Broiler-Falsified-If: calling Start while the tooltip is open leaves IsTooltipOpen true before the new delay has elapsed
     // Broiler-Human:        PENDING

@@ -16,6 +16,8 @@ public sealed class UiSession : IDisposable
     // the order they first changed.
     private readonly List<UiElement> _structureChanges = [];
     private int _structureBatchDepth;
+    // How many commands the last frame took, which the next one most likely needs again.
+    private int _lastCommandCount;
     private UiElement? _lastPointerTarget;
     private int _externalModalDepth;
     private bool _isDisposed;
@@ -295,7 +297,7 @@ public sealed class UiSession : IDisposable
         try
         {
             int initialInvalidationCount = _invalidations.Count;
-            BRenderList renderList = Host.CreateRenderList();
+            BRenderList renderList = Host.CreateRenderList(_lastCommandCount);
             var context = new UiRenderContext(renderList, this, Host);
 
             foreach (UiElement root in _roots)
@@ -307,6 +309,7 @@ public sealed class UiSession : IDisposable
             context.FlushDeferred();
 
             renderList.Validate();
+            _lastCommandCount = renderList.Count;
             Host.Present(renderList);
             if (initialInvalidationCount > 0)
                 _invalidations.RemoveRange(0, Math.Min(initialInvalidationCount, _invalidations.Count));

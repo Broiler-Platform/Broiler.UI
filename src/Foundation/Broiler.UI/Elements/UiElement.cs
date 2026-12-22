@@ -426,6 +426,15 @@ public abstract class UiElement : IDisposable, IUiFocusable
         _isArrangeValid = true;
     }
 
+    // How far outside its bounds an element may draw, such as a focus ring or a shadow, and still be drawn.
+    private const double DrawingMargin = 32;
+
+    /// <summary>
+    /// Draws the element and what is in it. An element that the clip of an ancestor hides, such as a row scrolled
+    /// out of a scroll view, is skipped, so a frame costs what can be seen and not what the tree holds. One that
+    /// has focus or shows an overlay, or contains one that does, is always drawn; see also
+    /// <see cref="RenderWhenOutOfView"/>.
+    /// </summary>
     public void Render(UiRenderContext context)
     {
         ThrowIfDisposed();
@@ -433,7 +442,53 @@ public abstract class UiElement : IDisposable, IUiFocusable
         if (Visibility != UiVisibility.Visible)
             return;
 
-        RenderCore(context);
+        bool isClipped = EnterClip(context);
+        if (IsInView(context))
+            RenderCore(context);
+        if (isClipped)
+            context.LeaveClip();
+    }
+
+    // EnterClip and IsInView keep rectangles out of Render's own stack frame: one held there leaves the CPU's
+    // wide registers in use while RenderCore runs, which made measuring text in it a fifth slower.
+    private bool EnterClip(UiRenderContext context)
+    {
+        if (Parent?.GetClipBoundsForChild(this) is not { } clip)
+            return false;
+
+        context.EnterClip(clip);
+        return true;
+    }
+
+    private bool IsInView(UiRenderContext context) =>
+        context.VisibleArea is not { } visible || HasSomethingToDrawIn(visible);
+
+    /// <summary>
+    /// Whether the element must be drawn even while an ancestor's clip hides its whole box: because it draws
+    /// somewhere else, like a tooltip beside its target, or because <see cref="RenderCore"/> does work that
+    /// cannot wait until the element is shown again. False unless overridden.
+    /// </summary>
+    protected virtual bool RenderWhenOutOfView => false;
+
+    // Descendants count too: a child may be arranged outside its parent's box, and one with an open popup
+    // draws that over the whole window.
+    private bool HasSomethingToDrawIn(BRect area)
+    {
+        if (Visibility != UiVisibility.Visible)
+            return false;
+
+        bool isOutside = Bounds.Right + DrawingMargin <= area.Left || Bounds.Left - DrawingMargin >= area.Right ||
+            Bounds.Bottom + DrawingMargin <= area.Top || Bounds.Top - DrawingMargin >= area.Bottom;
+        if (!isOutside || IsFocused || RenderWhenOutOfView || !OverlayBounds.IsEmpty)
+            return true;
+
+        foreach (UiElement child in _children)
+        {
+            if (child.HasSomethingToDrawIn(area))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -688,6 +743,10 @@ public abstract class UiElement : IDisposable, IUiFocusable
             child.Arrange(finalRect);
     }
 
+    /// <summary>
+    /// Draws the element. Not called while the element is out of view (see <see cref="Render"/>), so work that
+    /// every frame needs belongs elsewhere, or needs <see cref="RenderWhenOutOfView"/>.
+    /// </summary>
     protected virtual void RenderCore(UiRenderContext context)
     {
         foreach (UiElement child in _children)
@@ -708,7 +767,8 @@ public abstract class UiElement : IDisposable, IUiFocusable
     /// The rectangle this element clips <paramref name="child"/> to when it draws it, or null when
     /// it does not clip it. <see cref="GetVisibleBounds"/> intersects an element's bounds with the
     /// clip of every ancestor. A container that scrolls or crops its children, such as a scroll
-    /// view's viewport, overrides this so what it hides is not reported as on screen.
+    /// view's viewport, overrides this so what it hides is not reported as on screen, and is not
+    /// drawn (see <see cref="Render"/>).
     /// </summary>
     protected virtual BRect? GetClipBoundsForChild(UiElement child) => null;
 
