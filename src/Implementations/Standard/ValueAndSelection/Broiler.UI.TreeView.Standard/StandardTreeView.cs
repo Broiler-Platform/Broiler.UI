@@ -185,14 +185,24 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         FirstVisibleRow = Math.Min(FirstVisibleRow, LastPageStart);
 
         // How wide a row is shows only once it is drawn, so the sideways bar can
-        // appear on top of the row the user has just moved to.
+        // appear on top of rows that were just moved into view.
         if (HasHorizontalScrollbar && !hadHorizontalScrollbar)
-            UncoverFocusedRow(fullyVisibleBefore);
+            UncoverRows(fullyVisibleBefore);
     }
 
-    private void UncoverFocusedRow(int fullyVisibleBefore)
+    /// <summary>
+    /// Makes up for the room a sideways bar has just taken: a tree that was
+    /// scrolled to its end stays there, and the focused row stays in full view.
+    /// </summary>
+    private void UncoverRows(int fullyVisibleBefore)
     {
         int end = Math.Min(Rows.Count, FirstVisibleRow + fullyVisibleBefore);
+        if (FirstVisibleRow > 0 && end == Rows.Count)
+        {
+            FirstVisibleRow = LastPageStart;
+            return;
+        }
+
         for (int row = FirstVisibleRow + FullyVisibleRowCapacity; row < end; row++)
         {
             if (Rows[row].Id == FocusedNode)

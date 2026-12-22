@@ -28,15 +28,11 @@ public sealed class TreeViewScrollRangeTests
 
     /// <summary>How wide a row is shows only once it is drawn, and the bar that it brings takes room from the rows.</summary>
     [Theory]
-    [InlineData("End", 1)]
-    [InlineData("Down", 40)]
-    public void The_Sideways_Bar_Does_Not_Appear_On_Top_Of_The_Row_A_Key_Moved_To(string key, int times)
+    [InlineData("End", 1, 39)]
+    [InlineData("Down", 26, 25)]
+    public void The_Sideways_Bar_Does_Not_Appear_On_Top_Of_The_Row_A_Key_Moved_To(string key, int times, int wideRow)
     {
-        var source = new CountingTreeSource();
-        source.Add("/", [.. Enumerable.Range(0, 39).Select(index => $"/{index}")]);
-        source.Add("/", "/" + new string('w', 200));
-        using TreeScene scene = TreeStandardHarness.Create(source);
-        scene.Render();
+        using TreeScene scene = CreateWithAWideRow(wideRow);
         Assert.False(scene.Tree.HasHorizontalScrollbar);
 
         for (int press = 0; press < times; press++)
@@ -44,7 +40,56 @@ public sealed class TreeViewScrollRangeTests
         scene.Render();
 
         Assert.True(scene.Tree.HasHorizontalScrollbar);
-        Assert.Equal(39, FocusedRow(scene.Tree));
+        Assert.Equal(wideRow, FocusedRow(scene.Tree));
+        AssertShowsInFull(scene.Tree, wideRow);
+    }
+
+    [Fact]
+    public void A_Tree_Scrolled_To_Its_End_Stays_There_When_The_Sideways_Bar_Appears()
+    {
+        using TreeScene scene = CreateWithAWideRow(39);
+
+        DragTheBarToItsEnd(scene);
+        scene.Render();
+        scene.Render();
+
+        Assert.True(scene.Tree.HasHorizontalScrollbar);
+        AssertShowsInFull(scene.Tree, 39);
+    }
+
+    [Fact]
+    public void A_Tree_That_Just_Fits_Stays_At_Its_Start_When_The_Sideways_Bar_Appears()
+    {
+        int fitting = (int)(TreeStandardHarness.TreeBounds.Height / new StandardTreeView().RowHeight);
+        var source = new CountingTreeSource();
+        source.Add("/", [.. Enumerable.Range(0, fitting).Select(index => $"/{index}{new string('w', 200)}")]);
+        using TreeScene scene = TreeStandardHarness.Create(source);
+        Assert.False(scene.Tree.HasVerticalScrollbar);
+
+        scene.Render();
+
+        Assert.True(scene.Tree.HasHorizontalScrollbar);
+        Assert.Equal(0, scene.Tree.FirstVisibleRow);
+    }
+
+    [Fact]
+    public void Collapsing_The_Last_Node_At_The_End_Leaves_It_In_Full_View()
+    {
+        using TreeScene scene = CreateWithAWideRow(39);
+        var last = new TreeNodeId(scene.Tree.Rows[39].Id.Value);
+        scene.Tree.Expand(last);
+        scene.Render();
+        DragTheBarToItsEnd(scene);
+        scene.Render();
+
+        // By its expander, which leaves the focus where it is.
+        scene.Tree.FirstVisibleRow = 39;
+        scene.Click(scene.ExpanderPoint(39, depth: 0));
+        Assert.False(scene.Tree.IsExpanded(last));
+        for (int frame = 0; frame < 3; frame++)
+            scene.Render();
+
+        Assert.True(scene.Tree.HasHorizontalScrollbar);
         AssertShowsInFull(scene.Tree, 39);
     }
 
@@ -68,11 +113,8 @@ public sealed class TreeViewScrollRangeTests
     public void The_Scroll_Bar_At_Its_End_Shows_The_Last_Row_In_Full()
     {
         using TreeScene scene = CreateWithACutOffRow();
-        BRect bounds = scene.Tree.Bounds;
 
-        scene.Route.Dispatch(TreeStandardHarness.MouseDown(bounds.Right - 2, bounds.Top + 4));
-        scene.Route.Dispatch(TreeStandardHarness.MouseMove(bounds.Right - 2, bounds.Bottom + 100));
-        scene.Route.Dispatch(TreeStandardHarness.MouseUp(bounds.Right - 2, bounds.Bottom + 100));
+        DragTheBarToItsEnd(scene);
 
         AssertShowsInFull(scene.Tree, scene.Tree.Rows.Count - 1);
     }
@@ -172,6 +214,26 @@ public sealed class TreeViewScrollRangeTests
         scene.Render();
         Assert.NotEqual(0, scene.Tree.ContentBounds.Height % scene.Tree.RowHeight);
         return scene;
+    }
+
+    /// <summary>Forty rows, of which one is wider than the tree and can be expanded.</summary>
+    private static TreeScene CreateWithAWideRow(int wideRow)
+    {
+        string wide = "/" + new string('w', 200);
+        var source = new CountingTreeSource();
+        source.Add("/", [.. Enumerable.Range(0, 40).Select(index => index == wideRow ? wide : $"/{index}")]);
+        source.Add(wide, [.. Enumerable.Range(0, 30).Select(index => $"{wide}/{index}")]);
+        TreeScene scene = TreeStandardHarness.Create(source);
+        scene.Render();
+        return scene;
+    }
+
+    private static void DragTheBarToItsEnd(TreeScene scene)
+    {
+        BRect bounds = scene.Tree.Bounds;
+        scene.Route.Dispatch(TreeStandardHarness.MouseDown(bounds.Right - 2, bounds.Top + 4));
+        scene.Route.Dispatch(TreeStandardHarness.MouseMove(bounds.Right - 2, bounds.Bottom + 100));
+        scene.Route.Dispatch(TreeStandardHarness.MouseUp(bounds.Right - 2, bounds.Bottom + 100));
     }
 
     private static void Press(TreeScene scene, string key)
