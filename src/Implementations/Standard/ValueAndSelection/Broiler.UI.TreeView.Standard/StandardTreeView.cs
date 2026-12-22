@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
+using Broiler.Graphics.Windowing;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.UI.Standard;
@@ -594,42 +596,51 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         bool shift = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
         TreeRow? focusedRow = FindFocusedRow();
 
-        switch (input.KeyName)
+        if (IsKey(input, BVirtualKey.Down, "Down"))
+            return MoveFocus(1, shift);
+        if (IsKey(input, BVirtualKey.Up, "Up"))
+            return MoveFocus(-1, shift);
+        if (IsKey(input, BVirtualKey.Home, "Home"))
+            return MoveFocusToFirst();
+        if (IsKey(input, BVirtualKey.End, "End"))
+            return MoveFocusToLast();
+        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+            return MoveFocus(Math.Max(1, VisibleRowCapacity - 1), shift);
+        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+            return MoveFocus(-Math.Max(1, VisibleRowCapacity - 1), shift);
+
+        if (IsKey(input, BVirtualKey.Right, "Right"))
         {
-            case "ArrowDown":
-                return MoveFocus(1, shift);
-            case "ArrowUp":
-                return MoveFocus(-1, shift);
-            case "Home":
-                return MoveFocusToFirst();
-            case "End":
-                return MoveFocusToLast();
-            case "PageDown":
-                return MoveFocus(Math.Max(1, VisibleRowCapacity - 1), shift);
-            case "PageUp":
-                return MoveFocus(-Math.Max(1, VisibleRowCapacity - 1), shift);
-
-            case "ArrowRight":
-                // Right opens a closed node, then steps into it — the
-                // conventional behaviour, and the one that makes a tree
-                // navigable with two keys.
-                if (focusedRow is { HasChildren: true, IsExpanded: false })
-                    return Expand(focusedRow.Value.Id);
-                return MoveFocus(1, shift);
-
-            case "ArrowLeft":
-                if (focusedRow is { IsExpanded: true })
-                    return Collapse(focusedRow.Value.Id);
-                return MoveFocusToParent();
-
-            case "Enter":
-                ActivateFocused();
-                return true;
-
-            default:
-                return false;
+            // Right opens a closed node, then steps into it — the
+            // conventional behaviour, and the one that makes a tree
+            // navigable with two keys.
+            if (focusedRow is { HasChildren: true, IsExpanded: false })
+                return Expand(focusedRow.Value.Id);
+            return MoveFocus(1, shift);
         }
+
+        if (IsKey(input, BVirtualKey.Left, "Left"))
+        {
+            if (focusedRow is { IsExpanded: true })
+                return Collapse(focusedRow.Value.Id);
+            return MoveFocusToParent();
+        }
+
+        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        {
+            ActivateFocused();
+            return true;
+        }
+
+        return false;
     }
+
+    // Hosts name an arrow key "ArrowDown" or "Down", or give its code alone.
+    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
+        input.NativeKeyCode == nativeKeyCode ||
+        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(input.KeyName, "Arrow" + name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     private bool OnTextInput(UiInputEvent input)
     {

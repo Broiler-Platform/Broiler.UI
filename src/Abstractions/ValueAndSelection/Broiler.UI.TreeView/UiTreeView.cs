@@ -289,7 +289,7 @@ public abstract class UiTreeView : UiElement
 
         // Focus inside a collapsed subtree would be focus on nothing, so it
         // moves to the node the user just collapsed.
-        if (!_focused.IsNone && !_rows.Any(row => row.Id == _focused))
+        if (!_focused.IsNone && !Rows.Any(row => row.Id == _focused))
             _focused = node;
 
         NodeCollapsed?.Invoke(this, new TreeNodeEventArgs(node));
