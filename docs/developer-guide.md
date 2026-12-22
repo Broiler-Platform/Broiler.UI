@@ -176,6 +176,8 @@ Triggers on push to `main`, pull requests, workflow dispatch, and calls from the
 8. Verifies a fresh consumer restore from NuGet.org via `eng/verify-feed.ps1` (the no-push pack dry run).
 9. Uploads packages as workflow artifacts.
 
+These steps are the `Release (Linux)` job. A second job, `Release (Windows)`, builds the solution as `Release-Windows`, which adds the Win32 demo, and runs all test suites with `eng/run-tests.ps1`. `Broiler.UI.Standard.Windows.Tests` needs DirectWrite and runs only there. A publish run waits for both jobs.
+
 ### Publish Workflow (`.github/workflows/publish.yml`)
 
 Triggers via manual dispatch or push of a `v*` tag:
