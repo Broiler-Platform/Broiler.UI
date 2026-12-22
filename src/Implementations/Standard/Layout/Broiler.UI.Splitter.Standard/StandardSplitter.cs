@@ -17,11 +17,11 @@ public sealed class StandardSplitter : UiSplitter, IStandardThemedControl
     private double _dragStart;
     private double _dragStartValue;
 
-    public BColor Background { get; set; } = StandardControlPaint.SurfaceAlt;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SurfaceAlt;
 
-    public BColor GripColor { get; set; } = StandardControlPaint.BorderStrong;
+    public BColor GripColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.BorderStrong;
 
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
     public void ApplyTheme(StandardThemeTokens theme)
     {

@@ -68,7 +68,8 @@ public abstract class UiMediaCard : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            SetAndInvalidate(ref _subtitle, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _subtitle, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

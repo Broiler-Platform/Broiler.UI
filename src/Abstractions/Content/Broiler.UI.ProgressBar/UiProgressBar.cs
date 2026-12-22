@@ -40,6 +40,7 @@ public abstract class UiProgressBar : UiElement
 
             _minimum = value;
             CoerceCurrentValue();
+            Invalidate(UiInvalidationKind.Render);
         }
     }
 
@@ -60,6 +61,7 @@ public abstract class UiProgressBar : UiElement
 
             _maximum = value;
             CoerceCurrentValue();
+            Invalidate(UiInvalidationKind.Render);
         }
     }
 

@@ -31,25 +31,29 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
     private double _wheelRemainder;
     private BRect _pageRect;
 
-    public BColor Backdrop { get; set; } = StandardControlPaint.SurfaceDisabled;
+    public BColor Backdrop { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SurfaceDisabled;
 
-    public BColor PaperColor { get; set; } = BColor.White;
+    public BColor PaperColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.White;
 
-    public BColor PaperBorder { get; set; } = StandardControlPaint.Border;
+    public BColor PaperBorder { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor ShadowColor { get; set; } = BColor.FromArgb(0x30, 0x00, 0x00, 0x00);
+    public BColor ShadowColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0x30, 0x00, 0x00, 0x00);
 
-    public BColor CaptionForeground { get; set; } = StandardControlPaint.TextMuted;
+    public BColor CaptionForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextMuted;
 
-    public BFontStyle CaptionFont { get; set; } = BFontStyle.Default with { Size = 12 };
+    public BFontStyle CaptionFont { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BFontStyle.Default with { Size = 12 };
 
     /// <summary>Space kept between the page and the edge of the view, in device-independent pixels.</summary>
-    public double PagePadding { get; set; } = 16;
+    public double PagePadding { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = 16;
 
     /// <summary>Draws "Page 2 of 5" under the page.</summary>
-    public bool ShowCaption { get; set; } = true;
+    public bool ShowCaption { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = true;
 
-    public BSize PreferredSize { get; set; } = new(320, 420);
+    public BSize PreferredSize
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = new(320, 420);
 
     /// <summary>Where the page was last drawn, in view coordinates; empty when there is no page.</summary>
     public BRect PageBounds => _pageRect;

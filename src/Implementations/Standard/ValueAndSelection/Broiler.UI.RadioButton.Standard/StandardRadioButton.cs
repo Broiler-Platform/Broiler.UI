@@ -16,13 +16,8 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Foreground = theme.Text;
         BorderColor = theme.BorderStrong;
         Accent = theme.Accent;

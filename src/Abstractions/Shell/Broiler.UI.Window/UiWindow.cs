@@ -62,7 +62,8 @@ public abstract class UiWindow : UiElement
 
             _title = value;
             ChromeHost?.SetTitle(value);
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            // A window can have a header only while it has a title.
+            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -84,7 +85,7 @@ public abstract class UiWindow : UiElement
 
             _icon = value;
             ChromeHost?.SetIcon(value?.NativePixels);
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

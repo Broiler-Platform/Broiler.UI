@@ -37,8 +37,19 @@ public sealed class UiWindowChromeController
         _window = window ?? throw new ArgumentNullException(nameof(window));
     }
 
-    /// <summary>Sizes used the next time <see cref="UpdateLayout"/> runs.</summary>
-    public UiWindowChromeMetrics Metrics { get; set; } = UiWindowChromeMetrics.Default;
+    /// <summary>Sizes used the next time <see cref="UpdateLayout"/> runs. New ones ask the window for a new layout.</summary>
+    public UiWindowChromeMetrics Metrics
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            _window.Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+        }
+    } = UiWindowChromeMetrics.Default;
 
     /// <summary>The chrome geometry from the last <see cref="UpdateLayout"/>.</summary>
     public UiWindowChromeLayout Layout { get; private set; }

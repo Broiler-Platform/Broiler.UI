@@ -34,13 +34,13 @@ public sealed partial class StandardEdit
     private bool _isContextMenuOpen;
     private int _contextMenuHighlightedIndex = -1;
 
-    public BColor ContextMenuBackground { get; set; } = StandardControlPaint.Surface;
+    public BColor ContextMenuBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor ContextMenuForeground { get; set; } = StandardControlPaint.Text;
+    public BColor ContextMenuForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor ContextMenuDisabledForeground { get; set; } = StandardControlPaint.TextDisabled;
+    public BColor ContextMenuDisabledForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextDisabled;
 
-    public BColor ContextMenuHighlight { get; set; } = StandardControlPaint.AccentSoft;
+    public BColor ContextMenuHighlight { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.AccentSoft;
 
     /// <summary>
     /// The color of the highlighted row's text and shortcut, drawn on <see cref="ContextMenuHighlight"/>. Until
@@ -51,14 +51,14 @@ public sealed partial class StandardEdit
     public BColor ContextMenuHighlightForeground
     {
         get => _contextMenuHighlightForeground ?? ContextMenuForeground;
-        set => _contextMenuHighlightForeground = value;
+        set => SetAndInvalidate(ref _contextMenuHighlightForeground, value, UiInvalidationKind.Render);
     }
 
     private BColor? _contextMenuHighlightForeground;
 
-    public BColor ContextMenuBorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor ContextMenuBorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public double ContextMenuItemHeight { get; set; } = 26;
+    public double ContextMenuItemHeight { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = 26;
 
     public bool IsContextMenuOpen => _isContextMenuOpen;
 

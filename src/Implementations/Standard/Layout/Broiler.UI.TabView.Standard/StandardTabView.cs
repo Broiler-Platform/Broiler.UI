@@ -16,13 +16,8 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         SelectedHeaderBackground = theme.Surface;
         Foreground = theme.Text;
@@ -38,13 +33,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     private BColor? _selectedIndicatorColor;
     private double _selectedIndicatorThickness = 2;
 
-    public BColor Background { get; set; } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor HeaderBackground { get; set; } = BColor.Transparent;
+    public BColor HeaderBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
-    public BColor SelectedHeaderBackground { get; set; } = StandardControlPaint.Surface;
+    public BColor SelectedHeaderBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
     /// <summary>
     /// The selected tab's label. <see cref="ApplyTheme"/> sets it to the theme's
@@ -83,16 +78,20 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         set => SetAndInvalidate(ref _selectedIndicatorColor, value, UiInvalidationKind.Render);
     }
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
     /// <summary>
     /// The color of the ring drawn around the selected tab's header while the view has focus. The ring's
     /// offset and thickness come from the theme. When this color has less than 3:1 against the selected
     /// header's fill, the ring takes <see cref="SelectedHeaderForeground"/> instead.
     /// </summary>
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
@@ -102,7 +101,11 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     private UiElement? _remeasuredContent;
     private BSize _remeasuredSize;
 
-    public double HeaderHeight { get; set; } = 32;
+    public double HeaderHeight
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 32;
 
     /// <summary>
     /// The height the header strip actually takes: <see cref="HeaderHeight"/>, or more when the font
@@ -111,9 +114,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public double EffectiveHeaderHeight => Math.Max(HeaderHeight,
         Math.Ceiling(BTextMeasurer.GetLineHeight(Font) + Math.Max(0, HeaderHeight - BTextMeasurer.GetLineHeight(BFontStyle.Default))));
 
-    public double HeaderPaddingX { get; set; } = 12;
+    public double HeaderPaddingX
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 12;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     protected override BSize MeasureCore(BSize availableSize)
     {

@@ -18,13 +18,8 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.SurfaceAlt;
         BorderColor = theme.Border;
         SeparatorColor = theme.BorderStrong;
@@ -46,16 +41,16 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     /// <summary>The chevron a bar with overflow ends in, and how wide it is drawn.</summary>
     private const string OverflowGlyph = "»";
 
-    public BColor Background { get; set; } = StandardControlPaint.SurfaceAlt;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SurfaceAlt;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor SeparatorColor { get; set; } = StandardControlPaint.BorderStrong;
+    public BColor SeparatorColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.BorderStrong;
 
     /// <summary>The surface the overflow drop-down is drawn on.</summary>
-    public BColor PopupBackground { get; set; } = StandardControlPaint.Surface;
+    public BColor PopupBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
     /// <summary>
     /// The fill behind the chevron while the drop-down is open. Until it is set, or a theme is applied, it is
@@ -66,7 +61,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     public BColor OverflowOpenBackground
     {
         get => _overflowOpenBackground ?? StandardControlPaint.GetTheme(this).StateFill;
-        set => _overflowOpenBackground = value;
+        set => SetAndInvalidate(ref _overflowOpenBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -87,7 +82,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
                 return shared;
             return Foreground;
         }
-        set => _overflowOpenForeground = value;
+        set => SetAndInvalidate(ref _overflowOpenForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -97,22 +92,34 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     private static BColor? OpenLabel(StandardThemeTokens theme) => theme.StateText == theme.Text ? null : theme.StateText;
 
     /// <summary>The font the overflow chevron is drawn in.</summary>
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
-    public double SeparatorExtent { get; set; } = 9;
+    public double SeparatorExtent
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 9;
 
     /// <summary>
     /// The extra space a <see cref="UiToolbarBreak.Gap"/> opens in front of an item, on top of
     /// <see cref="UiToolbar.Spacing"/>. Enough that the eye finds the groups; not so much that the
     /// bar looks broken into pieces.
     /// </summary>
-    public double GroupExtent { get; set; } = 8;
+    public double GroupExtent
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 8;
 
     /// <summary>How much of the bar the overflow chevron takes when there is one.</summary>
-    public double OverflowButtonExtent { get; set; } = 24;
+    public double OverflowButtonExtent
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 24;
 
     /// <summary>The items that did not fit along the bar, in the order they sit on it.</summary>
     public IReadOnlyList<UiElement> OverflowItems => _overflowed;

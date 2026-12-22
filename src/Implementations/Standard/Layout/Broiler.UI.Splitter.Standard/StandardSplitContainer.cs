@@ -20,7 +20,7 @@ public sealed class StandardSplitContainer : UiSplitContainer, IStandardThemedCo
     {
     }
 
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
     public StandardSplitter? TypedSplitter => Splitter as StandardSplitter;
 

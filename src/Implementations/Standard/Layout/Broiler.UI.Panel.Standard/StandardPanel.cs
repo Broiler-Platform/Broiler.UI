@@ -7,7 +7,7 @@ namespace Broiler.UI.Panel.Standard;
 
 public sealed class StandardPanel : UiPanel
 {
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
     protected override BSize MeasureCore(BSize availableSize) =>
         LayoutMode switch

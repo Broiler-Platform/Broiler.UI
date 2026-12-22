@@ -59,41 +59,17 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     private bool _hasClicked;
     private bool _isMarkingWithMouse;
 
-    public BColor Background
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor PlaceholderForeground
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.TextDisabled;
+    public BColor PlaceholderForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextDisabled;
 
-    public BColor BorderColor
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor FocusRing
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
-    public BColor SelectionBackground
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
+    public BColor SelectionBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
 
     /// <summary>
     /// The color of selected text, drawn on <see cref="SelectionBackground"/>. Until it is set it is
@@ -109,11 +85,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
 
     private BColor? _selectionForeground;
 
-    public BColor CaretColor
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = BColor.Black;
+    public BColor CaretColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Black;
 
     public BFontStyle Font
     {
@@ -135,11 +107,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = 6;
 
-    public double CornerRadius
-    {
-        get;
-        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
-    } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     public string CompositionText => _compositionText;
 

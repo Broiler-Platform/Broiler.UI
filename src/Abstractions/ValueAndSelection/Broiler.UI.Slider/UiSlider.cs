@@ -49,6 +49,7 @@ public abstract class UiSlider : UiElement
 
             _minimum = value;
             CoerceCurrentValue();
+            Invalidate(UiInvalidationKind.Render);
         }
     }
 
@@ -69,6 +70,7 @@ public abstract class UiSlider : UiElement
 
             _maximum = value;
             CoerceCurrentValue();
+            Invalidate(UiInvalidationKind.Render);
         }
     }
 

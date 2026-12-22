@@ -7,6 +7,7 @@ using Broiler.UI.Button.Stage;
 using Broiler.UI.Dialog;
 using Broiler.UI.Dialog.Stage;
 using Broiler.UI.Edit.Stage;
+using Broiler.UI.Label.Stage;
 using Broiler.UI.Panel;
 using Broiler.UI.Panel.Stage;
 using Broiler.UI.Slider.Stage;
@@ -157,6 +158,26 @@ public sealed class StageFoundationAndControlsTests
         Assert.Equal(25, slider.Value);
         Assert.True(session.DispatchInput(StageTestInput.Key("ArrowDown", 0x28)));
         Assert.Same(playButton, session.FocusedElement);
+    }
+
+    [Fact]
+    public void A_Dialog_That_Gets_A_Title_Makes_Room_For_It()
+    {
+        using UiSession session = new StageUiSessionBuilder().Build(new TestStageHost(new BSize(800, 600)));
+        var content = new StageLabel { Text = "Content" };
+        var dialog = new StageDialog();
+        dialog.AddChild(content);
+        session.AddRoot(dialog);
+        session.RenderFrame();
+        double top = content.Bounds.Top;
+
+        dialog.Title = "Select folder";
+        session.RenderFrame();
+        Assert.True(content.Bounds.Top > top);
+
+        dialog.Title = string.Empty;
+        session.RenderFrame();
+        Assert.Equal(top, content.Bounds.Top);
     }
 
     [Fact]

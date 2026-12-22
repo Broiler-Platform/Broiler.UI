@@ -3,6 +3,7 @@ using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.UI.Button.Stage;
+using Broiler.UI.MediaCard.Stage;
 using Broiler.UI.MediaStage;
 using Broiler.UI.MediaStage.Stage;
 using Broiler.UI.MediaTransport.Stage;
@@ -58,6 +59,26 @@ public sealed class StageMediaControlsTests
         Assert.Equal(1, grid.SelectedIndex);
         Assert.True(session.DispatchInput(Key("ArrowUp", 0x26)));
         Assert.Same(headerButton, session.FocusedElement);
+    }
+
+    [Fact]
+    public void A_Card_That_Gets_A_Subtitle_Makes_Room_For_It()
+    {
+        using UiSession session = new StageUiSessionBuilder().Build(new MediaTestHost(new BSize(1280, 720)));
+        var card = new StageMediaCard { Title = "Clip", PreferredSize = new BSize(200, 0) };
+        var panel = new StagePanel { LayoutMode = UiPanelLayoutMode.Stack };
+        panel.AddChild(card);
+        session.AddRoot(panel);
+        session.RenderFrame();
+        double height = card.Bounds.Height;
+
+        card.Subtitle = "10 minutes";
+        session.RenderFrame();
+        Assert.True(card.Bounds.Height > height);
+
+        card.Subtitle = string.Empty;
+        session.RenderFrame();
+        Assert.Equal(height, card.Bounds.Height);
     }
 
     [Fact]

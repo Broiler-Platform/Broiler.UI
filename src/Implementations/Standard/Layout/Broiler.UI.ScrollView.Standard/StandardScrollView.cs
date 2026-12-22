@@ -48,7 +48,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     // such as the outer half of a focus ring, can still be scrolled into view.
     private const double OverflowTolerance = 0.5;
 
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
     // The translucent bars the view has always drawn, kept while the theme says nothing about scrollbars.
     private static readonly BColor OwnScrollbarTrack = BColor.FromArgb(0x33, 0x94, 0xA3, 0xB8);
@@ -68,13 +68,13 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     /// theme does; then <see cref="StandardThemeTokens.ScrollbarTrack"/>. A color set here is kept by
     /// <see cref="ApplyTheme"/>.
     /// </summary>
-    public BColor ScrollbarTrack { get; set; } = PaletteScrollbars.Track;
+    public BColor ScrollbarTrack { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = PaletteScrollbars.Track;
 
     /// <summary>
     /// The thumb of the scrollbars. A translucent gray until a theme gives scrollbars colors of their own; then
     /// <see cref="StandardThemeTokens.ScrollbarThumb"/>. A color set here is kept by <see cref="ApplyTheme"/>.
     /// </summary>
-    public BColor ScrollbarThumb { get; set; } = PaletteScrollbars.Thumb;
+    public BColor ScrollbarThumb { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = PaletteScrollbars.Thumb;
 
     /// <summary>
     /// The color of the ring drawn around the scroll view while it has focus and is a keyboard stop
@@ -82,7 +82,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     /// <see cref="FocusWhenScrollable"/>). Follows the theme's focus ring color; the ring's offset
     /// and thickness come from the theme as well.
     /// </summary>
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
     /// <summary>
     /// Makes the scroll view a keyboard stop of its own while it has something to scroll and nothing
