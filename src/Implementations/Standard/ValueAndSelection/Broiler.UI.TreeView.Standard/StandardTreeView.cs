@@ -77,6 +77,7 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     private double _horizontalOffset;
     private double _widestRow;
     private int _measuredRowCount = -1;
+    private double _wheelRemainder;
 
     public BFontStyle Font
     {
@@ -549,7 +550,8 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     /// <summary>
     /// The wheel scrolls rows, and sideways with Shift held or on a wheel that
     /// tilts — the convention every editor and browser shares, and the only way
-    /// to reach a wide row on a mouse that has one wheel.
+    /// to reach a wide row on a mouse that has one wheel. Where the rows cannot
+    /// move any further, the wheel is left to a view around the tree.
     /// </summary>
     private bool OnWheel(UiInputEvent input)
     {
@@ -581,12 +583,27 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             return true;
         }
 
-        int lines = (int)Math.Round(input.WheelDeltaNotches * 3);
-        if (lines == 0)
+        double turned = input.WheelDeltaNotches * 3;
+        int end = LastPageStart;
+        bool canMove = turned > 0 ? FirstVisibleRow > 0 : turned < 0 && FirstVisibleRow < end;
+        if (!canMove)
             return false;
-        FirstVisibleRow -= lines;
+
+        // Three rows a notch. A precision touchpad reports fractions of one,
+        // which gather until they make a row.
+        _wheelRemainder += turned;
+        int rows = (int)_wheelRemainder;
+        _wheelRemainder -= rows;
+        FirstVisibleRow = Math.Min(FirstVisibleRow - rows, end);
         return true;
     }
+
+    /// <summary>
+    /// The first row of the last page, which shows the last row in full. The
+    /// wheel goes no further, so rows that all fit stay where they are.
+    /// </summary>
+    private int LastPageStart =>
+        Math.Max(0, Rows.Count - Math.Max(1, (int)((ContentBounds.Height / _rowHeight) + 0.001)));
 
     private bool OnKey(UiInputEvent input)
     {
