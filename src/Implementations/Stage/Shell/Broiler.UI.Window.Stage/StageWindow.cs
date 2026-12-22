@@ -27,25 +27,13 @@ public class StageWindow : UiWindow, IStageThemedControl
     public BColor Backdrop
     {
         get => _backdrop;
-        set
-        {
-            if (_backdrop == value)
-                return;
-            _backdrop = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _backdrop, value, UiInvalidationKind.Render);
     }
 
     public bool FillBackdrop
     {
         get => _fillBackdrop;
-        set
-        {
-            if (_fillBackdrop == value)
-                return;
-            _fillBackdrop = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _fillBackdrop, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -54,13 +42,7 @@ public class StageWindow : UiWindow, IStageThemedControl
     public UiViewportInsets SafeInsets
     {
         get => _safeInsets;
-        set
-        {
-            if (_safeInsets == value)
-                return;
-            _safeInsets = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _safeInsets, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public UiElement? Content

@@ -37,10 +37,8 @@ public sealed class StageListView : UiListView, IStageThemedControl
         {
             if (value <= 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Item height must be positive and finite.");
-            if (_itemHeight.Equals(value))
-                return;
-            _itemHeight = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _itemHeight, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

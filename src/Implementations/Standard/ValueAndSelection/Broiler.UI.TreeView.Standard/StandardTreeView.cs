@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
@@ -659,20 +658,20 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         bool shift = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
         TreeRow? focusedRow = FindFocusedRow();
 
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return MoveFocus(1, shift);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return MoveFocus(-1, shift);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return MoveFocusToFirst();
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return MoveFocusToLast();
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return MoveFocus(Math.Max(1, FullyVisibleRowCapacity - 1), shift);
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return MoveFocus(-Math.Max(1, FullyVisibleRowCapacity - 1), shift);
 
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
         {
             // Right opens a closed node, then steps into it — the
             // conventional behaviour, and the one that makes a tree
@@ -682,14 +681,14 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             return MoveFocus(1, shift);
         }
 
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
         {
             if (focusedRow is { IsExpanded: true })
                 return Collapse(focusedRow.Value.Id);
             return MoveFocusToParent();
         }
 
-        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter"))
         {
             ActivateFocused();
             return true;
@@ -697,13 +696,6 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
 
         return false;
     }
-
-    // Hosts name an arrow key "ArrowDown" or "Down", or give its code alone.
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "Arrow" + name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     private bool OnTextInput(UiInputEvent input)
     {

@@ -16,13 +16,8 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Foreground = theme.Text;
         BorderColor = theme.BorderStrong;
         Accent = theme.Accent;
@@ -32,30 +27,50 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
 
     private bool _isPressed;
 
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.BorderStrong;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.BorderStrong;
 
-    public BColor Accent { get; set; } = StandardControlPaint.Accent;
+    public BColor Accent { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Accent;
 
-    public BColor DisabledForeground { get; set; } = StandardControlPaint.TextDisabled;
+    public BColor DisabledForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextDisabled;
 
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
-    public double BoxSize { get; set; } = 18;
+    public double BoxSize
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 18;
 
-    public double Spacing { get; set; } = 8;
+    public double Spacing
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 8;
 
-    public double PaddingX { get; set; } = 6;
+    public double PaddingX
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 6;
 
-    public double PaddingY { get; set; } = 6;
+    public double PaddingY
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 6;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.SmallRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SmallRadius;
 
     public bool IsPressed => _isPressed;
 
@@ -65,7 +80,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         double lineHeight = BTextMeasurer.GetLineHeight(Font);
         double width = Math.Max(PreferredSize.Width, PaddingX * 2 + BoxSize + (textWidth > 0 ? Spacing + textWidth : 0));
         double height = Math.Max(PreferredSize.Height, PaddingY * 2 + Math.Max(BoxSize, lineHeight));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -150,7 +165,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Space, "Space"))
         {
             Session?.SetFocus(this);
             Toggle();
@@ -174,12 +189,4 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         BSize size = BTextMeasurer.Measure(text, Font).Size;
         StandardControlPaint.DrawText(context.RenderList, text, Font, color, new BPoint(box.Left + Math.Max(0, (box.Width - size.Width) / 2), box.Top + Math.Max(0, (box.Height - size.Height) / 2)), context.Host.Scale);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

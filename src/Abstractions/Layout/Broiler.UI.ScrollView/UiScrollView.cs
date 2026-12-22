@@ -78,11 +78,7 @@ public abstract class UiScrollView : UiElement, IUiScrollable
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred scroll view size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -125,11 +121,8 @@ public abstract class UiScrollView : UiElement, IUiScrollable
         {
             ThrowIfDisposed();
             ValidateScrollBarVisibility(value, nameof(value));
-            if (_horizontalScrollBarVisibility == value)
-                return;
-
-            _horizontalScrollBarVisibility = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _horizontalScrollBarVisibility, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -142,11 +135,8 @@ public abstract class UiScrollView : UiElement, IUiScrollable
         {
             ThrowIfDisposed();
             ValidateScrollBarVisibility(value, nameof(value));
-            if (_verticalScrollBarVisibility == value)
-                return;
-
-            _verticalScrollBarVisibility = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _verticalScrollBarVisibility, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -156,11 +146,7 @@ public abstract class UiScrollView : UiElement, IUiScrollable
         set
         {
             ThrowIfDisposed();
-            if (_constraint == value)
-                return;
-
-            _constraint = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _constraint, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

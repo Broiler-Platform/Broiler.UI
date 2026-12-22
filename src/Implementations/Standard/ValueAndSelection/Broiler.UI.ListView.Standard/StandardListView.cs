@@ -37,13 +37,8 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         ArgumentNullException.ThrowIfNull(theme);
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         Foreground = theme.Text;
         SecondaryForeground = theme.TextMuted;
@@ -94,23 +89,13 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor SecondaryForeground
     {
         get => _secondaryForeground;
-        set
-        {
-            if (_secondaryForeground == value) return;
-            _secondaryForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _secondaryForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor Accent
     {
         get => _accent;
-        set
-        {
-            if (_accent == value) return;
-            _accent = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _accent, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -145,34 +130,19 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor SelectedBackground
     {
         get => _selectedBackground;
-        set
-        {
-            if (_selectedBackground == value) return;
-            _selectedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -210,56 +180,31 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ScrollbarTrack
     {
         get => _scrollbarTrack;
-        set
-        {
-            if (_scrollbarTrack == value) return;
-            _scrollbarTrack = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _scrollbarTrack, value, UiInvalidationKind.Render);
     }
 
     public BColor ScrollbarThumb
     {
         get => _scrollbarThumb;
-        set
-        {
-            if (_scrollbarThumb == value) return;
-            _scrollbarThumb = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _scrollbarThumb, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double ItemHeight
@@ -286,12 +231,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public double WheelScrollItems { get; set; } = 3;
@@ -303,11 +243,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarThickness == value)
-                return;
-
-            _scrollbarThickness = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _scrollbarThickness, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -318,11 +254,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_minimumScrollbarThumbLength == value)
-                return;
-
-            _minimumScrollbarThumbLength = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _minimumScrollbarThumbLength, value, UiInvalidationKind.Render);
         }
     }
 
@@ -332,11 +264,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         set
         {
             ThrowIfDisposed();
-            if (_showScrollbar == value)
-                return;
-
-            _showScrollbar = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _showScrollbar, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -349,9 +277,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public int VisibleItemCount { get; private set; }
 
     protected override BSize MeasureCore(BSize availableSize) =>
-        new(
-            ClampDesired(PreferredSize.Width, availableSize.Width),
-            ClampDesired(PreferredSize.Height, availableSize.Height));
+        ConstrainSize(PreferredSize, availableSize);
 
     protected override void ArrangeCore(BRect finalRect)
     {
@@ -662,21 +588,21 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         bool extend = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
         int index = SelectedIndex >= 0 ? SelectedIndex : 0;
 
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return SelectAndReveal(SelectedIndex >= 0 ? Math.Min(Items.Count - 1, SelectedIndex + 1) : 0, extend);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return SelectAndReveal(SelectedIndex >= 0 ? Math.Max(0, SelectedIndex - 1) : 0, extend);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return SelectAndReveal(0, extend);
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return SelectAndReveal(Items.Count - 1, extend);
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return SelectAndReveal(Math.Min(Items.Count - 1, index + Math.Max(1, VisibleItemCount - 1)), extend);
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return SelectAndReveal(Math.Max(0, index - Math.Max(1, VisibleItemCount - 1)), extend);
 
         // Enter key activates the selected item
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || input.NativeKeyCode == 13)
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.NativeKeyCode == 13)
         {
             if (SelectedIndex >= 0 && SelectedIndex < Items.Count)
             {
@@ -688,7 +614,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         // Space toggles without moving, which is the only way to build a
         // discontiguous selection from the keyboard alone.
         if (SelectionMode == UiListSelectionMode.Multiple &&
-            IsKey(input, BVirtualKey.Space, "Space") &&
+            input.IsKey(BVirtualKey.Space, "Space") &&
             SelectedIndex >= 0)
         {
             return ToggleItem(Items[SelectedIndex].Id);
@@ -792,14 +718,6 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     private double ViewportHeight => _contentBounds.IsEmpty ? Bounds.Height : _contentBounds.Height;
 
     private double MaxVerticalOffset => Math.Max(0, ExtentHeight - ViewportHeight);
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     private static void ValidateNonNegativeFinite(double value, string parameterName)
     {

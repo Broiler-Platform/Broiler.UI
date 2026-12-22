@@ -37,10 +37,7 @@ public sealed class StageSlider : UiSlider, IStageThemedControl
         {
             if (!double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Buffered value must be finite.");
-            if (_bufferedValue.Equals(value))
-                return;
-            _bufferedValue = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _bufferedValue, value, UiInvalidationKind.Render);
         }
     }
 

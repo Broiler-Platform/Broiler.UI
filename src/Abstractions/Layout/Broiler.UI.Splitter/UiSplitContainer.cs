@@ -197,11 +197,7 @@ public abstract class UiSplitContainer : UiElement
             if (!double.IsFinite(value) || value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_firstPaneMinimumSize.Equals(value))
-                return;
-
-            _firstPaneMinimumSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _firstPaneMinimumSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -215,11 +211,7 @@ public abstract class UiSplitContainer : UiElement
             if (!double.IsFinite(value) || value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_secondPaneMinimumSize.Equals(value))
-                return;
-
-            _secondPaneMinimumSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _secondPaneMinimumSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -233,11 +225,7 @@ public abstract class UiSplitContainer : UiElement
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -337,7 +325,7 @@ public abstract class UiSplitContainer : UiElement
 
             double width = Math.Max(firstExtent + thickness + secondExtent, PreferredSize.Width);
             double height = Math.Max(Math.Max(firstDesired.Height, Math.Max(splitDesired.Height, secondDesired.Height)), PreferredSize.Height);
-            return new BSize(Clamp(width, availableSize.Width), Clamp(height, availableSize.Height));
+            return ConstrainSize(new BSize(width, height), availableSize);
         }
         else
         {
@@ -347,7 +335,7 @@ public abstract class UiSplitContainer : UiElement
 
             double width = Math.Max(Math.Max(firstDesired.Width, Math.Max(splitDesired.Width, secondDesired.Width)), PreferredSize.Width);
             double height = Math.Max(firstExtent + thickness + secondExtent, PreferredSize.Height);
-            return new BSize(Clamp(width, availableSize.Width), Clamp(height, availableSize.Height));
+            return ConstrainSize(new BSize(width, height), availableSize);
         }
     }
 
@@ -512,7 +500,4 @@ public abstract class UiSplitContainer : UiElement
 
         return nodes;
     }
-
-    private static double Clamp(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

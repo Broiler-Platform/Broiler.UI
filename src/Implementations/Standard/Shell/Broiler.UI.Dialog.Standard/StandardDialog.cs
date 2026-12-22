@@ -31,21 +31,25 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
         ActiveBorderColor = theme.Accent;
     }
 
-    public BColor Background { get; set; } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor TitleBarBackground { get; set; } = BColor.FromArgb(0xFF, 0xF2, 0xF6, 0xFB);
+    public BColor TitleBarBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0xFF, 0xF2, 0xF6, 0xFB);
 
-    public BColor TitleForeground { get; set; } = StandardControlPaint.Text;
+    public BColor TitleForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor InactiveTitleForeground { get; set; } = StandardControlPaint.TextMuted;
+    public BColor InactiveTitleForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextMuted;
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor ActiveBorderColor { get; set; } = StandardControlPaint.Accent;
+    public BColor ActiveBorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Accent;
 
-    public BFontStyle TitleFont { get; set; } = BFontStyle.Default;
+    public BFontStyle TitleFont { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BFontStyle.Default;
 
-    public BSize PreferredSize { get; set; } = new(320, 180);
+    public BSize PreferredSize
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = new(320, 180);
 
     public double TitleBarHeight
     {
@@ -60,9 +64,13 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
         set => _chrome.Metrics = _chrome.Metrics with { ButtonWidth = Math.Max(0, value) };
     }
 
-    public double Padding { get; set; } = 12;
+    public double Padding
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 12;
 
-    public double CornerRadius { get; set; } = 8;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = 8;
 
     /// <summary>Where the owner-drawn chrome currently sits, after the last arrange pass.</summary>
     public UiWindowChromeLayout ChromeLayout => _chrome.Layout;
@@ -98,7 +106,7 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
 
         double width = Math.Max(PreferredSize.Width, contentDesired.Width + (Padding * 2));
         double height = Math.Max(PreferredSize.Height, contentDesired.Height + titleBarHeight + (Padding * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -223,9 +231,9 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
             return Cancel();
-        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter"))
             return Accept();
 
         return false;
@@ -249,12 +257,4 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
 
         return absolute.Intersect(ownerBounds);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

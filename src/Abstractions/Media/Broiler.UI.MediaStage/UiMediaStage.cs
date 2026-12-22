@@ -36,10 +36,7 @@ public abstract class UiMediaStage : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_presentationKind == value)
-                return;
-            _presentationKind = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _presentationKind, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -50,10 +47,7 @@ public abstract class UiMediaStage : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_headline, value))
-                return;
-            _headline = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _headline, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -64,10 +58,7 @@ public abstract class UiMediaStage : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_metadataText, value))
-                return;
-            _metadataText = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _metadataText, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -82,10 +73,7 @@ public abstract class UiMediaStage : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_captionText, value))
-                return;
-            _captionText = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _captionText, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -95,10 +83,7 @@ public abstract class UiMediaStage : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_artwork == value)
-                return;
-            _artwork = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _artwork, value, UiInvalidationKind.Render);
         }
     }
 
@@ -122,10 +107,7 @@ public abstract class UiMediaStage : UiElement
             if (!double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Playback progress must be finite.");
             double clamped = Math.Clamp(value, 0, 1);
-            if (_playbackProgress.Equals(clamped))
-                return;
-            _playbackProgress = clamped;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _playbackProgress, clamped, UiInvalidationKind.Render);
         }
     }
 
@@ -139,10 +121,7 @@ public abstract class UiMediaStage : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isLiveVideoSurfaceActive == value)
-                return;
-            _isLiveVideoSurfaceActive = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _isLiveVideoSurfaceActive, value, UiInvalidationKind.Render);
         }
     }
 

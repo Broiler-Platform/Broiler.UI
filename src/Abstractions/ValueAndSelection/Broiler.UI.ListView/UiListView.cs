@@ -149,11 +149,7 @@ public abstract class UiListView : UiElement, IUiScrollable
         protected set
         {
             double normalized = Normalize(value);
-            if (_verticalOffset.Equals(normalized))
-                return;
-
-            _verticalOffset = normalized;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _verticalOffset, normalized, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -168,11 +164,7 @@ public abstract class UiListView : UiElement, IUiScrollable
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred list view size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

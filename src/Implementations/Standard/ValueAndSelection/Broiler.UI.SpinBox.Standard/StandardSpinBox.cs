@@ -93,56 +93,31 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ArrowColor
     {
         get => _arrowColor;
-        set
-        {
-            if (_arrowColor == value) return;
-            _arrowColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _arrowColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ArrowHoverBackground
     {
         get => _arrowHoverBackground;
-        set
-        {
-            if (_arrowHoverBackground == value) return;
-            _arrowHoverBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _arrowHoverBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -156,12 +131,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     public BColor ArrowHoverColor
     {
         get => _arrowHoverColor ?? _arrowColor;
-        set
-        {
-            if (_arrowHoverColor == value) return;
-            _arrowHoverColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _arrowHoverColor, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -175,23 +145,13 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     public BColor ArrowPressedBackground
     {
         get => _arrowPressedBackground;
-        set
-        {
-            if (_arrowPressedBackground == value) return;
-            _arrowPressedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _arrowPressedBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledForeground
     {
         get => _disabledForeground;
-        set
-        {
-            if (_disabledForeground == value) return;
-            _disabledForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -202,12 +162,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
@@ -219,24 +174,14 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     /// <summary>How wide the arrow column is. Both arrows share it, one above the other.</summary>
     public double ArrowWidth
     {
         get => _arrowWidth;
-        set
-        {
-            if (_arrowWidth == value) return;
-            _arrowWidth = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _arrowWidth, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     /// <summary>The text half, exposed so a dialog can reach its selection and placeholder.</summary>
@@ -254,9 +199,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
             double.IsInfinity(availableSize.Width) ? availableSize.Width : Math.Max(0, availableSize.Width - ArrowWidth),
             availableSize.Height);
         BSize edit = _edit.Measure(editAvailable);
-        return new BSize(
-            ClampDesired(Math.Max(PreferredSize.Width, edit.Width + ArrowWidth), availableSize.Width),
-            ClampDesired(Math.Max(PreferredSize.Height, edit.Height), availableSize.Height));
+        return ConstrainSize(new BSize(Math.Max(PreferredSize.Width, edit.Width + ArrowWidth), Math.Max(PreferredSize.Height, edit.Height)), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -398,13 +341,13 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return StepUp();
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return StepDown();
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return PageUp();
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return PageDown();
 
         return false;
@@ -546,14 +489,6 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
 
         return SpinArrow.None;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     private enum SpinArrow
     {

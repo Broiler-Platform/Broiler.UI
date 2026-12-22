@@ -106,11 +106,7 @@ public abstract class UiPrintPreview : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_zoomMode == value)
-                return;
-
-            _zoomMode = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _zoomMode, value, UiInvalidationKind.Render);
         }
     }
 
@@ -125,11 +121,7 @@ public abstract class UiPrintPreview : UiElement
             ThrowIfDisposed();
             if (!double.IsFinite(value) || value < MinimumZoom || value > MaximumZoom)
                 throw new ArgumentOutOfRangeException(nameof(value), $"Zoom must be between {MinimumZoom} and {MaximumZoom}.");
-            if (_zoom.Equals(value))
-                return;
-
-            _zoom = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _zoom, value, UiInvalidationKind.Render);
         }
     }
 

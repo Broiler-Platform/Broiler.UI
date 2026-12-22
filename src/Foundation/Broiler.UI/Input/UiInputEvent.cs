@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.Input;
@@ -109,6 +110,16 @@ public sealed class UiInputEvent
     /// pointer events must not depend on it (Broiler.Input ADR 0001).
     /// </summary>
     private static KeyboardModifierState ToModifiers(InputModifiers modifiers) => (KeyboardModifierState)modifiers;
+
+    /// <summary>
+    /// Whether this comes from the given key. Hosts give the key's code, its name, or a name made from the code
+    /// ("VirtualKey:40"), and some call an arrow key "ArrowDown" and others "Down".
+    /// </summary>
+    public bool IsKey(int nativeKeyCode, string name) =>
+        NativeKeyCode == nativeKeyCode ||
+        string.Equals(KeyName, name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(KeyName, "Arrow" + name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     public static UiInputEvent FromMouseMove(MouseMoveEvent input) =>
         new(input.Header, UiInputEventKind.PointerMove, ToPoint(input.Position), null, null, MouseButton.None, null, null, ToModifiers(input.Modifiers), 0, null, MouseWheelAxis.Vertical, 0, 0, null, null, PenButtons.None, 0, 0, 0, input.Source);

@@ -60,13 +60,7 @@ public sealed class StageLabel : UiLabel, IStageThemedControl
     public bool CenterHorizontally
     {
         get => _centerHorizontally;
-        set
-        {
-            if (_centerHorizontally == value)
-                return;
-            _centerHorizontally = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _centerHorizontally, value, UiInvalidationKind.Render);
     }
 
     public void ApplyStageTheme(StageThemeTokens theme)

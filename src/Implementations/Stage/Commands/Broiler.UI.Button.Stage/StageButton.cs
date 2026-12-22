@@ -39,10 +39,7 @@ public class StageButton : UiButton, IStageThemedControl
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (_font == value)
-                return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -87,13 +84,7 @@ public class StageButton : UiButton, IStageThemedControl
     public bool ShowText
     {
         get => _showText;
-        set
-        {
-            if (_showText == value)
-                return;
-            _showText = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _showText, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public virtual void ApplyStageTheme(StageThemeTokens theme)

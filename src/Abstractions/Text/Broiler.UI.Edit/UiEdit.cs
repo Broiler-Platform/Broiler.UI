@@ -57,11 +57,7 @@ public abstract class UiEdit : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_placeholderText, value))
-                return;
-
-            _placeholderText = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _placeholderText, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -74,11 +70,7 @@ public abstract class UiEdit : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isEnabled == value)
-                return;
-
-            _isEnabled = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isEnabled, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -91,11 +83,7 @@ public abstract class UiEdit : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isReadOnly == value)
-                return;
-
-            _isReadOnly = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isReadOnly, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -108,11 +96,7 @@ public abstract class UiEdit : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isPassword == value)
-                return;
-
-            _isPassword = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isPassword, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -177,11 +161,7 @@ public abstract class UiEdit : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred edit size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -194,11 +174,7 @@ public abstract class UiEdit : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_direction == value)
-                return;
-
-            _direction = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _direction, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

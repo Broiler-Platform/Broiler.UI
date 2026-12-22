@@ -16,13 +16,8 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         Foreground = theme.Text;
         BorderColor = theme.Border;
@@ -68,67 +63,37 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledForeground
     {
         get => _disabledForeground;
-        set
-        {
-            if (_disabledForeground == value) return;
-            _disabledForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor PressedBackground
     {
         get => _pressedBackground;
-        set
-        {
-            if (_pressedBackground == value) return;
-            _pressedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _pressedBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor HoverBackground
     {
         get => _hoverBackground;
-        set
-        {
-            if (_hoverBackground == value) return;
-            _hoverBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _hoverBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -140,45 +105,25 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BColor PrimaryBackground
     {
         get => _primaryBackground;
-        set
-        {
-            if (_primaryBackground == value) return;
-            _primaryBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _primaryBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor PrimaryForeground
     {
         get => _primaryForeground;
-        set
-        {
-            if (_primaryForeground == value) return;
-            _primaryForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _primaryForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor SecondaryHoverBackground
     {
         get => _secondaryHoverBackground;
-        set
-        {
-            if (_secondaryHoverBackground == value) return;
-            _secondaryHoverBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _secondaryHoverBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -191,12 +136,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     public BColor SecondaryHoverForeground
     {
         get => _secondaryHoverForeground ?? _foreground;
-        set
-        {
-            if (_secondaryHoverForeground == value) return;
-            _secondaryHoverForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _secondaryHoverForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -208,56 +148,31 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     public BColor SecondaryPressedBackground
     {
         get => _secondaryPressedBackground;
-        set
-        {
-            if (_secondaryPressedBackground == value) return;
-            _secondaryPressedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _secondaryPressedBackground, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingX
     {
         get => _paddingX;
-        set
-        {
-            if (_paddingX == value) return;
-            _paddingX = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingX, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingY
     {
         get => _paddingY;
-        set
-        {
-            if (_paddingY == value) return;
-            _paddingY = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingY, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public StandardCommandDispatcher? CommandDispatcher { get; set; }
@@ -291,12 +206,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     public double IconExtent
     {
         get => _iconExtent;
-        set
-        {
-            if (_iconExtent == value) return;
-            _iconExtent = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _iconExtent, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     protected override BSize MeasureCore(BSize availableSize)
@@ -307,7 +217,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
             : new BSize(IconExtent, IconExtent);
         double width = Math.Max(PreferredSize.Width, content.Width + (PaddingX * 2));
         double height = Math.Max(PreferredSize.Height, content.Height + (PaddingY * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -417,9 +327,9 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down && input.KeyTransition != KeyboardKeyTransition.Up)
             return false;
 
-        bool isEnter = IsKey(input, 0x0D, "Enter");
-        bool isSpace = IsKey(input, 0x20, "Space");
-        bool isEscape = IsKey(input, 0x1B, "Escape");
+        bool isEnter = input.IsKey(0x0D, "Enter");
+        bool isSpace = input.IsKey(0x20, "Space");
+        bool isEscape = input.IsKey(0x1B, "Escape");
 
         if (input.KeyTransition == KeyboardKeyTransition.Down)
         {
@@ -480,14 +390,6 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
         // The label goes with the fill ResolveBackground draws: the hover fill only while not pressed.
         return _isHovering && !_isPressed ? SecondaryHoverForeground : Foreground;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     /// <summary>
     /// The square the icon is drawn in: centred, and never larger than the control it sits in.

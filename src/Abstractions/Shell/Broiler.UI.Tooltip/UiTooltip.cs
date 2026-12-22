@@ -39,11 +39,8 @@ public abstract class UiTooltip : UiWindow
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_text, value))
-                return;
-
-            _text = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _text, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -53,14 +50,7 @@ public abstract class UiTooltip : UiWindow
     public BRect TargetBounds
     {
         get => _targetBounds;
-        private set
-        {
-            if (_targetBounds == value)
-                return;
-
-            _targetBounds = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-        }
+        private set => SetAndInvalidate(ref _targetBounds, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=0; Fingerprint=TBF
@@ -99,14 +89,7 @@ public abstract class UiTooltip : UiWindow
     public bool IsTooltipOpen
     {
         get => _isTooltipOpen;
-        private set
-        {
-            if (_isTooltipOpen == value)
-                return;
-
-            _isTooltipOpen = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-        }
+        private set => SetAndInvalidate(ref _isTooltipOpen, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     public BRect TooltipBounds

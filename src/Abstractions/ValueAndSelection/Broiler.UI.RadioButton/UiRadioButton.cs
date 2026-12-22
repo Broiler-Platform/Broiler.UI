@@ -40,11 +40,8 @@ public abstract class UiRadioButton : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_text, value))
-                return;
-
-            _text = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _text, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -57,11 +54,7 @@ public abstract class UiRadioButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isEnabled == value)
-                return;
-
-            _isEnabled = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isEnabled, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -108,11 +101,7 @@ public abstract class UiRadioButton : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred radio button size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -125,11 +114,7 @@ public abstract class UiRadioButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_flowDirection == value)
-                return;
-
-            _flowDirection = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _flowDirection, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

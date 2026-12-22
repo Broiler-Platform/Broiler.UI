@@ -31,11 +31,7 @@ public abstract class UiToolbar : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_title, value))
-                return;
-
-            _title = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _title, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -47,11 +43,8 @@ public abstract class UiToolbar : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_orientation == value)
-                return;
-
-            _orientation = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _orientation, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -85,14 +78,7 @@ public abstract class UiToolbar : UiElement
     public bool IsOverflowOpen
     {
         get => _isOverflowOpen;
-        protected set
-        {
-            if (_isOverflowOpen == value)
-                return;
-
-            _isOverflowOpen = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-        }
+        protected set => SetAndInvalidate(ref _isOverflowOpen, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     /// <summary>
@@ -157,11 +143,7 @@ public abstract class UiToolbar : UiElement
             ThrowIfDisposed();
             if (value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Toolbar spacing must be non-negative.");
-            if (_spacing.Equals(value))
-                return;
-
-            _spacing = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _spacing, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -176,11 +158,7 @@ public abstract class UiToolbar : UiElement
             ThrowIfDisposed();
             if (value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Toolbar padding must be non-negative.");
-            if (_padding.Equals(value))
-                return;
-
-            _padding = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _padding, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -195,11 +173,7 @@ public abstract class UiToolbar : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred toolbar size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

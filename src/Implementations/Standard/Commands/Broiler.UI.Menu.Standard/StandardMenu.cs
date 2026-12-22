@@ -18,13 +18,8 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         PopupBackground = theme.Surface;
         Foreground = theme.Text;
         DisabledForeground = theme.TextDisabled;
@@ -38,15 +33,15 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
     private UiElement? _focusBeforeOpen;
     private BColor? _selectedForeground;
 
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
-    public BColor PopupBackground { get; set; } = StandardControlPaint.Surface;
+    public BColor PopupBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor DisabledForeground { get; set; } = StandardControlPaint.TextDisabled;
+    public BColor DisabledForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextDisabled;
 
-    public BColor SelectedBackground { get; set; } = StandardControlPaint.AccentSoft;
+    public BColor SelectedBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.AccentSoft;
 
     /// <summary>
     /// The color of the open or highlighted item's text, drawn on <see cref="SelectedBackground"/>. Until it is
@@ -58,26 +53,42 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
     public BColor SelectedForeground
     {
         get => _selectedForeground ?? Foreground;
-        set => _selectedForeground = value;
+        set => SetAndInvalidate(ref _selectedForeground, value, UiInvalidationKind.Render);
     }
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
-    public double MenuBarHeight { get; set; } = 28;
+    public double MenuBarHeight
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 28;
 
-    public double ItemHeight { get; set; } = 26;
+    public double ItemHeight
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 26;
 
     /// <summary>Minimum popup width before fitting its labels and clamping to the viewport.</summary>
-    public double PopupWidth { get; set; } = 180;
+    public double PopupWidth
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 180;
 
     /// <summary>Optional trigger bounds used to place an overflowing popup above its trigger.</summary>
-    public BRect? PopupAnchorBounds { get; set; }
+    public BRect? PopupAnchorBounds { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); }
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     public StandardCommandDispatcher? CommandDispatcher { get; set; }
 
@@ -87,7 +98,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
     /// The glyph or text drawn on the trigger button in <see cref="UiMenuPresentationMode.Overflow"/> mode.
     /// Defaults to the vertical ellipsis "⋮".
     /// </summary>
-    public string OverflowGlyph { get; set; } = "⋮";
+    public string OverflowGlyph { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = "⋮";
 
     public override BRect OverlayBounds
     {
@@ -158,7 +169,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
             UiMenuPresentationMode.Drawer => PopupWidth,
             _ => PreferredSize.Width,
         };
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -298,7 +309,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down || Items.Count == 0)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
         {
             CloseManaged(restoreFocus: true);
             return true;
@@ -306,7 +317,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
 
         if (!IsOpen)
         {
-            if (IsKey(input, BVirtualKey.Down, "Down") || IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+            if (input.IsKey(BVirtualKey.Down, "Down") || input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
             {
                 OpenManaged([Math.Max(0, SelectedPath.Count > 0 ? SelectedPath[0] : 0)]);
                 return true;
@@ -315,15 +326,15 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
             return false;
         }
 
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return MoveTopLevel(1);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return MoveTopLevel(-1);
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return MoveWithinCurrentLevel(1);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return MoveWithinCurrentLevel(-1);
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
         {
             UiMenuItem? item = GetItem(SelectedPath);
             if (item is null || !IsSelectable(item))
@@ -819,12 +830,4 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
         StandardMenuSeparator.Draw(context, row, BorderColor);
         return true;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

@@ -27,21 +27,21 @@ public sealed class StandardWindow : UiWindow, IStandardThemedControl
         ActiveBorderColor = theme.Accent;
     }
 
-    public BColor Background { get; set; } = BColor.White;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.White;
 
-    public BColor TitleBarBackground { get; set; } = StandardControlPaint.SurfaceAlt;
+    public BColor TitleBarBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SurfaceAlt;
 
-    public BColor TitleForeground { get; set; } = StandardControlPaint.Text;
+    public BColor TitleForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor InactiveTitleForeground { get; set; } = StandardControlPaint.TextMuted;
+    public BColor InactiveTitleForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextMuted;
 
-    public BColor BorderColor { get; set; } = BColor.FromArgb(0xFF, 0x66, 0x66, 0x66);
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0xFF, 0x66, 0x66, 0x66);
 
-    public BColor ActiveBorderColor { get; set; } = BColor.FromArgb(0xFF, 0x00, 0x66, 0xCC);
+    public BColor ActiveBorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0xFF, 0x00, 0x66, 0xCC);
 
-    public double BorderThickness { get; set; } = 1;
+    public double BorderThickness { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = 1;
 
-    public BFontStyle TitleFont { get; set; } = BFontStyle.Default;
+    public BFontStyle TitleFont { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BFontStyle.Default;
 
     /// <summary>Height of the owner-drawn title bar. Ignored when the window draws no chrome.</summary>
     public double TitleBarHeight

@@ -48,7 +48,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     // such as the outer half of a focus ring, can still be scrolled into view.
     private const double OverflowTolerance = 0.5;
 
-    public BColor Background { get; set; } = BColor.Transparent;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
     // The translucent bars the view has always drawn, kept while the theme says nothing about scrollbars.
     private static readonly BColor OwnScrollbarTrack = BColor.FromArgb(0x33, 0x94, 0xA3, 0xB8);
@@ -68,13 +68,13 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     /// theme does; then <see cref="StandardThemeTokens.ScrollbarTrack"/>. A color set here is kept by
     /// <see cref="ApplyTheme"/>.
     /// </summary>
-    public BColor ScrollbarTrack { get; set; } = PaletteScrollbars.Track;
+    public BColor ScrollbarTrack { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = PaletteScrollbars.Track;
 
     /// <summary>
     /// The thumb of the scrollbars. A translucent gray until a theme gives scrollbars colors of their own; then
     /// <see cref="StandardThemeTokens.ScrollbarThumb"/>. A color set here is kept by <see cref="ApplyTheme"/>.
     /// </summary>
-    public BColor ScrollbarThumb { get; set; } = PaletteScrollbars.Thumb;
+    public BColor ScrollbarThumb { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = PaletteScrollbars.Thumb;
 
     /// <summary>
     /// The color of the ring drawn around the scroll view while it has focus and is a keyboard stop
@@ -82,7 +82,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     /// <see cref="FocusWhenScrollable"/>). Follows the theme's focus ring color; the ring's offset
     /// and thickness come from the theme as well.
     /// </summary>
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
     /// <summary>
     /// Makes the scroll view a keyboard stop of its own while it has something to scroll and nothing
@@ -147,11 +147,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarThickness == value)
-                return;
-
-            _scrollbarThickness = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _scrollbarThickness, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -162,11 +158,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_minimumThumbLength == value)
-                return;
-
-            _minimumThumbLength = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _minimumThumbLength, value, UiInvalidationKind.Render);
         }
     }
 
@@ -176,11 +168,8 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         set
         {
             ThrowIfDisposed();
-            if (_showScrollbars == value)
-                return;
-
-            _showScrollbars = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _showScrollbars, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -200,11 +189,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
             ThrowIfDisposed();
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "The content inset must be a finite non-negative value.");
-            if (_horizontalContentInset == value)
-                return;
-
-            _horizontalContentInset = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _horizontalContentInset, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -225,11 +210,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
             ThrowIfDisposed();
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "The content inset must be a finite non-negative value.");
-            if (_verticalContentInset == value)
-                return;
-
-            _verticalContentInset = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _verticalContentInset, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -249,11 +230,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarGap == value)
-                return;
-
-            _scrollbarGap = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _scrollbarGap, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -296,9 +273,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
 
     protected override BSize MeasureCore(BSize availableSize)
     {
-        BSize outerSize = new(
-            ClampDesired(PreferredSize.Width, availableSize.Width),
-            ClampDesired(PreferredSize.Height, availableSize.Height));
+        BSize outerSize = ConstrainSize(PreferredSize, availableSize);
 
         if (Constraint == UiScrollConstraint.ConstrainWidth && (double.IsFinite(availableSize.Width) || double.IsFinite(PreferredSize.Width)))
         {
@@ -758,21 +733,21 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return ScrollBy(0, ViewportSize.Height * PageScrollFraction);
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return ScrollBy(0, -ViewportSize.Height * PageScrollFraction);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return ScrollToStart();
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return ScrollToEnd();
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return ScrollBy(0, LineScrollAmount);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return ScrollBy(0, -LineScrollAmount);
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return ScrollBy(LineScrollAmount, 0);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return ScrollBy(-LineScrollAmount, 0);
 
         return false;
@@ -999,14 +974,6 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         if (value < 0 || double.IsNaN(value) || double.IsInfinity(value))
             throw new ArgumentOutOfRangeException(parameterName, "Scrollbar metrics must be finite non-negative values.");
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     // The width a width-constrained child is measured at: the viewport's, less the room on each side.
     private double InsetWidth(double contentWidth) =>

@@ -37,6 +37,8 @@
     <ProjectReference Include="..\..\..\Implementations\Standard\Commands\Broiler.UI.ToggleButton.Standard\Broiler.UI.ToggleButton.Standard.csproj" />
     <ProjectReference Include="..\..\..\Implementations\Standard\Commands\Broiler.UI.Toolbar.Standard\Broiler.UI.Toolbar.Standard.csproj" />
     <ProjectReference Include="..\..\..\Implementations\Standard\Layout\Broiler.UI.Splitter.Standard\Broiler.UI.Splitter.Standard.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Standard\Content\Broiler.UI.ImageView.Standard\Broiler.UI.ImageView.Standard.csproj" />
+    <ProjectReference Include="..\..\..\Implementations\Standard\Content\Broiler.UI.ProgressBar.Standard\Broiler.UI.ProgressBar.Standard.csproj" />
   </ItemGroup>
 
   <ItemGroup>

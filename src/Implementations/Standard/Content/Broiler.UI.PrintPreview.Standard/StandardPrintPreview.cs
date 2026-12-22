@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
@@ -31,25 +30,29 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
     private double _wheelRemainder;
     private BRect _pageRect;
 
-    public BColor Backdrop { get; set; } = StandardControlPaint.SurfaceDisabled;
+    public BColor Backdrop { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.SurfaceDisabled;
 
-    public BColor PaperColor { get; set; } = BColor.White;
+    public BColor PaperColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.White;
 
-    public BColor PaperBorder { get; set; } = StandardControlPaint.Border;
+    public BColor PaperBorder { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor ShadowColor { get; set; } = BColor.FromArgb(0x30, 0x00, 0x00, 0x00);
+    public BColor ShadowColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0x30, 0x00, 0x00, 0x00);
 
-    public BColor CaptionForeground { get; set; } = StandardControlPaint.TextMuted;
+    public BColor CaptionForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextMuted;
 
-    public BFontStyle CaptionFont { get; set; } = BFontStyle.Default with { Size = 12 };
+    public BFontStyle CaptionFont { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BFontStyle.Default with { Size = 12 };
 
     /// <summary>Space kept between the page and the edge of the view, in device-independent pixels.</summary>
-    public double PagePadding { get; set; } = 16;
+    public double PagePadding { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = 16;
 
     /// <summary>Draws "Page 2 of 5" under the page.</summary>
-    public bool ShowCaption { get; set; } = true;
+    public bool ShowCaption { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = true;
 
-    public BSize PreferredSize { get; set; } = new(320, 420);
+    public BSize PreferredSize
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = new(320, 420);
 
     /// <summary>Where the page was last drawn, in view coordinates; empty when there is no page.</summary>
     public BRect PageBounds => _pageRect;
@@ -85,7 +88,7 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
     private double CaptionHeight => BTextMeasurer.GetLineHeight(CaptionFont) + 6;
 
     protected override BSize MeasureCore(BSize availableSize) =>
-        new(ClampDesired(PreferredSize.Width, availableSize.Width), ClampDesired(PreferredSize.Height, availableSize.Height));
+        ConstrainSize(PreferredSize, availableSize);
 
     protected override void OnPagesChanged()
     {
@@ -234,13 +237,13 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown") || IsKey(input, BVirtualKey.Right, "Right") || IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown") || input.IsKey(BVirtualKey.Right, "Right") || input.IsKey(BVirtualKey.Down, "Down"))
             return NextPage() || PageCount > 0;
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp") || IsKey(input, BVirtualKey.Left, "Left") || IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp") || input.IsKey(BVirtualKey.Left, "Left") || input.IsKey(BVirtualKey.Up, "Up"))
             return PreviousPage() || PageCount > 0;
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return FirstPage() || PageCount > 0;
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return LastPage() || PageCount > 0;
 
         return false;
@@ -256,12 +259,4 @@ public sealed class StandardPrintPreview : UiPrintPreview, IStandardThemedContro
         double y = area.Top + Math.Max(0, (area.Height - BTextMeasurer.GetLineHeight(CaptionFont)) / 2);
         list.DrawText(StandardControlPaint.TextRun(text, CaptionFont, CaptionForeground), new BPoint(x, y));
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

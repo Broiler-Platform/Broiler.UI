@@ -59,41 +59,17 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     private bool _hasClicked;
     private bool _isMarkingWithMouse;
 
-    public BColor Background
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor PlaceholderForeground
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.TextDisabled;
+    public BColor PlaceholderForeground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.TextDisabled;
 
-    public BColor BorderColor
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BColor FocusRing
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
-    public BColor SelectionBackground
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
+    public BColor SelectionBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
 
     /// <summary>
     /// The color of selected text, drawn on <see cref="SelectionBackground"/>. Until it is set it is
@@ -104,21 +80,17 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public BColor SelectionForeground
     {
         get => _selectionForeground ?? Foreground;
-        set => SetAppearance(ref _selectionForeground, value);
+        set => SetAndInvalidate(ref _selectionForeground, value, UiInvalidationKind.Render);
     }
 
     private BColor? _selectionForeground;
 
-    public BColor CaretColor
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = BColor.Black;
+    public BColor CaretColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Black;
 
     public BFontStyle Font
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
@@ -126,32 +98,16 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public double PaddingX
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = 8;
 
     public double PaddingY
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = 6;
 
-    public double CornerRadius
-    {
-        get;
-        set => SetAppearance(ref field, value);
-    } = StandardControlPaint.ControlRadius;
-
-    private const UiInvalidationKind LayoutChange =
-        UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render;
-
-    private void SetAppearance<T>(ref T current, T value, UiInvalidationKind change = UiInvalidationKind.Render)
-    {
-        if (EqualityComparer<T>.Default.Equals(current, value))
-            return;
-
-        current = value;
-        Invalidate(change);
-    }
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     public string CompositionText => _compositionText;
 
@@ -272,7 +228,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         double lineHeight = BTextMeasurer.GetLineHeight(Font);
         double width = Math.Max(PreferredSize.Width, BTextMeasurer.MeasureAdvance(GetDisplayText(), Font) + (PaddingX * 2));
         double height = Math.Max(PreferredSize.Height, lineHeight + (PaddingY * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -450,23 +406,23 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         if (IsContextMenuKey(input, shift))
             return OpenContextMenuAtCaret();
 
-        if (control && IsKey(input, BVirtualKey.A, "A"))
+        if (control && input.IsKey(BVirtualKey.A, "A"))
         {
             SelectAll();
             return true;
         }
-        if (control && IsKey(input, BVirtualKey.C, "C"))
+        if (control && input.IsKey(BVirtualKey.C, "C"))
             return Copy();
-        if (control && IsKey(input, 0x58, "X"))
+        if (control && input.IsKey(0x58, "X"))
             return Cut();
-        if (control && IsKey(input, 0x56, "V"))
+        if (control && input.IsKey(0x56, "V"))
             return Paste();
-        if (control && IsKey(input, 0x5A, "Z"))
+        if (control && input.IsKey(0x5A, "Z"))
             return Undo();
 
         // The Insert-key clipboard chords predate the Ctrl-letter ones and are
         // still what several editors and terminals send.
-        if (IsKey(input, 0x2D, "Insert"))
+        if (input.IsKey(0x2D, "Insert"))
         {
             if (control)
                 return Copy();
@@ -475,41 +431,41 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
 
             return false;
         }
-        if (shift && IsKey(input, 0x2E, "Delete"))
+        if (shift && input.IsKey(0x2E, "Delete"))
             return Cut();
 
-        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter"))
         {
             Submit();
             return true;
         }
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
         {
             MoveCaret(PreviousCaretIndex, shift);
             EnsureCaretVisible();
             return true;
         }
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
         {
             MoveCaret(NextCaretIndex, shift);
             EnsureCaretVisible();
             return true;
         }
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
         {
             MoveCaret(0, shift);
             EnsureCaretVisible();
             return true;
         }
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
         {
             MoveCaret(Text.Length, shift);
             EnsureCaretVisible();
             return true;
         }
-        if (IsKey(input, BVirtualKey.Back, "Backspace"))
+        if (input.IsKey(BVirtualKey.Back, "Backspace"))
             return DeleteBackward();
-        if (IsKey(input, 0x2E, "Delete"))
+        if (input.IsKey(0x2E, "Delete"))
             return DeleteForward();
 
         return false;
@@ -765,12 +721,4 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         if (_undoStack.Count > 32)
             _undoStack.RemoveAt(0);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

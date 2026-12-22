@@ -86,10 +86,7 @@ public abstract class UiTileGrid : UiElement, IUiScrollable
         protected set
         {
             double normalized = double.IsFinite(value) ? Math.Max(0, value) : 0;
-            if (_scrollOffset.Equals(normalized))
-                return;
-            _scrollOffset = normalized;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _scrollOffset, normalized, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -101,10 +98,8 @@ public abstract class UiTileGrid : UiElement, IUiScrollable
             ThrowIfDisposed();
             if (value.Width <= 0 || value.Height <= 0 || !double.IsFinite(value.Width) || !double.IsFinite(value.Height))
                 throw new ArgumentOutOfRangeException(nameof(value), "Tile size must be positive and finite.");
-            if (_tileSize == value)
-                return;
-            _tileSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _tileSize, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -116,10 +111,7 @@ public abstract class UiTileGrid : UiElement, IUiScrollable
             ThrowIfDisposed();
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Tile gap must be finite and non-negative.");
-            if (_tileGap.Equals(value))
-                return;
-            _tileGap = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _tileGap, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

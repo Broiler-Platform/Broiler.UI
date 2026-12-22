@@ -71,11 +71,7 @@ public abstract class UiElement : IDisposable, IUiFocusable
         set
         {
             ThrowIfDisposed();
-            if (_accessibleName == value)
-                return;
-
-            _accessibleName = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _accessibleName, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -215,11 +211,7 @@ public abstract class UiElement : IDisposable, IUiFocusable
         set
         {
             ThrowIfDisposed();
-            if (_isRequired == value)
-                return;
-
-            _isRequired = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isRequired, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -307,11 +299,7 @@ public abstract class UiElement : IDisposable, IUiFocusable
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (string.Equals(_toolTipText, value, StringComparison.Ordinal))
-                return;
-
-            _toolTipText = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _toolTipText, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -551,6 +539,21 @@ public abstract class UiElement : IDisposable, IUiFocusable
     public void InvalidateArrange() => Invalidate(UiInvalidationKind.Arrange);
     public void InvalidateRender() => Invalidate(UiInvalidationKind.Render);
 
+    /// <summary>
+    /// For property setters: stores <paramref name="value"/> and invalidates what depends on it, unless the property
+    /// has that value already. Returns whether it changed. Not for objects that are told apart by reference: one that
+    /// equals the current one would not be stored.
+    /// </summary>
+    protected bool SetAndInvalidate<T>(ref T current, T value, UiInvalidationKind kind)
+    {
+        if (EqualityComparer<T>.Default.Equals(current, value))
+            return false;
+
+        current = value;
+        Invalidate(kind);
+        return true;
+    }
+
     public UiSemanticNode GetSemanticNode()
     {
         UiSemanticNode node = GetSemanticNodeCore();
@@ -742,6 +745,14 @@ public abstract class UiElement : IDisposable, IUiFocusable
         foreach (UiElement child in _children)
             child.Arrange(finalRect);
     }
+
+    /// <summary>
+    /// For <see cref="MeasureCore"/>: the size the element would like, but no larger than the available one. An
+    /// infinite length does not limit it.
+    /// </summary>
+    protected static BSize ConstrainSize(BSize desired, BSize available) => new(
+        double.IsInfinity(available.Width) ? desired.Width : Math.Min(desired.Width, Math.Max(0, available.Width)),
+        double.IsInfinity(available.Height) ? desired.Height : Math.Min(desired.Height, Math.Max(0, available.Height)));
 
     /// <summary>
     /// Draws the element. Not called while the element is out of view (see <see cref="Render"/>), so work that

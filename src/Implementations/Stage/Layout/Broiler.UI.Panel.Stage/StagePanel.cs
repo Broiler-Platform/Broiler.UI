@@ -33,13 +33,7 @@ public sealed class StagePanel : UiPanel, IStageThemedControl, IStageFocusMemory
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value)
-                return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public double Padding
@@ -49,10 +43,7 @@ public sealed class StagePanel : UiPanel, IStageThemedControl, IStageFocusMemory
         {
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Padding must be a finite non-negative number.");
-            if (_padding.Equals(value))
-                return;
-            _padding = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _padding, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -63,10 +54,7 @@ public sealed class StagePanel : UiPanel, IStageThemedControl, IStageFocusMemory
         {
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Corner radius must be finite and non-negative.");
-            if (_cornerRadius.Equals(value))
-                return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
         }
     }
 

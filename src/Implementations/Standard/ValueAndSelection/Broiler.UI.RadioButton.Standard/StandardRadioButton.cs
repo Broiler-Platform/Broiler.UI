@@ -16,13 +16,8 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Foreground = theme.Text;
         BorderColor = theme.BorderStrong;
         Accent = theme.Accent;
@@ -46,122 +41,67 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor Accent
     {
         get => _accent;
-        set
-        {
-            if (_accent == value) return;
-            _accent = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _accent, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledForeground
     {
         get => _disabledForeground;
-        set
-        {
-            if (_disabledForeground == value) return;
-            _disabledForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double MarkSize
     {
         get => _markSize;
-        set
-        {
-            if (_markSize == value) return;
-            _markSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _markSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double Spacing
     {
         get => _spacing;
-        set
-        {
-            if (_spacing == value) return;
-            _spacing = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _spacing, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingX
     {
         get => _paddingX;
-        set
-        {
-            if (_paddingX == value) return;
-            _paddingX = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingX, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingY
     {
         get => _paddingY;
-        set
-        {
-            if (_paddingY == value) return;
-            _paddingY = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingY, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public bool IsPressed => _isPressed;
@@ -172,7 +112,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         double lineHeight = BTextMeasurer.GetLineHeight(Font);
         double width = Math.Max(PreferredSize.Width, PaddingX * 2 + MarkSize + (textWidth > 0 ? Spacing + textWidth : 0));
         double height = Math.Max(PreferredSize.Height, PaddingY * 2 + Math.Max(MarkSize, lineHeight));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -257,7 +197,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Space, "Space") || IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Space, "Space") || input.IsKey(BVirtualKey.Enter, "Enter"))
         {
             Session?.SetFocus(this);
             Select();
@@ -275,12 +215,4 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         double y = Bounds.Top + Math.Max(0, (Bounds.Height - MarkSize) / 2);
         return new BRect(x, y, MarkSize, MarkSize);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

@@ -16,13 +16,8 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         SelectedHeaderBackground = theme.Surface;
         Foreground = theme.Text;
@@ -38,13 +33,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     private BColor? _selectedIndicatorColor;
     private double _selectedIndicatorThickness = 2;
 
-    public BColor Background { get; set; } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor HeaderBackground { get; set; } = BColor.Transparent;
+    public BColor HeaderBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = BColor.Transparent;
 
-    public BColor SelectedHeaderBackground { get; set; } = StandardControlPaint.Surface;
+    public BColor SelectedHeaderBackground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
     /// <summary>
     /// The selected tab's label. <see cref="ApplyTheme"/> sets it to the theme's
@@ -55,14 +50,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public BColor SelectedHeaderForeground
     {
         get => _selectedHeaderForeground;
-        set
-        {
-            if (_selectedHeaderForeground == value)
-                return;
-
-            _selectedHeaderForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedHeaderForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -76,14 +64,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public double SelectedIndicatorThickness
     {
         get => _selectedIndicatorThickness;
-        set
-        {
-            if (_selectedIndicatorThickness.Equals(value))
-                return;
-
-            _selectedIndicatorThickness = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedIndicatorThickness, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -94,26 +75,23 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public BColor SelectedIndicatorColor
     {
         get => _selectedIndicatorColor ?? SelectedHeaderForeground;
-        set
-        {
-            if (_selectedIndicatorColor == value)
-                return;
-
-            _selectedIndicatorColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedIndicatorColor, value, UiInvalidationKind.Render);
     }
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
     /// <summary>
     /// The color of the ring drawn around the selected tab's header while the view has focus. The ring's
     /// offset and thickness come from the theme. When this color has less than 3:1 against the selected
     /// header's fill, the ring takes <see cref="SelectedHeaderForeground"/> instead.
     /// </summary>
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Focus;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
@@ -123,7 +101,11 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     private UiElement? _remeasuredContent;
     private BSize _remeasuredSize;
 
-    public double HeaderHeight { get; set; } = 32;
+    public double HeaderHeight
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 32;
 
     /// <summary>
     /// The height the header strip actually takes: <see cref="HeaderHeight"/>, or more when the font
@@ -132,9 +114,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public double EffectiveHeaderHeight => Math.Max(HeaderHeight,
         Math.Ceiling(BTextMeasurer.GetLineHeight(Font) + Math.Max(0, HeaderHeight - BTextMeasurer.GetLineHeight(BFontStyle.Default))));
 
-    public double HeaderPaddingX { get; set; } = 12;
+    public double HeaderPaddingX
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 12;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     protected override BSize MeasureCore(BSize availableSize)
     {
@@ -173,7 +159,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         if (PreferredSize.Height > 0 && double.IsInfinity(availableSize.Height))
             desiredHeight = Math.Max(desiredHeight, PreferredSize.Height);
 
-        return new BSize(ClampDesired(desiredWidth, availableSize.Width), ClampDesired(desiredHeight, availableSize.Height));
+        return ConstrainSize(new BSize(desiredWidth, desiredHeight), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -392,13 +378,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         if (Session?.FocusedElement != this)
             return false;
 
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return SelectAndFocus((SelectedIndex + 1) % Tabs.Count);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return SelectAndFocus((SelectedIndex + Tabs.Count - 1) % Tabs.Count);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return SelectAndFocus(0);
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return SelectAndFocus(Tabs.Count - 1);
 
         return false;
@@ -468,12 +454,4 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         double inset = header.Width > HeaderPaddingX * 2 ? Math.Max(0, HeaderPaddingX) : 0;
         return new BRect(header.Left + inset, header.Bottom - thickness, header.Width - (inset * 2), thickness).Intersect(Bounds);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

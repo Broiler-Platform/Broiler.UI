@@ -13,42 +13,47 @@ public sealed class StandardTooltip : UiTooltip, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         Foreground = theme.Text;
         BorderColor = theme.Border;
     }
 
-    public BColor Background { get; set; } = StandardControlPaint.Surface;
+    public BColor Background { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Surface;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Text;
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Border;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
-    public double PaddingX { get; set; } = 8;
+    public double PaddingX
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 8;
 
-    public double PaddingY { get; set; } = 5;
+    public double PaddingY
+    {
+        get;
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+    } = 5;
 
-    public double Gap { get; set; } = 6;
+    public double Gap { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render); } = 6;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;
 
     protected override BSize MeasureCore(BSize availableSize)
     {
         BSize text = BTextMeasurer.Measure(Text, Font).Size;
-        return new BSize(
-            ClampDesired(text.Width + PaddingX * 2, availableSize.Width),
-            ClampDesired(text.Height + PaddingY * 2, availableSize.Height));
+        return ConstrainSize(new BSize(text.Width + PaddingX * 2, text.Height + PaddingY * 2), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -78,7 +83,4 @@ public sealed class StandardTooltip : UiTooltip, IStandardThemedControl
         StandardControlPaint.StrokeRounded(context.RenderList, TooltipBounds, BorderColor, CornerRadius, 1);
         context.RenderList.DrawText(StandardControlPaint.TextRun(Text, Font, Foreground), new BPoint(TooltipBounds.Left + PaddingX, TooltipBounds.Top + PaddingY));
     }
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

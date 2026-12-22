@@ -16,13 +16,8 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         Foreground = theme.Text;
         BorderColor = theme.Border;
@@ -55,45 +50,25 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor SelectedBackground
     {
         get => _selectedBackground;
-        set
-        {
-            if (_selectedBackground == value) return;
-            _selectedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -118,34 +93,19 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     public BColor PopupBackground
     {
         get => _popupBackground;
-        set
-        {
-            if (_popupBackground == value) return;
-            _popupBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _popupBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     /// <summary>The drop-down row height at the default font.</summary>
@@ -171,12 +131,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public BRect PopupBounds { get; private set; } = BRect.Empty;
@@ -194,7 +149,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     protected override BSize MeasureCore(BSize availableSize)
     {
         double height = IsPreferredSizeSet ? PreferredSize.Height : HeightForFont(PreferredSize.Height);
-        return new(ClampDesired(PreferredSize.Width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(PreferredSize.Width, height), availableSize);
     }
 
     /// <summary>
@@ -371,22 +326,22 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
             return CancelDropDown();
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
         {
             if (IsDropDownOpen)
                 return CommitHighlighted();
             return OpenManagedDropDown();
         }
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
             Highlight(Math.Min(Items.Count - 1, Math.Max(0, _highlightedIndex + 1)));
             return true;
         }
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
@@ -436,12 +391,4 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         }
         context.RenderList.PopClip();
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

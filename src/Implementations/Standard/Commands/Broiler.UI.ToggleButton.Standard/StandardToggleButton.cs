@@ -18,13 +18,8 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     {
         // Follow the theme's body font, including a text-scaled theme, unless the application set its own.
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
-        BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
+        Font = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
         Background = theme.Surface;
         CheckedBackground = theme.StateFill;
         IndeterminateBackground = theme.StateFill;
@@ -68,45 +63,25 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor CheckedBackground
     {
         get => _checkedBackground;
-        set
-        {
-            if (_checkedBackground == value) return;
-            _checkedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _checkedBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor IndeterminateBackground
     {
         get => _indeterminateBackground;
-        set
-        {
-            if (_indeterminateBackground == value) return;
-            _indeterminateBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _indeterminateBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -121,12 +96,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     public BColor CheckedForeground
     {
         get => _checkedForeground ?? _foreground;
-        set
-        {
-            if (_checkedForeground == value) return;
-            _checkedForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _checkedForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -151,45 +121,25 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledForeground
     {
         get => _disabledForeground;
-        set
-        {
-            if (_disabledForeground == value) return;
-            _disabledForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor PressedBackground
     {
         get => _pressedBackground;
-        set
-        {
-            if (_pressedBackground == value) return;
-            _pressedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _pressedBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor HoverBackground
     {
         get => _hoverBackground;
-        set
-        {
-            if (_hoverBackground == value) return;
-            _hoverBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _hoverBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -201,56 +151,31 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingX
     {
         get => _paddingX;
-        set
-        {
-            if (_paddingX == value) return;
-            _paddingX = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingX, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingY
     {
         get => _paddingY;
-        set
-        {
-            if (_paddingY == value) return;
-            _paddingY = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingY, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public StandardCommandDispatcher? CommandDispatcher { get; set; }
@@ -278,12 +203,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     public double IconExtent
     {
         get => _iconExtent;
-        set
-        {
-            if (_iconExtent == value) return;
-            _iconExtent = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _iconExtent, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     protected override BSize MeasureCore(BSize availableSize)
@@ -293,7 +213,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
             : new BSize(IconExtent, IconExtent);
         double width = Math.Max(PreferredSize.Width, content.Width + (PaddingX * 2));
         double height = Math.Max(PreferredSize.Height, content.Height + (PaddingY * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -394,9 +314,9 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
         if (input.KeyTransition != KeyboardKeyTransition.Down && input.KeyTransition != KeyboardKeyTransition.Up)
             return false;
 
-        bool isEnter = IsKey(input, BVirtualKey.Enter, "Enter");
-        bool isSpace = IsKey(input, BVirtualKey.Space, "Space");
-        bool isEscape = IsKey(input, BVirtualKey.Escape, "Escape");
+        bool isEnter = input.IsKey(BVirtualKey.Enter, "Enter");
+        bool isSpace = input.IsKey(BVirtualKey.Space, "Space");
+        bool isEscape = input.IsKey(BVirtualKey.Escape, "Escape");
 
         if (input.KeyTransition == KeyboardKeyTransition.Down)
         {
@@ -454,14 +374,6 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
 
         return _isPressed || ToggleState != UiToggleState.Off ? CheckedForeground : Foreground;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     /// <summary>The square the icon is drawn in: centred, and never larger than the control.</summary>
     private BRect IconBox()

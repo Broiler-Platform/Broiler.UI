@@ -177,10 +177,7 @@ public abstract class UiSplitter : UiElement
         where T : struct
     {
         ThrowIfDisposed();
-        if (field.Equals(value))
-            return;
-        field = value;
-        Invalidate(invalidation);
+        SetAndInvalidate(ref field, value, invalidation);
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=0; Fingerprint=TBF

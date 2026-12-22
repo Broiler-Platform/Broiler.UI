@@ -37,89 +37,49 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
     public BColor TrackColor
     {
         get => _trackColor;
-        set
-        {
-            if (_trackColor == value) return;
-            _trackColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _trackColor, value, UiInvalidationKind.Render);
     }
 
     public BColor FillColor
     {
         get => _fillColor;
-        set
-        {
-            if (_fillColor == value) return;
-            _fillColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _fillColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ThumbColor
     {
         get => _thumbColor;
-        set
-        {
-            if (_thumbColor == value) return;
-            _thumbColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _thumbColor, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledColor
     {
         get => _disabledColor;
-        set
-        {
-            if (_disabledColor == value) return;
-            _disabledColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledColor, value, UiInvalidationKind.Render);
     }
 
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public double TrackThickness
     {
         get => _trackThickness;
-        set
-        {
-            if (_trackThickness == value) return;
-            _trackThickness = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _trackThickness, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double ThumbSize
     {
         get => _thumbSize;
-        set
-        {
-            if (_thumbSize == value) return;
-            _thumbSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _thumbSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public bool IsDragging => _isDragging;
@@ -129,7 +89,7 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
         BSize desired = Orientation == UiSliderOrientation.Vertical && PreferredSize == DefaultHorizontalSize
             ? new BSize(32, 160)
             : PreferredSize;
-        return new BSize(ClampDesired(desired.Width, availableSize.Width), ClampDesired(desired.Height, availableSize.Height));
+        return ConstrainSize(desired, availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -206,37 +166,37 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
         {
             Session?.SetFocus(this);
             Value = IsDirectionReversed ? Maximum : Minimum;
             return true;
         }
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
         {
             Session?.SetFocus(this);
             Value = IsDirectionReversed ? Minimum : Maximum;
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
         {
             Session?.SetFocus(this);
             ChangeByLargeStep(GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
         {
             Session?.SetFocus(this);
             ChangeByLargeStep(-GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.Right, "Right") || IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Right, "Right") || input.IsKey(BVirtualKey.Up, "Up"))
         {
             Session?.SetFocus(this);
             ChangeBySmallStep(GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.Left, "Left") || IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Left, "Left") || input.IsKey(BVirtualKey.Down, "Down"))
         {
             Session?.SetFocus(this);
             ChangeBySmallStep(-GetPositiveDirection());
@@ -295,12 +255,4 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
             ? BRect.FromLTRB(Math.Clamp(thumbCenter.X, track.Left, track.Right), track.Top, track.Right, track.Bottom)
             : BRect.FromLTRB(track.Left, track.Top, Math.Clamp(thumbCenter.X, track.Left, track.Right), track.Bottom);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }
