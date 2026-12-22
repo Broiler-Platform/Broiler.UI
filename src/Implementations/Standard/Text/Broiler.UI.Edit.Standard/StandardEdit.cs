@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
@@ -20,11 +21,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         BFontStyle themeFont = StandardThemeFonts.For(theme, StandardTextStyle.Body);
         BFontStyle followed = StandardThemeFonts.Follow(Font, _themeFont, themeFont);
         _themeFont = themeFont;
-        if (followed != Font)
-        {
-            Font = followed;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        Font = followed;
         Background = theme.Surface;
         Foreground = theme.Text;
         PlaceholderForeground = theme.TextDisabled;
@@ -62,17 +59,41 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     private bool _hasClicked;
     private bool _isMarkingWithMouse;
 
-    public BColor Background { get; set; } = StandardControlPaint.Surface;
+    public BColor Background
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.Surface;
 
-    public BColor Foreground { get; set; } = StandardControlPaint.Text;
+    public BColor Foreground
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.Text;
 
-    public BColor PlaceholderForeground { get; set; } = StandardControlPaint.TextDisabled;
+    public BColor PlaceholderForeground
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.TextDisabled;
 
-    public BColor BorderColor { get; set; } = StandardControlPaint.Border;
+    public BColor BorderColor
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.Border;
 
-    public BColor FocusRing { get; set; } = StandardControlPaint.Focus;
+    public BColor FocusRing
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.Focus;
 
-    public BColor SelectionBackground { get; set; } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
+    public BColor SelectionBackground
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
 
     /// <summary>
     /// The color of selected text, drawn on <see cref="SelectionBackground"/>. Until it is set it is
@@ -83,22 +104,54 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public BColor SelectionForeground
     {
         get => _selectionForeground ?? Foreground;
-        set => _selectionForeground = value;
+        set => SetAppearance(ref _selectionForeground, value);
     }
 
     private BColor? _selectionForeground;
 
-    public BColor CaretColor { get; set; } = BColor.Black;
+    public BColor CaretColor
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = BColor.Black;
 
-    public BFontStyle Font { get; set; } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font
+    {
+        get;
+        set => SetAppearance(ref field, value, LayoutChange);
+    } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
-    public double PaddingX { get; set; } = 8;
+    public double PaddingX
+    {
+        get;
+        set => SetAppearance(ref field, value, LayoutChange);
+    } = 8;
 
-    public double PaddingY { get; set; } = 6;
+    public double PaddingY
+    {
+        get;
+        set => SetAppearance(ref field, value, LayoutChange);
+    } = 6;
 
-    public double CornerRadius { get; set; } = StandardControlPaint.ControlRadius;
+    public double CornerRadius
+    {
+        get;
+        set => SetAppearance(ref field, value);
+    } = StandardControlPaint.ControlRadius;
+
+    private const UiInvalidationKind LayoutChange =
+        UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render;
+
+    private void SetAppearance<T>(ref T current, T value, UiInvalidationKind change = UiInvalidationKind.Render)
+    {
+        if (EqualityComparer<T>.Default.Equals(current, value))
+            return;
+
+        current = value;
+        Invalidate(change);
+    }
 
     public string CompositionText => _compositionText;
 
@@ -432,13 +485,13 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         }
         if (IsKey(input, BVirtualKey.Left, "Left"))
         {
-            MoveCaret(CaretIndex - 1, shift);
+            MoveCaret(PreviousCaretIndex, shift);
             EnsureCaretVisible();
             return true;
         }
         if (IsKey(input, BVirtualKey.Right, "Right"))
         {
-            MoveCaret(CaretIndex + 1, shift);
+            MoveCaret(NextCaretIndex, shift);
             EnsureCaretVisible();
             return true;
         }
@@ -477,7 +530,8 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
             return false;
 
         PushUndo();
-        bool deleted = DeleteRange(CaretIndex - 1, 1);
+        int previous = PreviousCaretIndex;
+        bool deleted = DeleteRange(previous, CaretIndex - previous);
         EnsureCaretVisible();
         return deleted;
     }
@@ -497,7 +551,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
             return false;
 
         PushUndo();
-        bool deleted = DeleteRange(CaretIndex, 1);
+        bool deleted = DeleteRange(CaretIndex, NextCaretIndex - CaretIndex);
         EnsureCaretVisible();
         return deleted;
     }
@@ -602,17 +656,21 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         if (relative <= 0)
             return 0;
 
+        // By whole characters of the text; a password shows as many chars as its text has.
         double advance = 0;
-        for (int index = 0; index < display.Length; index++)
+        int index = 0;
+        while (index < Text.Length)
         {
-            double next = advance + BTextMeasurer.MeasureAdvance(display[index].ToString(), Font);
+            int length = StringInfo.GetNextTextElementLength(Text.AsSpan(index));
+            double next = advance + BTextMeasurer.MeasureAdvance(display.Substring(index, length), Font);
             if (relative < (advance + next) / 2)
                 return index;
 
             advance = next;
+            index += length;
         }
 
-        return display.Length;
+        return index;
     }
 
     private void EnsureCaretVisible()
@@ -678,13 +736,10 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
             IsCompositionActive));
     }
 
-    private double GetTextOriginX(BRect inner, string display)
-    {
-        double width = BTextMeasurer.MeasureAdvance(display, Font);
-        return Direction == UiEditTextDirection.RightToLeft
-            ? inner.Right - width + _horizontalScrollOffset
+    private double GetTextOriginX(BRect inner, string display) =>
+        Direction == UiEditTextDirection.RightToLeft
+            ? inner.Right - BTextMeasurer.MeasureAdvance(display, Font) + _horizontalScrollOffset
             : inner.Left - _horizontalScrollOffset;
-    }
 
     private static string SanitizeCommittedText(string text)
     {

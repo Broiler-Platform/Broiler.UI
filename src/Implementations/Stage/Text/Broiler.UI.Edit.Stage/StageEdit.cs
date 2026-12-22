@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.Text;
@@ -143,15 +144,9 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
         {
             _isEditing = true;
             // Filter control characters such as CR/LF/BS arriving through TextInput.
-            Span<char> clean = stackalloc char[input.Text.Length];
-            int count = 0;
-            foreach (char ch in input.Text)
-            {
-                if (!char.IsControl(ch))
-                    clean[count++] = ch;
-            }
-            if (count > 0)
-                ReplaceSelection(new string(clean[..count]));
+            string clean = string.Concat(input.Text.Where(static ch => !char.IsControl(ch)));
+            if (clean.Length > 0)
+                ReplaceSelection(clean);
             return true;
         }
 
@@ -191,12 +186,12 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
             bool shift = (input.KeyModifiers & (KeyboardModifierState.Shift | KeyboardModifierState.LeftShift | KeyboardModifierState.RightShift)) != KeyboardModifierState.None;
             if (input.NativeKeyCode == VkLeft || input.KeyName is "Left" or "ArrowLeft")
             {
-                MoveCaret(CaretIndex - 1, shift);
+                MoveCaret(PreviousCaretIndex, shift);
                 return true;
             }
             if (input.NativeKeyCode == VkRight || input.KeyName is "Right" or "ArrowRight")
             {
-                MoveCaret(CaretIndex + 1, shift);
+                MoveCaret(NextCaretIndex, shift);
                 return true;
             }
             if (input.NativeKeyCode == VkHome || input.KeyName == "Home")
@@ -214,7 +209,7 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
                 if (HasSelection)
                     DeleteRange(SelectionStart, SelectionLength);
                 else if (CaretIndex > 0)
-                    DeleteRange(CaretIndex - 1, 1);
+                    DeleteRange(PreviousCaretIndex, CaretIndex - PreviousCaretIndex);
                 return true;
             }
             if (!IsReadOnly && (input.NativeKeyCode == VkDelete || input.KeyName == "Delete"))
@@ -222,7 +217,7 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
                 if (HasSelection)
                     DeleteRange(SelectionStart, SelectionLength);
                 else if (CaretIndex < Text.Length)
-                    DeleteRange(CaretIndex, 1);
+                    DeleteRange(CaretIndex, NextCaretIndex - CaretIndex);
                 return true;
             }
         }
