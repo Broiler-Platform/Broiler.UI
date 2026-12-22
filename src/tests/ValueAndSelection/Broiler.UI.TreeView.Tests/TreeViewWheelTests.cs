@@ -60,20 +60,6 @@ public sealed class TreeViewWheelTests
         Assert.Equal(0, scene.Tree.FirstVisibleRow);
     }
 
-    /// <summary>Collapsing a node can leave a few rows that would all fit, with some of them scrolled away.</summary>
-    [Fact]
-    public void The_Wheel_Brings_Back_Rows_That_Were_Left_Above_The_View()
-    {
-        using TreeScene scene = Create(4);
-        scene.Tree.FirstVisibleRow = 3;
-
-        Assert.False(Turn(scene, -1));
-        Assert.Equal(3, scene.Tree.FirstVisibleRow);
-
-        Assert.True(Turn(scene, 1));
-        Assert.Equal(0, scene.Tree.FirstVisibleRow);
-    }
-
     private static TreeScene Create(int rows) => TreeStandardHarness.Create(new FlatSource(rows));
 
     /// <summary>Turns the wheel over the tree and says whether the tree took it.</summary>

@@ -212,6 +212,12 @@ public abstract class UiTreeView : UiElement
         }
     }
 
+    /// <summary>
+    /// How many rows the current bounds show in full: one less than <see cref="VisibleRowCapacity"/> where
+    /// that counts a last row that is cut off. A row that is brought into view has to be one of these.
+    /// </summary>
+    protected virtual int FullyVisibleRowCapacity => VisibleRowCapacity;
+
     /// <summary>How many rows <see cref="GetSemanticNodeCore"/> describes, counted the same way.</summary>
     private int RowsInViewCount() =>
         Math.Max(0, Math.Min(_rows.Count, _firstVisibleRow + VisibleRowCapacity) - _firstVisibleRow);
@@ -629,8 +635,8 @@ public abstract class UiTreeView : UiElement
     {
         if (index < _firstVisibleRow)
             FirstVisibleRow = index;
-        else if (index >= _firstVisibleRow + VisibleRowCapacity)
-            FirstVisibleRow = index - VisibleRowCapacity + 1;
+        else if (index >= _firstVisibleRow + FullyVisibleRowCapacity)
+            FirstVisibleRow = index - FullyVisibleRowCapacity + 1;
     }
 
     private void OnDataChanged(object? sender, TreeDataChangedEventArgs e) => InvalidateRows();

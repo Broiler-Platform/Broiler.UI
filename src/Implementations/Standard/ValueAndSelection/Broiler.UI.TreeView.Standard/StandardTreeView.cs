@@ -166,6 +166,9 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             _widestRow = 0;
         }
 
+        bool hadHorizontalScrollbar = HasHorizontalScrollbar;
+        int fullyVisibleBefore = FullyVisibleRowCapacity;
+
         // The bars take their thickness before the capacity is worked out, so
         // the count is of rows that fit beside them rather than under them.
         BRect content = _scrollbars.Layout(
@@ -176,7 +179,40 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             : Math.Max(1, (int)Math.Ceiling(content.Height / _rowHeight));
 
         _horizontalOffset = Math.Clamp(_horizontalOffset, 0, _scrollbars.Horizontal.MaximumOffset);
+
+        // Fewer rows, as after a collapse, or more room for them must not leave
+        // rows scrolled away above while there is space for them below.
+        FirstVisibleRow = Math.Min(FirstVisibleRow, LastPageStart);
+
+        // How wide a row is shows only once it is drawn, so the sideways bar can
+        // appear on top of the row the user has just moved to.
+        if (HasHorizontalScrollbar && !hadHorizontalScrollbar)
+            UncoverFocusedRow(fullyVisibleBefore);
     }
+
+    private void UncoverFocusedRow(int fullyVisibleBefore)
+    {
+        int end = Math.Min(Rows.Count, FirstVisibleRow + fullyVisibleBefore);
+        for (int row = FirstVisibleRow + FullyVisibleRowCapacity; row < end; row++)
+        {
+            if (Rows[row].Id == FocusedNode)
+            {
+                FirstVisibleRow = row - FullyVisibleRowCapacity + 1;
+                return;
+            }
+        }
+    }
+
+    // At least one, so that a row brought into view while the tree has no room
+    // is the first to show once it has.
+    protected override int FullyVisibleRowCapacity =>
+        Math.Max(1, (int)((ContentBounds.Height / _rowHeight) + 0.001));
+
+    /// <summary>
+    /// The first row of the last page, which shows the last row in full. The
+    /// tree scrolls no further, so rows that all fit stay where they are.
+    /// </summary>
+    private int LastPageStart => Math.Max(0, Rows.Count - FullyVisibleRowCapacity);
 
     /// <summary>Where the rows go: the control's bounds, less whichever bars are showing.</summary>
     public BRect ContentBounds =>
@@ -535,14 +571,21 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     /// Applies a scroll offset. The vertical half is put back into rows, which
     /// is the only unit this tree scrolls in vertically: a bar that left it half
     /// way down a row would draw every row half out of its own rectangle, and
-    /// the hit test divides by a whole one. Sideways there is no such unit, so
+    /// the hit test divides by a whole one. The end of the bar is the last page,
+    /// which rounding could miss by a row. Sideways there is no such unit, so
     /// the offset is taken as it comes.
     /// </summary>
     private void ScrollTo(BPoint offset)
     {
         _horizontalOffset = Math.Clamp(offset.X, 0, _scrollbars.Horizontal.MaximumOffset);
-        if (_rowHeight > 0)
-            FirstVisibleRow = (int)Math.Round(offset.Y / _rowHeight);
+
+        // Scrolling sideways leaves the rows alone.
+        if (_rowHeight > 0 && offset.Y != ScrollOffset.Y)
+        {
+            FirstVisibleRow = offset.Y >= _scrollbars.Vertical.MaximumOffset
+                ? LastPageStart
+                : (int)Math.Round(offset.Y / _rowHeight);
+        }
 
         Invalidate(UiInvalidationKind.Render);
     }
@@ -598,13 +641,6 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         return true;
     }
 
-    /// <summary>
-    /// The first row of the last page, which shows the last row in full. The
-    /// wheel goes no further, so rows that all fit stay where they are.
-    /// </summary>
-    private int LastPageStart =>
-        Math.Max(0, Rows.Count - Math.Max(1, (int)((ContentBounds.Height / _rowHeight) + 0.001)));
-
     private bool OnKey(UiInputEvent input)
     {
         if (input.KeyTransition != KeyboardKeyTransition.Down)
@@ -622,9 +658,9 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         if (IsKey(input, BVirtualKey.End, "End"))
             return MoveFocusToLast();
         if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
-            return MoveFocus(Math.Max(1, VisibleRowCapacity - 1), shift);
+            return MoveFocus(Math.Max(1, FullyVisibleRowCapacity - 1), shift);
         if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
-            return MoveFocus(-Math.Max(1, VisibleRowCapacity - 1), shift);
+            return MoveFocus(-Math.Max(1, FullyVisibleRowCapacity - 1), shift);
 
         if (IsKey(input, BVirtualKey.Right, "Right"))
         {
