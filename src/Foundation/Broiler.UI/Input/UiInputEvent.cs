@@ -67,6 +67,10 @@ public sealed class UiInputEvent
 
     public string? Text { get; }
 
+    /// <summary>
+    /// The name the host gives the key. Hosts differ: the same keys are "KeyC" and "ArrowDown" on one, "C" and
+    /// "Down" on another, and "VirtualKey:67" on a third. <see cref="IsKey"/> knows them all.
+    /// </summary>
     public string? KeyName { get; }
 
     public MouseButton MouseButton { get; }
@@ -77,6 +81,10 @@ public sealed class UiInputEvent
 
     public KeyboardModifierState KeyModifiers { get; }
 
+    /// <summary>
+    /// The number the platform gives the key. The same number is another key elsewhere: 40, the down arrow on
+    /// Windows, is the apostrophe on Linux and L on Android. Use <see cref="IsKey"/> to ask for a certain key.
+    /// </summary>
     public int NativeKeyCode { get; }
 
     public TextCompositionState? CompositionState { get; }
@@ -112,14 +120,40 @@ public sealed class UiInputEvent
     private static KeyboardModifierState ToModifiers(InputModifiers modifiers) => (KeyboardModifierState)modifiers;
 
     /// <summary>
-    /// Whether this comes from the given key. Hosts give the key's code, its name, or a name made from the code
-    /// ("VirtualKey:40"), and some call an arrow key "ArrowDown" and others "Down".
+    /// Whether this comes from the given key. The name decides, whichever form the host gives it: "Down" also
+    /// stands for "ArrowDown" and "C" for "KeyC". The key's Windows code counts only where the name does not tell
+    /// the key, because other platforms have codes of their own.
     /// </summary>
-    public bool IsKey(int nativeKeyCode, string name) =>
-        NativeKeyCode == nativeKeyCode ||
-        string.Equals(KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(KeyName, "Arrow" + name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    public bool IsKey(int virtualKey, string name)
+    {
+        if (VirtualKey is { } code)
+            return code == virtualKey;
+
+        string given = KeyName!;
+        return given.EndsWith(name, StringComparison.OrdinalIgnoreCase) &&
+            given.AsSpan(0, given.Length - name.Length) is "" or "Arrow" or "Key" or "Digit" or "Numpad";
+    }
+
+    /// <summary>The key's Windows code where only that tells the key, or null where the name does.</summary>
+    internal int? VirtualKey
+    {
+        get
+        {
+            const string CodePrefix = "VirtualKey:";
+            if (KeyName is null or "" or "Unknown" or "Unidentified")
+                return NativeKeyCode;
+
+            // A browser names a key after the character it types. A letter or digit tells the key, but the C key
+            // of a Russian keyboard types a Cyrillic letter.
+            if (KeyName.Length == 1)
+                return char.IsAsciiLetterOrDigit(KeyName[0]) ? null : NativeKeyCode;
+
+            // Names made from the code: "VirtualKey:93", and "VK_5D" or "VK93" for a key that has no other name.
+            if (KeyName.StartsWith(CodePrefix, StringComparison.Ordinal))
+                return int.TryParse(KeyName.AsSpan(CodePrefix.Length), CultureInfo.InvariantCulture, out int code) ? code : NativeKeyCode;
+            return KeyName.StartsWith("VK", StringComparison.Ordinal) ? NativeKeyCode : null;
+        }
+    }
 
     public static UiInputEvent FromMouseMove(MouseMoveEvent input) =>
         new(input.Header, UiInputEventKind.PointerMove, ToPoint(input.Position), null, null, MouseButton.None, null, null, ToModifiers(input.Modifiers), 0, null, MouseWheelAxis.Vertical, 0, 0, null, null, PenButtons.None, 0, 0, 0, input.Source);

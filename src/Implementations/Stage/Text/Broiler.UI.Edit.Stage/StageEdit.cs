@@ -155,8 +155,8 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
 
         if (input.Kind == UiInputEventKind.KeyboardKey && input.KeyTransition == KeyboardKeyTransition.Down)
         {
-            bool isEnter = input.NativeKeyCode == VkReturn || input.KeyName is "Enter" or "Return" or "DPAD_CENTER";
-            bool isEscape = input.NativeKeyCode == VkEscape || input.KeyName is "Escape" or "Back" or "BUTTON_B";
+            bool isEnter = input.IsKey(VkReturn, "Enter") || input.KeyName is "Return" or "DPAD_CENTER";
+            bool isEscape = input.IsKey(VkEscape, "Escape") || input.KeyName is "Back" or "BUTTON_B";
 
             if (!_isEditing)
             {
@@ -187,27 +187,27 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
             }
 
             bool shift = (input.KeyModifiers & (KeyboardModifierState.Shift | KeyboardModifierState.LeftShift | KeyboardModifierState.RightShift)) != KeyboardModifierState.None;
-            if (input.NativeKeyCode == VkLeft || input.KeyName is "Left" or "ArrowLeft")
+            if (input.IsKey(VkLeft, "Left"))
             {
                 MoveCaret(PreviousCaretIndex, shift);
                 return true;
             }
-            if (input.NativeKeyCode == VkRight || input.KeyName is "Right" or "ArrowRight")
+            if (input.IsKey(VkRight, "Right"))
             {
                 MoveCaret(NextCaretIndex, shift);
                 return true;
             }
-            if (input.NativeKeyCode == VkHome || input.KeyName == "Home")
+            if (input.IsKey(VkHome, "Home"))
             {
                 MoveCaret(0, shift);
                 return true;
             }
-            if (input.NativeKeyCode == VkEnd || input.KeyName == "End")
+            if (input.IsKey(VkEnd, "End"))
             {
                 MoveCaret(Text.Length, shift);
                 return true;
             }
-            if (!IsReadOnly && (input.NativeKeyCode == VkBack || input.KeyName == "Backspace"))
+            if (!IsReadOnly && input.IsKey(VkBack, "Backspace"))
             {
                 if (HasSelection)
                     DeleteRange(SelectionStart, SelectionLength);
@@ -215,7 +215,7 @@ public sealed class StageEdit : UiEdit, IStageThemedControl
                     DeleteRange(PreviousCaretIndex, CaretIndex - PreviousCaretIndex);
                 return true;
             }
-            if (!IsReadOnly && (input.NativeKeyCode == VkDelete || input.KeyName == "Delete"))
+            if (!IsReadOnly && input.IsKey(VkDelete, "Delete"))
             {
                 if (HasSelection)
                     DeleteRange(SelectionStart, SelectionLength);

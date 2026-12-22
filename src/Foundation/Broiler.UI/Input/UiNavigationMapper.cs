@@ -69,8 +69,8 @@ public static class UiNavigationMapper
             return false;
 
         action = MapByKeyName(input.KeyName);
-        if (action == UiNavigationAction.None)
-            action = MapByNativeCode(input.NativeKeyCode);
+        if (action == UiNavigationAction.None && input.VirtualKey is { } virtualKey)
+            action = MapByVirtualKey(virtualKey);
 
         return action != UiNavigationAction.None;
     }
@@ -86,7 +86,7 @@ public static class UiNavigationMapper
             "Down" or "ArrowDown" or "DPAD_DOWN" or "GamepadDPadDown" or "GamepadLeftThumbstickDown" => UiNavigationAction.Down,
             "Left" or "ArrowLeft" or "DPAD_LEFT" or "GamepadDPadLeft" or "GamepadLeftThumbstickLeft" => UiNavigationAction.Left,
             "Right" or "ArrowRight" or "DPAD_RIGHT" or "GamepadDPadRight" or "GamepadLeftThumbstickRight" => UiNavigationAction.Right,
-            "Enter" or "Return" or "Space" or "Spacebar" or "Select" or "DPAD_CENTER" or "BUTTON_A" or "GamepadA" => UiNavigationAction.Select,
+            "Enter" or "NumpadEnter" or "Return" or "Space" or "Spacebar" or "Select" or "DPAD_CENTER" or "BUTTON_A" or "GamepadA" => UiNavigationAction.Select,
             "Escape" or "Back" or "BrowserBack" or "GoBack" or "Backspace" or "BUTTON_B" or "GamepadB" => UiNavigationAction.Back,
             "ContextMenu" or "Apps" or "Menu" or "Info" or "Guide" or "BUTTON_Y" or "GamepadY" or "GamepadMenu" => UiNavigationAction.ContextMenu,
             "PageUp" or "ChannelUp" or "CHANNEL_UP" or "GamepadLeftShoulder" => UiNavigationAction.PageUp,
@@ -104,7 +104,7 @@ public static class UiNavigationMapper
         };
     }
 
-    private static UiNavigationAction MapByNativeCode(int code) => code switch
+    private static UiNavigationAction MapByVirtualKey(int code) => code switch
     {
         VkUp => UiNavigationAction.Up,
         VkDown => UiNavigationAction.Down,

@@ -48,6 +48,44 @@ public sealed class StageEditTests
         Assert.Equal(("ab", 1), (edit.Text, edit.CaretIndex));
     }
 
+    [Theory]
+    [InlineData("Equal", 13, "=")] // Linux; 13 is Enter on Windows
+    [InlineData("Quote", 40, "'")] // Linux; the down arrow
+    [InlineData("BracketRight", 27, "]")] // Linux; Escape
+    [InlineData("KeyR", 46, "r")] // Android; Delete
+    [InlineData("Digit1", 8, "1")] // Android; Backspace
+    public void A_Typed_Character_Appears_And_Nothing_Else_Happens(string key, int code, string character)
+    {
+        using UiSession session = Edit(out StageEdit edit);
+        edit.Text = "ab";
+        edit.SetSelection(1, 0);
+        int submitted = 0;
+        edit.Submitted += (_, _) => submitted++;
+
+        Assert.False(edit.DispatchInput(StageTestInput.Key(key, code)));
+        Assert.True(session.DispatchInput(Text(character)));
+
+        Assert.Equal("a" + character + "b", edit.Text);
+        Assert.Equal(0, submitted);
+
+        // Still editing: the arrow keys move the caret.
+        Assert.True(edit.DispatchInput(StageTestInput.Key("ArrowLeft", 105)));
+    }
+
+    [Theory]
+    [InlineData("NumpadEnter", 96)] // Linux
+    [InlineData("VirtualKey:13", 13)]
+    [InlineData("DPAD_CENTER", 23)]
+    public void Enter_Submits_However_A_Host_Sends_It(string key, int code)
+    {
+        using UiSession session = Edit(out StageEdit edit);
+        int submitted = 0;
+        edit.Submitted += (_, _) => submitted++;
+
+        Assert.True(session.DispatchInput(StageTestInput.Key(key, code)));
+        Assert.Equal(1, submitted);
+    }
+
     [Fact]
     public void Editing_Ends_With_Focus_Even_Where_The_Field_Cannot_Be_Seen()
     {

@@ -400,7 +400,8 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        bool control = input.KeyModifiers.HasFlag(KeyboardModifierState.Control);
+        // AltGr arrives as Ctrl+Alt on Windows and types characters, so it is no shortcut: AltGr+A is a letter in Polish.
+        bool control = input.KeyModifiers.HasFlag(KeyboardModifierState.Control) && !input.KeyModifiers.HasFlag(KeyboardModifierState.Alt);
         bool shift = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
 
         if (IsContextMenuKey(input, shift))
