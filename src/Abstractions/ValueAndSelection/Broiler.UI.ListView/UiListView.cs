@@ -12,8 +12,11 @@ namespace Broiler.UI.ListView;
 public abstract class UiListView : UiElement, IUiScrollable
 {
     private IReadOnlyList<UiListItem> _items = [];
+    private Dictionary<string, int> _indexById = new(StringComparer.Ordinal);
     private string? _selectedItemId;
     private readonly List<string> _selectedItemIds = [];
+    // The ids in _selectedItemIds, for IsSelected, which every row drawn asks.
+    private readonly HashSet<string> _selectedLookup = new(StringComparer.Ordinal);
     private UiListSelectionMode _selectionMode = UiListSelectionMode.Single;
     private double _verticalOffset;
     private BSize _preferredSize = new(200, 160);
@@ -135,7 +138,7 @@ public abstract class UiListView : UiElement, IUiScrollable
     // Broiler-AI:           Origin=AI; IP=None; Security=Low; Resources=3; Fingerprint=TBF
     // Broiler-Falsified-If: an id that differs from a selected id only in letter case reports true
     // Broiler-Human:        PENDING
-    public bool IsSelected(string itemId) => _selectedItemIds.Contains(itemId, StringComparer.Ordinal);
+    public bool IsSelected(string itemId) => _selectedLookup.Contains(itemId);
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=1; Fingerprint=TBF
     // Broiler-Falsified-If: a NaN, negative or negative-infinity offset from wheel or drag input is stored as VerticalOffset
@@ -183,8 +186,12 @@ public abstract class UiListView : UiElement, IUiScrollable
         UiListItem[] copy = items.ToArray();
         if (copy.Any(static item => string.IsNullOrWhiteSpace(item.Id)))
             throw new ArgumentException("List item IDs must be non-empty.", nameof(items));
-        if (copy.Select(static item => item.Id).Distinct(StringComparer.Ordinal).Count() != copy.Length)
-            throw new ArgumentException("List item IDs must be unique.", nameof(items));
+        var indexById = new Dictionary<string, int>(copy.Length, StringComparer.Ordinal);
+        for (int index = 0; index < copy.Length; index++)
+        {
+            if (!indexById.TryAdd(copy[index].Id, index))
+                throw new ArgumentException("List item IDs must be unique.", nameof(items));
+        }
 
         IReadOnlyList<UiListItem> oldItems = _items;
         int anchorIndex = -1;
@@ -200,9 +207,10 @@ public abstract class UiListView : UiElement, IUiScrollable
         string? oldSelection = _selectedItemId;
         string[] oldSelections = [.. _selectedItemIds];
         _items = copy;
+        _indexById = indexById;
 
         // Items that are gone cannot stay selected.
-        _selectedItemIds.RemoveAll(id => IndexOf(id) < 0);
+        StoreSelection(InItemOrder(oldSelections));
         if (_selectedItemId is not null && IndexOf(_selectedItemId) < 0)
             _selectedItemId = _selectedItemIds.Count > 0 ? _selectedItemIds[0] : null;
 
@@ -212,8 +220,8 @@ public abstract class UiListView : UiElement, IUiScrollable
         if (anchorIndex >= 0 && TryFindSurvivingRow(oldItems, copy, anchorIndex, out int oldIndex, out int newIndex))
             SetVerticalOffset(oldOffset + ((newIndex - oldIndex) * itemHeight));
 
-        if (!StringComparer.Ordinal.Equals(oldSelection, _selectedItemId) ||
-            !oldSelections.SequenceEqual(_selectedItemIds, StringComparer.Ordinal))
+        // Items that only changed places are the same selection.
+        if (!StringComparer.Ordinal.Equals(oldSelection, _selectedItemId) || oldSelections.Length != _selectedItemIds.Count)
         {
             SelectionChanged?.Invoke(
                 this,
@@ -253,13 +261,7 @@ public abstract class UiListView : UiElement, IUiScrollable
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(itemIds);
 
-        List<string> resolved = [];
-        foreach (string itemId in itemIds)
-        {
-            if (IndexOf(itemId) >= 0 && !resolved.Contains(itemId, StringComparer.Ordinal))
-                resolved.Add(itemId);
-        }
-
+        List<string> resolved = [.. itemIds.Where(id => IndexOf(id) >= 0).Distinct(StringComparer.Ordinal)];
         if (SelectionMode == UiListSelectionMode.Single && resolved.Count > 1)
             resolved.RemoveRange(1, resolved.Count - 1);
 
@@ -328,8 +330,7 @@ public abstract class UiListView : UiElement, IUiScrollable
     {
         // Report in item order regardless of the order ids were supplied in, so a
         // consumer can rely on the selection matching the list it sees.
-        List<string> ordered =
-            [.. Items.Select(static item => item.Id).Where(id => selection.Contains(id, StringComparer.Ordinal))];
+        List<string> ordered = InItemOrder(selection);
 
         if (StringComparer.Ordinal.Equals(_selectedItemId, primary) &&
             _selectedItemIds.SequenceEqual(ordered, StringComparer.Ordinal))
@@ -341,14 +342,24 @@ public abstract class UiListView : UiElement, IUiScrollable
         string[] oldSelections = [.. _selectedItemIds];
 
         _selectedItemId = primary;
-        _selectedItemIds.Clear();
-        _selectedItemIds.AddRange(ordered);
+        StoreSelection(ordered);
 
         SelectionChanged?.Invoke(
             this,
             new UiListSelectionChangedEventArgs(oldSelection, _selectedItemId, oldSelections, [.. _selectedItemIds]));
         Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         return true;
+    }
+
+    private List<string> InItemOrder(IEnumerable<string> ids) =>
+        [.. ids.Where(id => IndexOf(id) >= 0).OrderBy(IndexOf)];
+
+    private void StoreSelection(List<string> ordered)
+    {
+        _selectedItemIds.Clear();
+        _selectedItemIds.AddRange(ordered);
+        _selectedLookup.Clear();
+        _selectedLookup.UnionWith(ordered);
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=3; Fingerprint=TBF
@@ -369,16 +380,8 @@ public abstract class UiListView : UiElement, IUiScrollable
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=3; Fingerprint=TBF
     // Broiler-Falsified-If: an id that differs from an item id only in letter case is reported as found
     // Broiler-Human:        PENDING
-    public int IndexOf(string itemId)
-    {
-        for (int index = 0; index < Items.Count; index++)
-        {
-            if (StringComparer.Ordinal.Equals(Items[index].Id, itemId))
-                return index;
-        }
-
-        return -1;
-    }
+    public int IndexOf(string itemId) =>
+        itemId is not null && _indexById.TryGetValue(itemId, out int index) ? index : -1;
 
     // Broiler-AI:           Origin=AI; IP=None; Security=Medium; Resources=1; Fingerprint=TBF
     // Broiler-Falsified-If: a NaN offset passed by a derived control is stored without going through Normalize

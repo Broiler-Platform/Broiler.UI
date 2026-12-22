@@ -117,18 +117,20 @@ public sealed class DefaultListItemPresenter : IUiListItemPresenter
         if (ellipsisWidth > maxWidth)
             return string.Empty;
 
-        string result = string.Empty;
-        TextElementEnumerator enumerator = StringInfo.GetTextElementEnumerator(text);
-        while (enumerator.MoveNext())
+        // The longest beginning that fits, in whole text elements. The text itself does not fit, so
+        // at least its last element goes.
+        int[] elementStarts = StringInfo.ParseCombiningCharacters(text);
+        int fits = 0;
+        int tooLong = elementStarts.Length;
+        while (tooLong - fits > 1)
         {
-            string element = enumerator.GetTextElement();
-            string candidate = result + element;
-            if (BTextMeasurer.MeasureAdvance(candidate, font) + ellipsisWidth > maxWidth)
-                break;
-
-            result = candidate;
+            int middle = (fits + tooLong) / 2;
+            if (BTextMeasurer.MeasureAdvance(text[..elementStarts[middle]], font) + ellipsisWidth <= maxWidth)
+                fits = middle;
+            else
+                tooLong = middle;
         }
 
-        return result + Ellipsis;
+        return text[..elementStarts[fits]] + Ellipsis;
     }
 }
