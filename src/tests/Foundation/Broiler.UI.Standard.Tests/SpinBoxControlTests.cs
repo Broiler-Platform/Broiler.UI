@@ -176,6 +176,38 @@ public sealed class SpinBoxControlTests
         Assert.Equal(5, fixture.Spin.Value);
     }
 
+    /// <summary>A quick turn can send several notches at once; a precision touchpad sends one in many small parts.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(0.5)]
+    [InlineData(0.125)]
+    public void Spin_Box_Steps_Once_For_Every_Notch_However_They_Arrive(double part)
+    {
+        var fixture = SpinFixture.Create(value: 5);
+        BPoint over = Center(fixture.Spin.Bounds);
+
+        // The box takes every part, also one that is no step yet, or a view around it would scroll with it.
+        for (double turned = 0; turned < 4; turned += part)
+            Assert.True(fixture.Session.DispatchInput(Wheel(over, part)));
+        Assert.Equal(9, fixture.Spin.Value);
+
+        for (double turned = 0; turned < 4; turned += part)
+            Assert.True(fixture.Session.DispatchInput(Wheel(over, -part)));
+        Assert.Equal(5, fixture.Spin.Value);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(0.125)]
+    public void Spin_Box_At_Its_Limit_Leaves_The_Wheel_To_A_View_Around_It(double part)
+    {
+        var top = SpinFixture.Create(value: 100);
+        var bottom = SpinFixture.Create(value: 0);
+
+        Assert.False(top.Session.DispatchInput(Wheel(Center(top.Spin.Bounds), part)));
+        Assert.False(bottom.Session.DispatchInput(Wheel(Center(bottom.Spin.Bounds), -part)));
+    }
+
     [Fact]
     public void Spin_Box_Ignores_Everything_While_Disabled()
     {

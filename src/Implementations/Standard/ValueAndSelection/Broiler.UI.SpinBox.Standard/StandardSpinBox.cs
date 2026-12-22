@@ -35,6 +35,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
     private SpinArrow _hovered;
     private SpinArrow _pressed;
     private bool _syncing;
+    private double _wheelRemainder;
 
     public StandardSpinBox()
     {
@@ -378,10 +379,18 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
 
     private bool HandlePointerWheel(UiInputEvent input)
     {
-        if (input.WheelAxis != MouseWheelAxis.Vertical || input.WheelDeltaNotches == 0 || !Bounds.Contains(input.Position))
+        double turned = input.WheelDeltaNotches;
+        if (input.WheelAxis != MouseWheelAxis.Vertical || turned == 0 || !Bounds.Contains(input.Position))
+            return false;
+        if (turned > 0 ? Value >= Maximum : Value <= Minimum)
             return false;
 
-        return input.WheelDeltaNotches > 0 ? StepUp() : StepDown();
+        // One step a notch. A precision touchpad reports fractions of one, which gather until they make a notch.
+        _wheelRemainder += turned;
+        int steps = (int)_wheelRemainder;
+        _wheelRemainder -= steps;
+        Value += steps * SmallChange;
+        return true;
     }
 
     private bool HandleKeyboard(UiInputEvent input)
