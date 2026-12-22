@@ -602,7 +602,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
             return SelectAndReveal(Math.Max(0, index - Math.Max(1, VisibleItemCount - 1)), extend);
 
         // Enter key activates the selected item
-        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.NativeKeyCode == 13)
+        if (input.IsKey(BVirtualKey.Enter, "Enter"))
         {
             if (SelectedIndex >= 0 && SelectedIndex < Items.Count)
             {

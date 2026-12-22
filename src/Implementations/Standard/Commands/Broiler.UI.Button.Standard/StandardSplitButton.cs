@@ -65,15 +65,13 @@ public sealed class StandardSplitButton : UiSplitButton, IStandardThemedControl
     {
         if (input.Kind != UiInputEventKind.KeyboardKey || input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
-        if (IsExpanded && (input.NativeKeyCode == 0x09 || string.Equals(input.KeyName, "Tab", StringComparison.OrdinalIgnoreCase)))
+        if (IsExpanded && input.IsKey(0x09, "Tab"))
         {
             Collapse();
             return false; // The enclosing focus scope performs Tab traversal after capture is released.
         }
-        bool f4 = input.KeyModifiers == KeyboardModifierState.None &&
-            (input.NativeKeyCode == 0x73 || string.Equals(input.KeyName, "F4", StringComparison.OrdinalIgnoreCase));
-        bool altDown = input.KeyModifiers.HasFlag(KeyboardModifierState.Alt) &&
-            (input.NativeKeyCode == 0x28 || string.Equals(input.KeyName, "Down", StringComparison.OrdinalIgnoreCase));
+        bool f4 = input.KeyModifiers == KeyboardModifierState.None && input.IsKey(0x73, "F4");
+        bool altDown = input.KeyModifiers.HasFlag(KeyboardModifierState.Alt) && input.IsKey(0x28, "Down");
         if (!f4 && !altDown) return false;
         return IsExpanded ? Collapse() : Expand();
     }
