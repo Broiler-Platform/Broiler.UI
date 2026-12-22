@@ -412,6 +412,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
             return;
         if (!string.IsNullOrWhiteSpace(item.CommandName))
             CommandDispatcher?.TryExecute(item.CommandName);
+        item.Invoke();
         InvokeSelected();
         CloseManaged(restoreFocus: true);
     }

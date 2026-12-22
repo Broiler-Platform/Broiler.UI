@@ -355,8 +355,12 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
         switch (input.Kind)
         {
             case UiInputEventKind.PointerMove:
-                _isHovering = Bounds.Contains(input.Position);
-                Invalidate(UiInvalidationKind.Render);
+                if (_isHovering != Bounds.Contains(input.Position))
+                {
+                    _isHovering = !_isHovering;
+                    Invalidate(UiInvalidationKind.Render);
+                }
+
                 return _isPressed;
 
             case UiInputEventKind.PointerButton:
@@ -449,7 +453,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     private BColor ResolveBackground()
     {
         if (!IsEnabled)
-            return StandardControlPaint.SurfaceDisabled;
+            return StandardControlPaint.GetTheme(this).SurfaceDisabled;
         if (IsDefault)
         {
             if (_isPressed)

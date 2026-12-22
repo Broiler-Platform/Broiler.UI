@@ -19,6 +19,26 @@ namespace Broiler.UI.Standard.Tests;
 
 public sealed class ListViewPresenterAndVirtualizationTests
 {
+    [Theory]
+    [InlineData("A list item with a text that is too long for the row")]
+    [InlineData("AVAVAV To. Ty, fi ffl WAWA")]
+    [InlineData("\U0001F468\u200D\U0001F469\u200D\U0001F467 e\u0301e\u0301 \U0001F1E9\U0001F1EA \U0001F600\U0001F600")]
+    public void Text_Too_Long_For_Its_Row_Is_Cut_After_As_Many_Whole_Characters_As_Fit(string text)
+    {
+        BFontStyle font = BFontStyle.Default;
+        double full = BTextMeasurer.MeasureAdvance(text, font);
+        Assert.Equal(text, DefaultListItemPresenter.TruncateWithEllipsis(text, font, full));
+
+        int[] starts = System.Globalization.StringInfo.ParseCombiningCharacters(text);
+        for (double width = 0; width < full; width += 1.5)
+        {
+            string expected = starts.Reverse().Select(start => text[..start] + "...")
+                .FirstOrDefault(candidate => width > 0 && BTextMeasurer.MeasureAdvance(candidate, font) <= width, string.Empty);
+
+            Assert.Equal(expected, DefaultListItemPresenter.TruncateWithEllipsis(text, font, width));
+        }
+    }
+
     [Fact]
     public void Presenter_Heights_Reflect_Density_Variants()
     {

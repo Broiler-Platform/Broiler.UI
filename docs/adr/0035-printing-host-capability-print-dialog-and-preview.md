@@ -3,6 +3,9 @@
 **Status:** Proposed  
 **Date:** 2026-10-12
 
+> **Update (2026-12-21).** `StandardMenu` now runs the `UiMenuItem.Command` of an item that is invoked, as
+> `StageMenu` does. It still does not read `UiMenuItem.Accelerator`.
+
 ## Context
 
 No Broiler application could print. The pieces a print path needs were scattered: the

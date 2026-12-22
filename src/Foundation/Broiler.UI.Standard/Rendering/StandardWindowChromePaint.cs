@@ -84,7 +84,18 @@ public static class StandardWindowChromePaint
         StandardWindowChromeGlyph glyph,
         bool isHot,
         bool isPressed,
-        BColor normalGlyphColor)
+        BColor normalGlyphColor) =>
+        DrawButton(renderList, button, glyph, isHot, isPressed, normalGlyphColor, StandardControlPaint.Theme);
+
+    /// <summary>The same, in the colors of the window's own theme rather than the shared palette.</summary>
+    public static void DrawButton(
+        BRenderList renderList,
+        BRect button,
+        StandardWindowChromeGlyph glyph,
+        bool isHot,
+        bool isPressed,
+        BColor normalGlyphColor,
+        StandardThemeTokens theme)
     {
         if (button.IsEmpty)
             return;
@@ -93,8 +104,8 @@ public static class StandardWindowChromePaint
             renderList,
             button,
             glyph,
-            ResolveGlyphColor(glyph, isHot, isPressed, normalGlyphColor),
-            ResolveButtonBackground(glyph, isHot, isPressed));
+            ResolveGlyphColor(glyph, isHot, isPressed, normalGlyphColor, theme),
+            ResolveButtonBackground(glyph, isHot, isPressed, theme));
     }
 
     /// <summary>
@@ -171,26 +182,36 @@ public static class StandardWindowChromePaint
     /// The hover/pressed background for a system button. Close goes red the way every desktop
     /// close button does; the others tint with the surrounding surface.
     /// </summary>
-    public static BColor ResolveButtonBackground(StandardWindowChromeGlyph glyph, bool isHot, bool isPressed)
+    public static BColor ResolveButtonBackground(StandardWindowChromeGlyph glyph, bool isHot, bool isPressed) =>
+        ResolveButtonBackground(glyph, isHot, isPressed, StandardControlPaint.Theme);
+
+    /// <summary>The same, in the colors of <paramref name="theme"/>.</summary>
+    public static BColor ResolveButtonBackground(StandardWindowChromeGlyph glyph, bool isHot, bool isPressed, StandardThemeTokens theme)
     {
+        ArgumentNullException.ThrowIfNull(theme);
         if (!isHot && !isPressed)
             return BColor.Transparent;
 
         if (glyph == StandardWindowChromeGlyph.Close)
         {
-            BColor danger = StandardControlPaint.Danger;
+            BColor danger = theme.Danger;
             return isPressed ? Blend(danger, BColor.Black, 0.25) : danger;
         }
 
-        BColor tint = StandardControlPaint.Theme.IsDark ? BColor.White : BColor.Black;
+        BColor tint = theme.IsDark ? BColor.White : BColor.Black;
         return BColor.FromArgb((byte)(isPressed ? 46 : 26), tint.R, tint.G, tint.B);
     }
 
     /// <summary>The glyph color that stays readable on <paramref name="background"/>.</summary>
     public static BColor ResolveGlyphColor(StandardWindowChromeGlyph glyph, bool isHot, bool isPressed, BColor normal) =>
-        glyph == StandardWindowChromeGlyph.Close && (isHot || isPressed)
-            ? StandardControlPaint.Theme.OnAccent
-            : normal;
+        ResolveGlyphColor(glyph, isHot, isPressed, normal, StandardControlPaint.Theme);
+
+    /// <summary>The same, in the colors of <paramref name="theme"/>.</summary>
+    public static BColor ResolveGlyphColor(StandardWindowChromeGlyph glyph, bool isHot, bool isPressed, BColor normal, StandardThemeTokens theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        return glyph == StandardWindowChromeGlyph.Close && (isHot || isPressed) ? theme.OnAccent : normal;
+    }
 
     private static string Ellipsize(string text, BFontStyle font, double maxWidth)
     {

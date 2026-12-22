@@ -475,7 +475,7 @@ public sealed partial class StandardEdit
             var row = new BRect(menu.Left, top, menu.Width, ContextMenuItemHeight);
             bool highlighted = index == _contextMenuHighlightedIndex;
             if (highlighted)
-                StandardControlPaint.FillRounded(context.RenderList, StandardControlPaint.Inset(row, 2), ContextMenuHighlight, StandardControlPaint.SmallRadius);
+                StandardControlPaint.FillRounded(context.RenderList, StandardControlPaint.Inset(row, 2), ContextMenuHighlight, StandardControlPaint.GetTheme(this).SmallRadius);
 
             // A highlight with a text color of its own takes the shortcut too: the dimmed shortcut color is
             // chosen for the menu background, not for the highlight.

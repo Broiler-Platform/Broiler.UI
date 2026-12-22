@@ -213,6 +213,56 @@ public sealed class ListViewMultiSelectionTests
     }
 
     [Fact]
+    public void Reordering_The_Items_Reorders_The_Selection_And_Announces_No_Change()
+    {
+        StandardListView listView = CreateList(UiListSelectionMode.Multiple);
+        listView.SetSelectedItems(["a", "c"]);
+        string? primary = listView.SelectedItemId;
+        int changes = 0;
+        listView.SelectionChanged += (_, _) => changes++;
+
+        listView.SetItems([new UiListItem("d", "D"), new UiListItem("c", "C"), new UiListItem("b", "B"), new UiListItem("a", "A")]);
+
+        Assert.Equal(["c", "a"], listView.SelectedItemIds);
+        Assert.Equal(primary, listView.SelectedItemId);
+        Assert.Equal(0, changes);
+
+        // The same two items again are no change either.
+        listView.SetSelectedItems(["a", "c"]);
+        Assert.Equal(0, changes);
+    }
+
+    [Fact]
+    public void IsSelected_And_SelectedIndex_Follow_Every_Change()
+    {
+        StandardListView listView = CreateList(UiListSelectionMode.Multiple);
+
+        listView.SetSelectedItems(["b", "d"]);
+        AssertSelected("b", "d");
+        listView.ToggleItem("b");
+        AssertSelected("d");
+        listView.ToggleItem("a");
+        AssertSelected("a", "d");
+        Assert.Equal(0, listView.SelectedIndex);
+
+        listView.SetItems([new UiListItem("d", "D"), new UiListItem("e", "E")]);
+        AssertSelected("d");
+        Assert.Equal(0, listView.SelectedIndex);
+        listView.SetItems([new UiListItem("e", "E"), new UiListItem("d", "D")]);
+        Assert.Equal(1, listView.SelectedIndex);
+
+        listView.SelectItem(null);
+        AssertSelected();
+        Assert.Equal(-1, listView.SelectedIndex);
+
+        void AssertSelected(params string[] ids)
+        {
+            Assert.Equal(ids, listView.SelectedItemIds);
+            Assert.Equal(ids, new[] { "a", "b", "c", "d", "e", "A", "D" }.Where(listView.IsSelected));
+        }
+    }
+
+    [Fact]
     public void SelectionChanged_Reports_The_Whole_Set_On_Every_Change()
     {
         StandardListView listView = CreateList(UiListSelectionMode.Multiple);

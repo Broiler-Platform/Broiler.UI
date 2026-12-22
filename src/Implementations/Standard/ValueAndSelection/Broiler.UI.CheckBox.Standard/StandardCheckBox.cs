@@ -82,7 +82,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         if (!Background.IsEmpty && Background.A > 0)
             context.RenderList.FillRect(Bounds, Background);
 
-        StandardControlPaint.FillRounded(context.RenderList, box, marked ? markFill : StandardControlPaint.Surface, CornerRadius);
+        StandardControlPaint.FillRounded(context.RenderList, box, marked ? markFill : StandardControlPaint.GetTheme(this).Surface, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, box, marked ? markFill : border, CornerRadius, 1);
 
         if (CheckState == UiCheckState.Checked)
@@ -101,7 +101,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         }
 
         if (Session?.FocusedElement == this)
-            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.ControlRadius, 1);
+            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), FocusRing, StandardControlPaint.GetTheme(this).ControlRadius, 1);
     }
 
     protected override bool OnInput(UiInputEvent input)

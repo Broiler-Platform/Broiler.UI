@@ -61,6 +61,22 @@ public sealed class UiSessionTests
     }
 
     [Fact]
+    public void A_Frame_Asks_For_Room_For_As_Many_Commands_As_The_Last_One_Took()
+    {
+        using UiSession session = CreateSession(out RecordingUiHost host);
+        var root = new TestElement("root");
+        root.AddChild(new TestElement("child"));
+        session.AddRoot(root);
+
+        session.RenderFrame();
+        root.AddChild(new TestElement("second child"));
+        session.RenderFrame();
+        session.RenderFrame();
+
+        Assert.Equal([0, 2, 3], host.RequestedCapacities);
+    }
+
+    [Fact]
     public void Invalidation_Reaches_Host_And_Is_Cleared_After_Render()
     {
         using UiSession session = CreateSession(out RecordingUiHost host);

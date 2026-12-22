@@ -159,7 +159,8 @@ public sealed class StandardWindow : UiWindow, IStandardThemedControl
             glyph,
             _chrome.HotPart == part,
             _chrome.PressedPart == part,
-            glyphColor);
+            glyphColor,
+            StandardControlPaint.GetTheme(this));
 
     private static BRect GetOwnedWindowBounds(UiWindow window, BRect ownerBounds)
     {

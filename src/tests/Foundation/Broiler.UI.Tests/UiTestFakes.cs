@@ -20,7 +20,13 @@ internal sealed class RecordingUiHost : IUiHost
 
     public List<BRenderList> Presented { get; } = [];
 
-    public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
+    public List<int> RequestedCapacities { get; } = [];
+
+    public BRenderList CreateRenderList(int capacity = 0)
+    {
+        RequestedCapacities.Add(capacity);
+        return new BRenderList(capacity);
+    }
 
     public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
 

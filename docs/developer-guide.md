@@ -190,7 +190,7 @@ Triggers via manual dispatch or push of a `v*` tag:
 
 When creating a new UI control:
 1. **Create Abstraction**: Add `Broiler.UI.<Control>` in `src/Abstractions/<Family>/`. Define interface/base contract (e.g. `IUi<Control>`) and element options. Reference only `Broiler.UI`.
-2. **Create Standard Implementation**: Add `Broiler.UI.<Control>.Standard` in `src/Implementations/Standard/<Family>/`. Implement standard rendering, interaction, state transitions, and accessibility semantics. Reference `Broiler.UI.<Control>` and `Broiler.UI.Standard`.
+2. **Create Standard Implementation**: Add `Broiler.UI.<Control>.Standard` in `src/Implementations/Standard/<Family>/`. Implement standard rendering, interaction, state transitions, and accessibility semantics. In `RenderCore`, look colors up in `StandardControlPaint.GetTheme(this)` and not in `StandardControlPaint.Theme`, which the whole process shares; and do not count on being called in every frame, because an element scrolled out of view is not drawn (override `RenderWhenOutOfView` if it has to be). Reference `Broiler.UI.<Control>` and `Broiler.UI.Standard`.
 3. **Register in Solution**: Add both projects to `Broiler.UI.slnx`.
 4. **Add to Bundle**: Add `<ProjectReference>` for both projects to [`src/Bundles/Broiler.UI.All/Broiler.UI.All.csproj`](file:///d:/Broiler.UI/src/Bundles/Broiler.UI.All/Broiler.UI.All.csproj).
 5. **Add Tests**: Add test project `Broiler.UI.<Control>.Tests` in `src/tests/<Family>/`.

@@ -6,6 +6,7 @@ using Broiler.Input;
 using Broiler.Input.Mouse;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.Standard;
+using Broiler.UI.ToggleButton.Standard;
 using Broiler.UI.Toolbar.Standard;
 
 namespace Broiler.UI.Toolbar.Tests;
@@ -39,6 +40,34 @@ public sealed class ButtonHoverTests
         BRenderList unhovered = session.RenderFrame();
 
         Assert.Equal(button.Background, ButtonFillColor(unhovered, button));
+    }
+
+    [Fact]
+    public void Moving_Inside_A_Button_Asks_For_A_New_Frame_Only_When_The_Pointer_Enters_Or_Leaves()
+    {
+        UiElement[] buttons = [new StandardButton { Text = "Hover" }, new StandardToggleButton { Text = "Hover" }];
+        foreach (UiElement button in buttons)
+        {
+            var host = new TestHost(new BSize(220, 60));
+            using UiSession session = CreateSession(host);
+            session.AddRoot(button);
+            session.RenderFrame();
+            BRect bounds = button.Bounds;
+            Assert.Equal(1, InvalidationsWhile(() => button.DispatchInput(UiInputEvent.FromMouseMove(MouseMove(bounds.Left + 1, bounds.Top + 1, 1)))));
+            Assert.Equal(0, InvalidationsWhile(() =>
+            {
+                for (int step = 2; step < 20; step++)
+                    button.DispatchInput(UiInputEvent.FromMouseMove(MouseMove(bounds.Left + step, bounds.Top + 1, step)));
+            }));
+            Assert.Equal(1, InvalidationsWhile(() => button.DispatchInput(UiInputEvent.FromMouseMove(MouseMove(bounds.Right + 5, bounds.Top + 1, 20)))));
+
+            int InvalidationsWhile(Action action)
+            {
+                int before = host.InvalidationCount;
+                action();
+                return host.InvalidationCount - before;
+            }
+        }
     }
 
     private static UiSession CreateSession(TestHost host) =>
@@ -75,9 +104,9 @@ public sealed class ButtonHoverTests
 
         public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
 
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
+        public int InvalidationCount { get; private set; }
+
+        public void Invalidate(UiInvalidation invalidation) => InvalidationCount++;
 
         public void Present(BRenderList renderList)
         {

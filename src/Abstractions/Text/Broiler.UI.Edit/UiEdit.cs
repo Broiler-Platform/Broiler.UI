@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 
@@ -161,7 +162,7 @@ public abstract class UiEdit : UiElement
 
             _maxLength = value;
             if (Text.Length > _maxLength)
-                SetText(Text[.._maxLength]);
+                SetText(Text);
         }
     }
 
@@ -260,7 +261,7 @@ public abstract class UiEdit : UiElement
         int deleteLength = HasSelection ? SelectionLength : 0;
         int allowed = Math.Max(0, MaxLength - (Text.Length - deleteLength));
         if (insertedText.Length > allowed)
-            insertedText = insertedText[..allowed];
+            insertedText = insertedText[..CharacterStart(insertedText, allowed)];
 
         string newText = Text.Remove(start, deleteLength).Insert(start, insertedText);
         SetTextCore(newText, start + insertedText.Length);
@@ -302,6 +303,31 @@ public abstract class UiEdit : UiElement
     // Broiler-Falsified-If: an index past Text.Length leaves the caret beyond the end of Text
     // Broiler-Human:        PENDING
     protected void SetCaretIndex(int index) => SetSelection(Math.Clamp(index, 0, Text.Length), 0);
+
+    /// <summary>
+    /// The caret position one character to the left. What reads as one character, such as an emoji or a letter
+    /// with a combining accent, can take several chars, and a caret or a deletion between them would break it.
+    /// </summary>
+    protected int PreviousCaretIndex => CharacterStart(Text, CaretIndex - 1);
+
+    /// <summary>The caret position one character to the right. See <see cref="PreviousCaretIndex"/>.</summary>
+    protected int NextCaretIndex => CaretIndex + StringInfo.GetNextTextElementLength(Text.AsSpan(CaretIndex));
+
+    // Where the character that the char at index belongs to starts; the end of the text for an index past it.
+    private static int CharacterStart(string text, int index)
+    {
+        int start = 0;
+        while (start < text.Length)
+        {
+            int end = start + StringInfo.GetNextTextElementLength(text.AsSpan(start));
+            if (end > index)
+                break;
+
+            start = end;
+        }
+
+        return start;
+    }
 
     // Broiler-AI:           Origin=AI; Spec=ADR-0008; IP=Low; Security=High; Resources=1; Fingerprint=TBF
     // Broiler-Falsified-If: the Edit node built for a field whose IsPassword is true carries its plain Text as the node name or as the text info Value
@@ -356,9 +382,9 @@ public abstract class UiEdit : UiElement
     {
         ThrowIfDisposed();
         if (text.Length > MaxLength)
-            text = text[..MaxLength];
+            text = text[..CharacterStart(text, MaxLength)];
 
-        SetTextCore(text, Math.Min(text.Length, CaretIndex));
+        SetTextCore(text, CharacterStart(text, CaretIndex));
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=3; Fingerprint=TBF

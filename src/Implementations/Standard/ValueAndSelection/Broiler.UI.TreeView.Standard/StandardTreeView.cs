@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
+using Broiler.Graphics.Windowing;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.UI.Standard;
@@ -75,6 +77,7 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     private double _horizontalOffset;
     private double _widestRow;
     private int _measuredRowCount = -1;
+    private double _wheelRemainder;
 
     public BFontStyle Font
     {
@@ -163,6 +166,9 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             _widestRow = 0;
         }
 
+        bool hadHorizontalScrollbar = HasHorizontalScrollbar;
+        int fullyVisibleBefore = FullyVisibleRowCapacity;
+
         // The bars take their thickness before the capacity is worked out, so
         // the count is of rows that fit beside them rather than under them.
         BRect content = _scrollbars.Layout(
@@ -173,7 +179,50 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             : Math.Max(1, (int)Math.Ceiling(content.Height / _rowHeight));
 
         _horizontalOffset = Math.Clamp(_horizontalOffset, 0, _scrollbars.Horizontal.MaximumOffset);
+
+        // Fewer rows, as after a collapse, or more room for them must not leave
+        // rows scrolled away above while there is space for them below.
+        FirstVisibleRow = Math.Min(FirstVisibleRow, LastPageStart);
+
+        // How wide a row is shows only once it is drawn, so the sideways bar can
+        // appear on top of rows that were just moved into view.
+        if (HasHorizontalScrollbar && !hadHorizontalScrollbar)
+            UncoverRows(fullyVisibleBefore);
     }
+
+    /// <summary>
+    /// Makes up for the room a sideways bar has just taken: a tree that was
+    /// scrolled to its end stays there, and the focused row stays in full view.
+    /// </summary>
+    private void UncoverRows(int fullyVisibleBefore)
+    {
+        int end = Math.Min(Rows.Count, FirstVisibleRow + fullyVisibleBefore);
+        if (FirstVisibleRow > 0 && end == Rows.Count)
+        {
+            FirstVisibleRow = LastPageStart;
+            return;
+        }
+
+        for (int row = FirstVisibleRow + FullyVisibleRowCapacity; row < end; row++)
+        {
+            if (Rows[row].Id == FocusedNode)
+            {
+                FirstVisibleRow = row - FullyVisibleRowCapacity + 1;
+                return;
+            }
+        }
+    }
+
+    // At least one, so that a row brought into view while the tree has no room
+    // is the first to show once it has.
+    protected override int FullyVisibleRowCapacity =>
+        Math.Max(1, (int)((ContentBounds.Height / _rowHeight) + 0.001));
+
+    /// <summary>
+    /// The first row of the last page, which shows the last row in full. The
+    /// tree scrolls no further, so rows that all fit stay where they are.
+    /// </summary>
+    private int LastPageStart => Math.Max(0, Rows.Count - FullyVisibleRowCapacity);
 
     /// <summary>Where the rows go: the control's bounds, less whichever bars are showing.</summary>
     public BRect ContentBounds =>
@@ -532,14 +581,21 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     /// Applies a scroll offset. The vertical half is put back into rows, which
     /// is the only unit this tree scrolls in vertically: a bar that left it half
     /// way down a row would draw every row half out of its own rectangle, and
-    /// the hit test divides by a whole one. Sideways there is no such unit, so
+    /// the hit test divides by a whole one. The end of the bar is the last page,
+    /// which rounding could miss by a row. Sideways there is no such unit, so
     /// the offset is taken as it comes.
     /// </summary>
     private void ScrollTo(BPoint offset)
     {
         _horizontalOffset = Math.Clamp(offset.X, 0, _scrollbars.Horizontal.MaximumOffset);
-        if (_rowHeight > 0)
-            FirstVisibleRow = (int)Math.Round(offset.Y / _rowHeight);
+
+        // Scrolling sideways leaves the rows alone.
+        if (_rowHeight > 0 && offset.Y != ScrollOffset.Y)
+        {
+            FirstVisibleRow = offset.Y >= _scrollbars.Vertical.MaximumOffset
+                ? LastPageStart
+                : (int)Math.Round(offset.Y / _rowHeight);
+        }
 
         Invalidate(UiInvalidationKind.Render);
     }
@@ -547,7 +603,8 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
     /// <summary>
     /// The wheel scrolls rows, and sideways with Shift held or on a wheel that
     /// tilts — the convention every editor and browser shares, and the only way
-    /// to reach a wide row on a mouse that has one wheel.
+    /// to reach a wide row on a mouse that has one wheel. Where the rows cannot
+    /// move any further, the wheel is left to a view around the tree.
     /// </summary>
     private bool OnWheel(UiInputEvent input)
     {
@@ -579,10 +636,18 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
             return true;
         }
 
-        int lines = (int)Math.Round(input.WheelDeltaNotches * 3);
-        if (lines == 0)
+        double turned = input.WheelDeltaNotches * 3;
+        int end = LastPageStart;
+        bool canMove = turned > 0 ? FirstVisibleRow > 0 : turned < 0 && FirstVisibleRow < end;
+        if (!canMove)
             return false;
-        FirstVisibleRow -= lines;
+
+        // Three rows a notch. A precision touchpad reports fractions of one,
+        // which gather until they make a row.
+        _wheelRemainder += turned;
+        int rows = (int)_wheelRemainder;
+        _wheelRemainder -= rows;
+        FirstVisibleRow = Math.Min(FirstVisibleRow - rows, end);
         return true;
     }
 
@@ -594,42 +659,51 @@ public sealed class StandardTreeView : UiTreeView, IStandardThemedControl
         bool shift = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
         TreeRow? focusedRow = FindFocusedRow();
 
-        switch (input.KeyName)
+        if (IsKey(input, BVirtualKey.Down, "Down"))
+            return MoveFocus(1, shift);
+        if (IsKey(input, BVirtualKey.Up, "Up"))
+            return MoveFocus(-1, shift);
+        if (IsKey(input, BVirtualKey.Home, "Home"))
+            return MoveFocusToFirst();
+        if (IsKey(input, BVirtualKey.End, "End"))
+            return MoveFocusToLast();
+        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+            return MoveFocus(Math.Max(1, FullyVisibleRowCapacity - 1), shift);
+        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+            return MoveFocus(-Math.Max(1, FullyVisibleRowCapacity - 1), shift);
+
+        if (IsKey(input, BVirtualKey.Right, "Right"))
         {
-            case "ArrowDown":
-                return MoveFocus(1, shift);
-            case "ArrowUp":
-                return MoveFocus(-1, shift);
-            case "Home":
-                return MoveFocusToFirst();
-            case "End":
-                return MoveFocusToLast();
-            case "PageDown":
-                return MoveFocus(Math.Max(1, VisibleRowCapacity - 1), shift);
-            case "PageUp":
-                return MoveFocus(-Math.Max(1, VisibleRowCapacity - 1), shift);
-
-            case "ArrowRight":
-                // Right opens a closed node, then steps into it — the
-                // conventional behaviour, and the one that makes a tree
-                // navigable with two keys.
-                if (focusedRow is { HasChildren: true, IsExpanded: false })
-                    return Expand(focusedRow.Value.Id);
-                return MoveFocus(1, shift);
-
-            case "ArrowLeft":
-                if (focusedRow is { IsExpanded: true })
-                    return Collapse(focusedRow.Value.Id);
-                return MoveFocusToParent();
-
-            case "Enter":
-                ActivateFocused();
-                return true;
-
-            default:
-                return false;
+            // Right opens a closed node, then steps into it — the
+            // conventional behaviour, and the one that makes a tree
+            // navigable with two keys.
+            if (focusedRow is { HasChildren: true, IsExpanded: false })
+                return Expand(focusedRow.Value.Id);
+            return MoveFocus(1, shift);
         }
+
+        if (IsKey(input, BVirtualKey.Left, "Left"))
+        {
+            if (focusedRow is { IsExpanded: true })
+                return Collapse(focusedRow.Value.Id);
+            return MoveFocusToParent();
+        }
+
+        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        {
+            ActivateFocused();
+            return true;
+        }
+
+        return false;
     }
+
+    // Hosts name an arrow key "ArrowDown" or "Down", or give its code alone.
+    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
+        input.NativeKeyCode == nativeKeyCode ||
+        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(input.KeyName, "Arrow" + name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     private bool OnTextInput(UiInputEvent input)
     {

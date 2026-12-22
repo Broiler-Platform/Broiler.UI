@@ -38,7 +38,7 @@ public sealed class StandardSplitter : UiSplitter, IStandardThemedControl
     protected override void RenderCore(UiRenderContext context)
     {
         BRenderList list = context.RenderList;
-        list.FillRect(Bounds, IsEnabled ? Background : StandardControlPaint.SurfaceDisabled);
+        list.FillRect(Bounds, IsEnabled ? Background : StandardControlPaint.GetTheme(this).SurfaceDisabled);
         if (Orientation == UiSplitterOrientation.Horizontal)
         {
             double width = Math.Min(32, Bounds.Width * 0.4);

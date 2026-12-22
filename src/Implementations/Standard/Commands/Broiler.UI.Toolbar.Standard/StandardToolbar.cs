@@ -59,12 +59,13 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
     /// <summary>
     /// The fill behind the chevron while the drop-down is open. Until it is set, or a theme is applied, it is
-    /// the shared palette's <see cref="StandardControlPaint.StateFill"/>; <see cref="ApplyTheme"/> sets it to
-    /// the theme's <see cref="StandardThemeTokens.StateFill"/>.
+    /// the <see cref="StandardThemeTokens.StateFill"/> of the session's theme
+    /// (<see cref="StandardControlPaint.GetTheme(UiElement)"/>); <see cref="ApplyTheme"/> sets it to the
+    /// theme's.
     /// </summary>
     public BColor OverflowOpenBackground
     {
-        get => _overflowOpenBackground ?? StandardControlPaint.StateFill;
+        get => _overflowOpenBackground ?? StandardControlPaint.GetTheme(this).StateFill;
         set => _overflowOpenBackground = value;
     }
 
@@ -73,8 +74,8 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     /// is set it is <see cref="Foreground"/>. <see cref="ApplyTheme"/> sets it to the theme's
     /// <see cref="StandardThemeTokens.StateText"/> when that differs from the theme's text color, and otherwise
     /// lets it follow <see cref="Foreground"/> again. While neither it nor <see cref="OverflowOpenBackground"/>
-    /// has been set or themed, the fill is the shared palette's, and the chevron takes the shared palette's
-    /// <see cref="StandardControlPaint.StateText"/> by the same rule.
+    /// has been set or themed, the fill is the session's, and the chevron takes the state text of the session's
+    /// theme by the same rule.
     /// </summary>
     public BColor OverflowOpenForeground
     {
@@ -82,7 +83,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
         {
             if (_overflowOpenForeground is { } color)
                 return color;
-            if (_overflowOpenBackground is null && OpenLabel(StandardControlPaint.Theme) is { } shared)
+            if (_overflowOpenBackground is null && OpenLabel(StandardControlPaint.GetTheme(this)) is { } shared)
                 return shared;
             return Foreground;
         }
@@ -516,10 +517,10 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
     protected override void RenderCore(UiRenderContext context)
     {
-        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.SurfaceDisabled, CornerRadius);
+        StandardControlPaint.FillRounded(context.RenderList, Bounds, IsEnabled ? Background : StandardControlPaint.GetTheme(this).SurfaceDisabled, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, Bounds, BorderColor, CornerRadius, 1);
         if (Session?.FocusedElement == this)
-            StandardControlPaint.DrawFocusRing(context.RenderList, Bounds, CornerRadius);
+            StandardControlPaint.DrawFocusRing(context.RenderList, Bounds, CornerRadius, StandardControlPaint.GetTheme(this));
 
         DrawSeparators(context);
 
@@ -546,7 +547,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
     private void DrawOverflowButton(BRenderList renderList)
     {
-        BColor foreground = !IsEnabled ? StandardControlPaint.TextDisabled : IsOverflowOpen ? OverflowOpenForeground : Foreground;
+        BColor foreground = !IsEnabled ? StandardControlPaint.GetTheme(this).TextDisabled : IsOverflowOpen ? OverflowOpenForeground : Foreground;
         if (IsOverflowOpen)
             StandardControlPaint.FillRounded(renderList, _overflowButtonBounds, OverflowOpenBackground, CornerRadius);
 
