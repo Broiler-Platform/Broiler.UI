@@ -80,7 +80,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         double lineHeight = BTextMeasurer.GetLineHeight(Font);
         double width = Math.Max(PreferredSize.Width, PaddingX * 2 + BoxSize + (textWidth > 0 ? Spacing + textWidth : 0));
         double height = Math.Max(PreferredSize.Height, PaddingY * 2 + Math.Max(BoxSize, lineHeight));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -165,7 +165,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Space, "Space"))
         {
             Session?.SetFocus(this);
             Toggle();
@@ -189,12 +189,4 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
         BSize size = BTextMeasurer.Measure(text, Font).Size;
         StandardControlPaint.DrawText(context.RenderList, text, Font, color, new BPoint(box.Left + Math.Max(0, (box.Width - size.Width) / 2), box.Top + Math.Max(0, (box.Height - size.Height) / 2)), context.Host.Scale);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

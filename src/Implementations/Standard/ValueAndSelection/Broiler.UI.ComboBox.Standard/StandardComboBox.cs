@@ -149,7 +149,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     protected override BSize MeasureCore(BSize availableSize)
     {
         double height = IsPreferredSizeSet ? PreferredSize.Height : HeightForFont(PreferredSize.Height);
-        return new(ClampDesired(PreferredSize.Width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(PreferredSize.Width, height), availableSize);
     }
 
     /// <summary>
@@ -326,22 +326,22 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
             return CancelDropDown();
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
         {
             if (IsDropDownOpen)
                 return CommitHighlighted();
             return OpenManagedDropDown();
         }
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
             Highlight(Math.Min(Items.Count - 1, Math.Max(0, _highlightedIndex + 1)));
             return true;
         }
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
         {
             if (!IsDropDownOpen)
                 return OpenManagedDropDown();
@@ -391,12 +391,4 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
         }
         context.RenderList.PopClip();
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

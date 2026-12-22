@@ -199,9 +199,7 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
             double.IsInfinity(availableSize.Width) ? availableSize.Width : Math.Max(0, availableSize.Width - ArrowWidth),
             availableSize.Height);
         BSize edit = _edit.Measure(editAvailable);
-        return new BSize(
-            ClampDesired(Math.Max(PreferredSize.Width, edit.Width + ArrowWidth), availableSize.Width),
-            ClampDesired(Math.Max(PreferredSize.Height, edit.Height), availableSize.Height));
+        return ConstrainSize(new BSize(Math.Max(PreferredSize.Width, edit.Width + ArrowWidth), Math.Max(PreferredSize.Height, edit.Height)), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -343,13 +341,13 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return StepUp();
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return StepDown();
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return PageUp();
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return PageDown();
 
         return false;
@@ -491,14 +489,6 @@ public sealed class StandardSpinBox : UiSpinBox, IStandardThemedControl
 
         return SpinArrow.None;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     private enum SpinArrow
     {

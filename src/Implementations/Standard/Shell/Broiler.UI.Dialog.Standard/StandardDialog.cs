@@ -106,7 +106,7 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
 
         double width = Math.Max(PreferredSize.Width, contentDesired.Width + (Padding * 2));
         double height = Math.Max(PreferredSize.Height, contentDesired.Height + titleBarHeight + (Padding * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -231,9 +231,9 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
             return Cancel();
-        if (IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter"))
             return Accept();
 
         return false;
@@ -257,12 +257,4 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
 
         return absolute.Intersect(ownerBounds);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
@@ -31,9 +30,7 @@ public sealed class StandardSplitter : UiSplitter, IStandardThemedControl
         Invalidate(UiInvalidationKind.Render);
     }
 
-    protected override BSize MeasureCore(BSize availableSize) => new(
-        Clamp(PreferredSize.Width, availableSize.Width),
-        Clamp(PreferredSize.Height, availableSize.Height));
+    protected override BSize MeasureCore(BSize availableSize) => ConstrainSize(PreferredSize, availableSize);
 
     protected override void RenderCore(UiRenderContext context)
     {
@@ -101,32 +98,32 @@ public sealed class StandardSplitter : UiSplitter, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
         bool decrease = Orientation == UiSplitterOrientation.Horizontal
-            ? IsKey(input, BVirtualKey.Up, "Up")
-            : IsKey(input, BVirtualKey.Left, "Left");
+            ? input.IsKey(BVirtualKey.Up, "Up")
+            : input.IsKey(BVirtualKey.Left, "Left");
         bool increase = Orientation == UiSplitterOrientation.Horizontal
-            ? IsKey(input, BVirtualKey.Down, "Down")
-            : IsKey(input, BVirtualKey.Right, "Right");
+            ? input.IsKey(BVirtualKey.Down, "Down")
+            : input.IsKey(BVirtualKey.Right, "Right");
         if (decrease || increase)
         {
             AdjustValue((increase ? 1 : -1) * SmallChange);
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
         {
             AdjustValue(-LargeChange);
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
         {
             AdjustValue(LargeChange);
             return true;
         }
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
         {
             Value = Minimum;
             return true;
         }
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
         {
             Value = Maximum;
             return true;
@@ -135,12 +132,4 @@ public sealed class StandardSplitter : UiSplitter, IStandardThemedControl
     }
 
     private double Coordinate(BPoint point) => Orientation == UiSplitterOrientation.Horizontal ? point.Y : point.X;
-
-    private static bool IsKey(UiInputEvent input, int native, string name) =>
-        input.NativeKeyCode == native ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + native.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double Clamp(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

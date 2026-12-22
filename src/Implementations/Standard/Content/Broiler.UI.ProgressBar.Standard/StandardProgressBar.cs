@@ -80,7 +80,7 @@ public sealed class StandardProgressBar : UiProgressBar, IStandardThemedControl
         BSize desired = Orientation == UiProgressBarOrientation.Vertical && PreferredSize == DefaultHorizontalSize
             ? new BSize(16, 160)
             : PreferredSize;
-        return new BSize(ClampDesired(desired.Width, availableSize.Width), ClampDesired(desired.Height, availableSize.Height));
+        return ConstrainSize(desired, availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -148,7 +148,4 @@ public sealed class StandardProgressBar : UiProgressBar, IStandardThemedControl
             left = Bounds.Right - width - ((Bounds.Width - width) * phase);
         return new BRect(left, Bounds.Top, width, Bounds.Height);
     }
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

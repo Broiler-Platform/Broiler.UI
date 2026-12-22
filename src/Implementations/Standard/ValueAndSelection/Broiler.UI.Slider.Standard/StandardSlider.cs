@@ -89,7 +89,7 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
         BSize desired = Orientation == UiSliderOrientation.Vertical && PreferredSize == DefaultHorizontalSize
             ? new BSize(32, 160)
             : PreferredSize;
-        return new BSize(ClampDesired(desired.Width, availableSize.Width), ClampDesired(desired.Height, availableSize.Height));
+        return ConstrainSize(desired, availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -166,37 +166,37 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
         {
             Session?.SetFocus(this);
             Value = IsDirectionReversed ? Maximum : Minimum;
             return true;
         }
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
         {
             Session?.SetFocus(this);
             Value = IsDirectionReversed ? Minimum : Maximum;
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
         {
             Session?.SetFocus(this);
             ChangeByLargeStep(GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
         {
             Session?.SetFocus(this);
             ChangeByLargeStep(-GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.Right, "Right") || IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Right, "Right") || input.IsKey(BVirtualKey.Up, "Up"))
         {
             Session?.SetFocus(this);
             ChangeBySmallStep(GetPositiveDirection());
             return true;
         }
-        if (IsKey(input, BVirtualKey.Left, "Left") || IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Left, "Left") || input.IsKey(BVirtualKey.Down, "Down"))
         {
             Session?.SetFocus(this);
             ChangeBySmallStep(-GetPositiveDirection());
@@ -255,12 +255,4 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
             ? BRect.FromLTRB(Math.Clamp(thumbCenter.X, track.Left, track.Right), track.Top, track.Right, track.Bottom)
             : BRect.FromLTRB(track.Left, track.Top, Math.Clamp(thumbCenter.X, track.Left, track.Right), track.Bottom);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

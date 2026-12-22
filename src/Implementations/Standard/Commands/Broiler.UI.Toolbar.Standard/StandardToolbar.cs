@@ -182,7 +182,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
                 double wrapWidth = Math.Max(maxLineWidth + Padding * 2, PreferredSize.Width);
                 double wrapHeight = Math.Max(totalHeight + Padding * 2, PreferredSize.Height);
-                return new BSize(ClampDesired(wrapWidth, availableSize.Width), ClampDesired(wrapHeight, availableSize.Height));
+                return ConstrainSize(new BSize(wrapWidth, wrapHeight), availableSize);
             }
             else if (Orientation == UiToolbarOrientation.Vertical && double.IsFinite(contentAvailable.Height) && contentAvailable.Height > 0)
             {
@@ -223,7 +223,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
                 double wrapWidth = Math.Max(totalWidth + Padding * 2, PreferredSize.Width);
                 double wrapHeight = Math.Max(maxColHeight + Padding * 2, PreferredSize.Height);
-                return new BSize(ClampDesired(wrapWidth, availableSize.Width), ClampDesired(wrapHeight, availableSize.Height));
+                return ConstrainSize(new BSize(wrapWidth, wrapHeight), availableSize);
             }
         }
 
@@ -257,7 +257,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
         double height = Orientation == UiToolbarOrientation.Horizontal ? cross + Padding * 2 : primary + Padding * 2;
         width = Math.Max(width, PreferredSize.Width);
         height = Math.Max(height, PreferredSize.Height);
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     /// <summary>
@@ -599,7 +599,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
         if (input.Kind == UiInputEventKind.KeyboardKey)
         {
             bool pressed = input.KeyTransition == KeyboardKeyTransition.Down;
-            if (IsOverflowOpen && pressed && IsKey(input, BVirtualKey.Escape, "Escape"))
+            if (IsOverflowOpen && pressed && input.IsKey(BVirtualKey.Escape, "Escape"))
             {
                 CloseManagedOverflow();
                 return true;
@@ -793,17 +793,17 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
 
     private bool HandleKeyboard(UiInputEvent input)
     {
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return FocusIndexedChild(first: true);
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return FocusIndexedChild(first: false);
 
         bool forward = Orientation == UiToolbarOrientation.Horizontal
-            ? IsKey(input, BVirtualKey.Right, "Right")
-            : IsKey(input, BVirtualKey.Down, "Down");
+            ? input.IsKey(BVirtualKey.Right, "Right")
+            : input.IsKey(BVirtualKey.Down, "Down");
         bool backward = Orientation == UiToolbarOrientation.Horizontal
-            ? IsKey(input, BVirtualKey.Left, "Left")
-            : IsKey(input, BVirtualKey.Up, "Up");
+            ? input.IsKey(BVirtualKey.Left, "Left")
+            : input.IsKey(BVirtualKey.Up, "Up");
 
         if (forward)
             return MoveFocus(1);
@@ -1001,12 +1001,4 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
             bounds.Top + Padding,
             Math.Max(0, bounds.Width - Padding * 2),
             Math.Max(0, bounds.Height - Padding * 2));
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

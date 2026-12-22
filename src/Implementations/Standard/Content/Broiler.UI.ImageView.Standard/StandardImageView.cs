@@ -39,7 +39,7 @@ public sealed class StandardImageView : UiImageView, IStandardThemedControl
     protected override BSize MeasureCore(BSize availableSize)
     {
         BSize desired = !PreferredSize.IsEmpty ? PreferredSize : NaturalImageSize;
-        return new BSize(ClampDesired(desired.Width, availableSize.Width), ClampDesired(desired.Height, availableSize.Height));
+        return ConstrainSize(desired, availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -90,7 +90,4 @@ public sealed class StandardImageView : UiImageView, IStandardThemedControl
             width,
             height);
     }
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

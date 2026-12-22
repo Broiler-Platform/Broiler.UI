@@ -273,9 +273,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
 
     protected override BSize MeasureCore(BSize availableSize)
     {
-        BSize outerSize = new(
-            ClampDesired(PreferredSize.Width, availableSize.Width),
-            ClampDesired(PreferredSize.Height, availableSize.Height));
+        BSize outerSize = ConstrainSize(PreferredSize, availableSize);
 
         if (Constraint == UiScrollConstraint.ConstrainWidth && (double.IsFinite(availableSize.Width) || double.IsFinite(PreferredSize.Width)))
         {
@@ -735,21 +733,21 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.PageDown, "PageDown"))
+        if (input.IsKey(BVirtualKey.PageDown, "PageDown"))
             return ScrollBy(0, ViewportSize.Height * PageScrollFraction);
-        if (IsKey(input, BVirtualKey.PageUp, "PageUp"))
+        if (input.IsKey(BVirtualKey.PageUp, "PageUp"))
             return ScrollBy(0, -ViewportSize.Height * PageScrollFraction);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return ScrollToStart();
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return ScrollToEnd();
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return ScrollBy(0, LineScrollAmount);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return ScrollBy(0, -LineScrollAmount);
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return ScrollBy(LineScrollAmount, 0);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return ScrollBy(-LineScrollAmount, 0);
 
         return false;
@@ -976,14 +974,6 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         if (value < 0 || double.IsNaN(value) || double.IsInfinity(value))
             throw new ArgumentOutOfRangeException(parameterName, "Scrollbar metrics must be finite non-negative values.");
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     // The width a width-constrained child is measured at: the viewport's, less the room on each side.
     private double InsetWidth(double contentWidth) =>

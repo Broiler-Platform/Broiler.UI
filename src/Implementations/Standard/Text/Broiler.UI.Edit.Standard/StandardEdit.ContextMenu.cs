@@ -261,34 +261,34 @@ public sealed partial class StandardEdit
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return true;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
         {
             CloseContextMenu();
             return true;
         }
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
         {
             MoveContextMenuHighlight(1);
             return true;
         }
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
         {
             MoveContextMenuHighlight(-1);
             return true;
         }
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
         {
             _contextMenuHighlightedIndex = -1;
             MoveContextMenuHighlight(1);
             return true;
         }
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
         {
             _contextMenuHighlightedIndex = -1;
             MoveContextMenuHighlight(-1);
             return true;
         }
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
         {
             InvokeHighlightedContextMenuCommand();
             return true;
@@ -507,7 +507,7 @@ public sealed partial class StandardEdit
     private static bool IsSelectable(StandardEditContextMenuItem item) => !item.IsSeparator && item.IsEnabled;
 
     private static bool IsContextMenuKey(UiInputEvent input, bool shift) =>
-        IsKey(input, 0x5D, "ContextMenu") ||
+        input.IsKey(0x5D, "ContextMenu") ||
         string.Equals(input.KeyName, "Apps", StringComparison.OrdinalIgnoreCase) ||
-        (shift && IsKey(input, 0x79, "F10"));
+        (shift && input.IsKey(0x79, "F10"));
 }

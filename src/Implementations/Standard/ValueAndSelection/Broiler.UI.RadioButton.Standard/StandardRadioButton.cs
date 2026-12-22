@@ -112,7 +112,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         double lineHeight = BTextMeasurer.GetLineHeight(Font);
         double width = Math.Max(PreferredSize.Width, PaddingX * 2 + MarkSize + (textWidth > 0 ? Spacing + textWidth : 0));
         double height = Math.Max(PreferredSize.Height, PaddingY * 2 + Math.Max(MarkSize, lineHeight));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -197,7 +197,7 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
-        if (IsKey(input, BVirtualKey.Space, "Space") || IsKey(input, BVirtualKey.Enter, "Enter"))
+        if (input.IsKey(BVirtualKey.Space, "Space") || input.IsKey(BVirtualKey.Enter, "Enter"))
         {
             Session?.SetFocus(this);
             Select();
@@ -215,12 +215,4 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
         double y = Bounds.Top + Math.Max(0, (Bounds.Height - MarkSize) / 2);
         return new BRect(x, y, MarkSize, MarkSize);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

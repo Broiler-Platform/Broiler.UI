@@ -325,7 +325,7 @@ public abstract class UiSplitContainer : UiElement
 
             double width = Math.Max(firstExtent + thickness + secondExtent, PreferredSize.Width);
             double height = Math.Max(Math.Max(firstDesired.Height, Math.Max(splitDesired.Height, secondDesired.Height)), PreferredSize.Height);
-            return new BSize(Clamp(width, availableSize.Width), Clamp(height, availableSize.Height));
+            return ConstrainSize(new BSize(width, height), availableSize);
         }
         else
         {
@@ -335,7 +335,7 @@ public abstract class UiSplitContainer : UiElement
 
             double width = Math.Max(Math.Max(firstDesired.Width, Math.Max(splitDesired.Width, secondDesired.Width)), PreferredSize.Width);
             double height = Math.Max(firstExtent + thickness + secondExtent, PreferredSize.Height);
-            return new BSize(Clamp(width, availableSize.Width), Clamp(height, availableSize.Height));
+            return ConstrainSize(new BSize(width, height), availableSize);
         }
     }
 
@@ -500,7 +500,4 @@ public abstract class UiSplitContainer : UiElement
 
         return nodes;
     }
-
-    private static double Clamp(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

@@ -74,7 +74,7 @@ public sealed class StandardPanel : UiPanel
                 height += Spacing * (visibleCount - 1);
         }
 
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     private BSize MeasureOverlay(BSize availableSize)
@@ -91,7 +91,7 @@ public sealed class StandardPanel : UiPanel
             height = Math.Max(height, desired.Height);
         }
 
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     private BSize MeasureDock(BSize availableSize)
@@ -127,7 +127,7 @@ public sealed class StandardPanel : UiPanel
             }
         }
 
-        return new BSize(ClampDesired(desiredWidth, availableSize.Width), ClampDesired(desiredHeight, availableSize.Height));
+        return ConstrainSize(new BSize(desiredWidth, desiredHeight), availableSize);
     }
 
     private void ArrangeStack(BRect finalRect)
@@ -198,7 +198,4 @@ public sealed class StandardPanel : UiPanel
             child.Arrange(childRect);
         }
     }
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

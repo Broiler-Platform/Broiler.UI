@@ -213,7 +213,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
             : new BSize(IconExtent, IconExtent);
         double width = Math.Max(PreferredSize.Width, content.Width + (PaddingX * 2));
         double height = Math.Max(PreferredSize.Height, content.Height + (PaddingY * 2));
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -314,9 +314,9 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
         if (input.KeyTransition != KeyboardKeyTransition.Down && input.KeyTransition != KeyboardKeyTransition.Up)
             return false;
 
-        bool isEnter = IsKey(input, BVirtualKey.Enter, "Enter");
-        bool isSpace = IsKey(input, BVirtualKey.Space, "Space");
-        bool isEscape = IsKey(input, BVirtualKey.Escape, "Escape");
+        bool isEnter = input.IsKey(BVirtualKey.Enter, "Enter");
+        bool isSpace = input.IsKey(BVirtualKey.Space, "Space");
+        bool isEscape = input.IsKey(BVirtualKey.Escape, "Escape");
 
         if (input.KeyTransition == KeyboardKeyTransition.Down)
         {
@@ -374,14 +374,6 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
 
         return _isPressed || ToggleState != UiToggleState.Off ? CheckedForeground : Foreground;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     /// <summary>The square the icon is drawn in: centred, and never larger than the control.</summary>
     private BRect IconBox()

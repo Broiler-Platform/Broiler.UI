@@ -169,7 +169,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
             UiMenuPresentationMode.Drawer => PopupWidth,
             _ => PreferredSize.Width,
         };
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -309,7 +309,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down || Items.Count == 0)
             return false;
 
-        if (IsKey(input, BVirtualKey.Escape, "Escape"))
+        if (input.IsKey(BVirtualKey.Escape, "Escape"))
         {
             CloseManaged(restoreFocus: true);
             return true;
@@ -317,7 +317,7 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
 
         if (!IsOpen)
         {
-            if (IsKey(input, BVirtualKey.Down, "Down") || IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+            if (input.IsKey(BVirtualKey.Down, "Down") || input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
             {
                 OpenManaged([Math.Max(0, SelectedPath.Count > 0 ? SelectedPath[0] : 0)]);
                 return true;
@@ -326,15 +326,15 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
             return false;
         }
 
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return MoveTopLevel(1);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return MoveTopLevel(-1);
-        if (IsKey(input, BVirtualKey.Down, "Down"))
+        if (input.IsKey(BVirtualKey.Down, "Down"))
             return MoveWithinCurrentLevel(1);
-        if (IsKey(input, BVirtualKey.Up, "Up"))
+        if (input.IsKey(BVirtualKey.Up, "Up"))
             return MoveWithinCurrentLevel(-1);
-        if (IsKey(input, BVirtualKey.Enter, "Enter") || IsKey(input, BVirtualKey.Space, "Space"))
+        if (input.IsKey(BVirtualKey.Enter, "Enter") || input.IsKey(BVirtualKey.Space, "Space"))
         {
             UiMenuItem? item = GetItem(SelectedPath);
             if (item is null || !IsSelectable(item))
@@ -830,12 +830,4 @@ public sealed class StandardMenu : UiMenu, IStandardThemedControl
         StandardMenuSeparator.Draw(context, row, BorderColor);
         return true;
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

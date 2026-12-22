@@ -747,6 +747,14 @@ public abstract class UiElement : IDisposable, IUiFocusable
     }
 
     /// <summary>
+    /// For <see cref="MeasureCore"/>: the size the element would like, but no larger than the available one. An
+    /// infinite length does not limit it.
+    /// </summary>
+    protected static BSize ConstrainSize(BSize desired, BSize available) => new(
+        double.IsInfinity(available.Width) ? desired.Width : Math.Min(desired.Width, Math.Max(0, available.Width)),
+        double.IsInfinity(available.Height) ? desired.Height : Math.Min(desired.Height, Math.Max(0, available.Height)));
+
+    /// <summary>
     /// Draws the element. Not called while the element is out of view (see <see cref="Render"/>), so work that
     /// every frame needs belongs elsewhere, or needs <see cref="RenderWhenOutOfView"/>.
     /// </summary>

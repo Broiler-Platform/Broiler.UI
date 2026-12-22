@@ -159,7 +159,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         if (PreferredSize.Height > 0 && double.IsInfinity(availableSize.Height))
             desiredHeight = Math.Max(desiredHeight, PreferredSize.Height);
 
-        return new BSize(ClampDesired(desiredWidth, availableSize.Width), ClampDesired(desiredHeight, availableSize.Height));
+        return ConstrainSize(new BSize(desiredWidth, desiredHeight), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -378,13 +378,13 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         if (Session?.FocusedElement != this)
             return false;
 
-        if (IsKey(input, BVirtualKey.Right, "Right"))
+        if (input.IsKey(BVirtualKey.Right, "Right"))
             return SelectAndFocus((SelectedIndex + 1) % Tabs.Count);
-        if (IsKey(input, BVirtualKey.Left, "Left"))
+        if (input.IsKey(BVirtualKey.Left, "Left"))
             return SelectAndFocus((SelectedIndex + Tabs.Count - 1) % Tabs.Count);
-        if (IsKey(input, BVirtualKey.Home, "Home"))
+        if (input.IsKey(BVirtualKey.Home, "Home"))
             return SelectAndFocus(0);
-        if (IsKey(input, BVirtualKey.End, "End"))
+        if (input.IsKey(BVirtualKey.End, "End"))
             return SelectAndFocus(Tabs.Count - 1);
 
         return false;
@@ -454,12 +454,4 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
         double inset = header.Width > HeaderPaddingX * 2 ? Math.Max(0, HeaderPaddingX) : 0;
         return new BRect(header.Left + inset, header.Bottom - thickness, header.Width - (inset * 2), thickness).Intersect(Bounds);
     }
-
-    private static bool IsKey(UiInputEvent input, int nativeKeyCode, string name) =>
-        input.NativeKeyCode == nativeKeyCode ||
-        string.Equals(input.KeyName, name, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(input.KeyName, "VirtualKey:" + nativeKeyCode.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

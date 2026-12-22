@@ -53,9 +53,7 @@ public sealed class StandardTooltip : UiTooltip, IStandardThemedControl
     protected override BSize MeasureCore(BSize availableSize)
     {
         BSize text = BTextMeasurer.Measure(Text, Font).Size;
-        return new BSize(
-            ClampDesired(text.Width + PaddingX * 2, availableSize.Width),
-            ClampDesired(text.Height + PaddingY * 2, availableSize.Height));
+        return ConstrainSize(new BSize(text.Width + PaddingX * 2, text.Height + PaddingY * 2), availableSize);
     }
 
     protected override void ArrangeCore(BRect finalRect)
@@ -85,7 +83,4 @@ public sealed class StandardTooltip : UiTooltip, IStandardThemedControl
         StandardControlPaint.StrokeRounded(context.RenderList, TooltipBounds, BorderColor, CornerRadius, 1);
         context.RenderList.DrawText(StandardControlPaint.TextRun(Text, Font, Foreground), new BPoint(TooltipBounds.Left + PaddingX, TooltipBounds.Top + PaddingY));
     }
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 }

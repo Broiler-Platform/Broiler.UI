@@ -111,7 +111,7 @@ public sealed class StandardLabel : UiLabel, IStandardThemedControl
             width = Math.Max(width, line.Width);
 
         double height = lines.Count * BTextMeasurer.GetLineHeight(Font);
-        return new BSize(ClampDesired(width, availableSize.Width), ClampDesired(height, availableSize.Height));
+        return ConstrainSize(new BSize(width, height), availableSize);
     }
 
     protected override void RenderCore(UiRenderContext context)
@@ -271,9 +271,6 @@ public sealed class StandardLabel : UiLabel, IStandardThemedControl
         new(text, BTextMeasurer.MeasureAdvance(text, Font));
 
     private double Measure(string text) => BTextMeasurer.MeasureAdvance(text, Font);
-
-    private static double ClampDesired(double desired, double available) =>
-        double.IsInfinity(available) ? desired : Math.Min(desired, Math.Max(0, available));
 
     private readonly record struct LabelLine(string Text, double Width);
 }
