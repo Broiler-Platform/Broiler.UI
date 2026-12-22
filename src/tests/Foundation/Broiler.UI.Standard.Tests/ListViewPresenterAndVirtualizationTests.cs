@@ -9,6 +9,7 @@ using Broiler.Graphics.Text;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
+using Broiler.Input.Text;
 using Broiler.UI;
 using Broiler.UI.ListView;
 using Broiler.UI.ListView.Standard;
@@ -494,6 +495,40 @@ public sealed class ListViewPresenterAndVirtualizationTests
         Assert.Equal("c1", listView.SelectedItemId);
     }
 
+    [Theory]
+    [InlineData("VirtualKey:66", 66, true)] // StandardLegacyGraphicsInputAdapter
+    [InlineData("KeyB", 66, true)] // Broiler.Input.Keyboard.Windows
+    [InlineData("KeyB", 30, true)] // Broiler.Hosting.Android
+    [InlineData("B", 66, true)] // Broiler.Hosting.Linux
+    [InlineData("b", 66, false)] // A browser sends no text to a list.
+    public void Typing_A_Letter_Jumps_Once_Whichever_Host_Sends_It(string name, int code, bool isFollowedByText)
+    {
+        var listView = new StandardListView { ItemHeight = 25 };
+        listView.SetItems([new UiListItem("a1", "Apple"), new UiListItem("b1", "Banana"), new UiListItem("b2", "Blueberry"), new UiListItem("c1", "Cherry")]);
+        using UiSession session = AttachAndRender(listView, new BSize(200, 100), out _);
+        session.SetFocus(listView);
+
+        foreach (string expected in new[] { "b1", "b2" })
+        {
+            session.DispatchInput(KeyDown(name, code));
+            if (isFollowedByText)
+                session.DispatchInput(UiInputEvent.FromTextInput(new TextInputEvent(Header("keyboard", 3), "b", InputEventSource.Synthetic)));
+            Assert.Equal(expected, listView.SelectedItemId);
+        }
+    }
+
+    [Fact]
+    public void A_Shortcut_Is_Not_Typing()
+    {
+        var listView = new StandardListView { ItemHeight = 25 };
+        listView.SetItems([new UiListItem("a1", "Apple"), new UiListItem("c1", "Cherry")]);
+        using UiSession session = AttachAndRender(listView, new BSize(200, 100), out _);
+        session.SetFocus(listView);
+
+        Assert.False(session.DispatchInput(KeyDown("C", 67, KeyboardModifierState.Control)));
+        Assert.Null(listView.SelectedItemId);
+    }
+
     [Fact]
     public void DoubleClick_Activates_Item()
     {
@@ -687,14 +722,16 @@ public sealed class ListViewPresenterAndVirtualizationTests
                 false,
                 Source: InputEventSource.Synthetic));
 
-    private static UiInputEvent KeyChar(string character) =>
+    private static UiInputEvent KeyChar(string character) => KeyDown(character, 0);
+
+    private static UiInputEvent KeyDown(string name, int code, KeyboardModifierState modifiers = KeyboardModifierState.None) =>
         UiInputEvent.FromKeyboardKey(
             new KeyboardKeyEvent(
                 Header("keyboard", 2),
-                KeyboardKey.FromName(character),
+                KeyboardKey.FromName(name),
                 KeyboardKeyTransition.Down,
-                KeyboardModifierState.None,
-                0,
+                modifiers,
+                code,
                 0,
                 0,
                 false,

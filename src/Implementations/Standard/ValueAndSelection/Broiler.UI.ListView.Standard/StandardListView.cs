@@ -23,6 +23,9 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     private double _dragPointerOffsetWithinThumb;
     private bool _itemHeightExplicit;
     private bool _isHighContrast;
+    private const KeyboardModifierState ShortcutModifiers = KeyboardModifierState.Control | KeyboardModifierState.Alt |
+        KeyboardModifierState.LeftWindows | KeyboardModifierState.RightWindows;
+    private bool _hasKeyJumped;
     private static readonly TimeSpan DoubleClickWindow = TimeSpan.FromMilliseconds(400);
     private UiTimestamp _lastClickTime;
     private string? _lastClickItemId;
@@ -384,6 +387,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
             UiInputEventKind.PointerButton => HandlePointerButton(input),
             UiInputEventKind.PointerWheel => HandleWheel(input),
             UiInputEventKind.KeyboardKey => HandleKeyboard(input),
+            UiInputEventKind.TextInput => HandleTextInput(input),
             _ => false,
         };
     }
@@ -584,6 +588,8 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         if (input.KeyTransition != KeyboardKeyTransition.Down)
             return false;
 
+        _hasKeyJumped = false;
+
         // Shift with an arrow extends the range, matching the pointer's Shift-click.
         bool extend = input.KeyModifiers.HasFlag(KeyboardModifierState.Shift);
         int index = SelectedIndex >= 0 ? SelectedIndex : 0;
@@ -620,14 +626,21 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
             return ToggleItem(Items[SelectedIndex].Id);
         }
 
-        // Type-ahead prefix jump
-        if (!string.IsNullOrEmpty(input.KeyName) && input.KeyName.Length == 1 && !char.IsControl(input.KeyName[0]))
-        {
-            if (TypeAhead(input.KeyName))
-                return true;
-        }
+        // Type-ahead prefix jump. A browser sends no text to a list, but it names a key after the character it types.
+        _hasKeyJumped = (input.KeyModifiers & ShortcutModifiers) == KeyboardModifierState.None &&
+            input.KeyName is { Length: 1 } character && !char.IsControl(character[0]) && TypeAhead(character);
+        return _hasKeyJumped;
+    }
 
-        return false;
+    private bool HandleTextInput(UiInputEvent input)
+    {
+        if (string.IsNullOrEmpty(input.Text) || char.IsControl(input.Text[0]))
+            return false;
+
+        // The text of a key that has jumped already must not go on to the next match.
+        bool isAnswered = _hasKeyJumped;
+        _hasKeyJumped = false;
+        return isAnswered || TypeAhead(input.Text);
     }
 
     private bool SelectAndReveal(int index, bool extend = false)
