@@ -56,14 +56,7 @@ public abstract class UiComboBox : UiElement, IUiExpandable
     public bool IsDropDownOpen
     {
         get => _isDropDownOpen;
-        protected set
-        {
-            if (_isDropDownOpen == value)
-                return;
-
-            _isDropDownOpen = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-        }
+        protected set => SetAndInvalidate(ref _isDropDownOpen, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=1; Fingerprint=TBF
@@ -101,11 +94,7 @@ public abstract class UiComboBox : UiElement, IUiExpandable
                 _isPreferredSizeSet = true;
                 Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
             }
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

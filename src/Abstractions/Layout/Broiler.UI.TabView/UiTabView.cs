@@ -92,11 +92,7 @@ public abstract class UiTabView : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred tab view size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -111,11 +107,7 @@ public abstract class UiTabView : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_inactiveContentPolicy == value)
-                return;
-
-            _inactiveContentPolicy = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _inactiveContentPolicy, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

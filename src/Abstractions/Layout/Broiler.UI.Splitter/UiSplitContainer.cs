@@ -197,11 +197,7 @@ public abstract class UiSplitContainer : UiElement
             if (!double.IsFinite(value) || value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_firstPaneMinimumSize.Equals(value))
-                return;
-
-            _firstPaneMinimumSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _firstPaneMinimumSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -215,11 +211,7 @@ public abstract class UiSplitContainer : UiElement
             if (!double.IsFinite(value) || value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_secondPaneMinimumSize.Equals(value))
-                return;
-
-            _secondPaneMinimumSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _secondPaneMinimumSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -233,11 +225,7 @@ public abstract class UiSplitContainer : UiElement
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value));
 
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

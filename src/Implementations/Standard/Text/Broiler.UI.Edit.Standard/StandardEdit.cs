@@ -62,37 +62,37 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public BColor Background
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.Surface;
 
     public BColor Foreground
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.Text;
 
     public BColor PlaceholderForeground
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.TextDisabled;
 
     public BColor BorderColor
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.Border;
 
     public BColor FocusRing
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.Focus;
 
     public BColor SelectionBackground
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = BColor.FromArgb(0xFF, 0xC7, 0xDD, 0xFA);
 
     /// <summary>
@@ -104,7 +104,7 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public BColor SelectionForeground
     {
         get => _selectionForeground ?? Foreground;
-        set => SetAppearance(ref _selectionForeground, value);
+        set => SetAndInvalidate(ref _selectionForeground, value, UiInvalidationKind.Render);
     }
 
     private BColor? _selectionForeground;
@@ -112,13 +112,13 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public BColor CaretColor
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = BColor.Black;
 
     public BFontStyle Font
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = StandardControlPaint.Theme.FontBody;
 
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
@@ -126,32 +126,20 @@ public sealed partial class StandardEdit : UiEdit, IStandardThemedControl, IUiTe
     public double PaddingX
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = 8;
 
     public double PaddingY
     {
         get;
-        set => SetAppearance(ref field, value, LayoutChange);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     } = 6;
 
     public double CornerRadius
     {
         get;
-        set => SetAppearance(ref field, value);
+        set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render);
     } = StandardControlPaint.ControlRadius;
-
-    private const UiInvalidationKind LayoutChange =
-        UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render;
-
-    private void SetAppearance<T>(ref T current, T value, UiInvalidationKind change = UiInvalidationKind.Render)
-    {
-        if (EqualityComparer<T>.Default.Equals(current, value))
-            return;
-
-        current = value;
-        Invalidate(change);
-    }
 
     public string CompositionText => _compositionText;
 

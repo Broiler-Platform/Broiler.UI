@@ -36,12 +36,8 @@ public abstract class UiMenu : UiElement, IUiExpandable
         get => _isOpen;
         protected set
         {
-            if (_isOpen == value)
-                return;
-
-            _isOpen = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-            OpenStateChanged?.Invoke(this, EventArgs.Empty);
+            if (SetAndInvalidate(ref _isOpen, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic))
+                OpenStateChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -56,11 +52,8 @@ public abstract class UiMenu : UiElement, IUiExpandable
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_presentationMode == value)
-                return;
-
-            _presentationMode = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _presentationMode, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

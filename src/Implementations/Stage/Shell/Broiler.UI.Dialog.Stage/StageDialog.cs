@@ -40,10 +40,7 @@ public class StageDialog : UiDialog, IStageThemedControl
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred dialog size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

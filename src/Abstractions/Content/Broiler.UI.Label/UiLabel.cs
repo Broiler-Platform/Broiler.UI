@@ -31,11 +31,8 @@ public abstract class UiLabel : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_text, value))
-                return;
-
-            _text = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _text, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -49,11 +46,8 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_useMnemonic == value)
-                return;
-
-            _useMnemonic = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _useMnemonic, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -72,11 +66,7 @@ public abstract class UiLabel : UiElement
         {
             ThrowIfDisposed();
             ArgumentNullException.ThrowIfNull(value);
-            if (_font == value)
-                return;
-
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -88,11 +78,7 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_foreground == value)
-                return;
-
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
         }
     }
 
@@ -104,11 +90,7 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_wrapping == value)
-                return;
-
-            _wrapping = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _wrapping, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -120,11 +102,7 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_trimming == value)
-                return;
-
-            _trimming = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _trimming, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -136,11 +114,7 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_direction == value)
-                return;
-
-            _direction = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _direction, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -152,11 +126,7 @@ public abstract class UiLabel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_accessKey == value)
-                return;
-
-            _accessKey = value;
-            Invalidate(UiInvalidationKind.Semantic | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _accessKey, value, UiInvalidationKind.Semantic | UiInvalidationKind.Render);
         }
     }
 

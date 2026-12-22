@@ -55,14 +55,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public BColor SelectedHeaderForeground
     {
         get => _selectedHeaderForeground;
-        set
-        {
-            if (_selectedHeaderForeground == value)
-                return;
-
-            _selectedHeaderForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedHeaderForeground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -76,14 +69,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public double SelectedIndicatorThickness
     {
         get => _selectedIndicatorThickness;
-        set
-        {
-            if (_selectedIndicatorThickness.Equals(value))
-                return;
-
-            _selectedIndicatorThickness = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedIndicatorThickness, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -94,14 +80,7 @@ public sealed class StandardTabView : UiTabView, IStandardThemedControl
     public BColor SelectedIndicatorColor
     {
         get => _selectedIndicatorColor ?? SelectedHeaderForeground;
-        set
-        {
-            if (_selectedIndicatorColor == value)
-                return;
-
-            _selectedIndicatorColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedIndicatorColor, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor { get; set; } = StandardControlPaint.Border;

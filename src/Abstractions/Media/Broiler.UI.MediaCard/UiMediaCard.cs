@@ -56,10 +56,8 @@ public abstract class UiMediaCard : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_title, value))
-                return;
-            _title = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _title, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -70,10 +68,7 @@ public abstract class UiMediaCard : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_subtitle, value))
-                return;
-            _subtitle = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _subtitle, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -84,10 +79,7 @@ public abstract class UiMediaCard : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_badgeText, value))
-                return;
-            _badgeText = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _badgeText, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -99,10 +91,7 @@ public abstract class UiMediaCard : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_kind == value)
-                return;
-            _kind = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _kind, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -114,10 +103,7 @@ public abstract class UiMediaCard : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_aspectRatio == value)
-                return;
-            _aspectRatio = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _aspectRatio, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -127,10 +113,7 @@ public abstract class UiMediaCard : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_artwork == value)
-                return;
-            _artwork = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _artwork, value, UiInvalidationKind.Render);
         }
     }
 
@@ -146,10 +129,7 @@ public abstract class UiMediaCard : UiElement
             if (!double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Resume progress must be finite.");
             double clamped = Math.Clamp(value, 0, 1);
-            if (_resumeProgress.Equals(clamped))
-                return;
-            _resumeProgress = clamped;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _resumeProgress, clamped, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -159,10 +139,7 @@ public abstract class UiMediaCard : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isEnabled == value)
-                return;
-            _isEnabled = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isEnabled, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -174,10 +151,7 @@ public abstract class UiMediaCard : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0 || !double.IsFinite(value.Width) || !double.IsFinite(value.Height))
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred card size must be finite and non-negative.");
-            if (_preferredSize == value)
-                return;
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

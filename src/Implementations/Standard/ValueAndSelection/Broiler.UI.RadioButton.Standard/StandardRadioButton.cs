@@ -46,122 +46,67 @@ public sealed class StandardRadioButton : UiRadioButton, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor Accent
     {
         get => _accent;
-        set
-        {
-            if (_accent == value) return;
-            _accent = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _accent, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledForeground
     {
         get => _disabledForeground;
-        set
-        {
-            if (_disabledForeground == value) return;
-            _disabledForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double MarkSize
     {
         get => _markSize;
-        set
-        {
-            if (_markSize == value) return;
-            _markSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _markSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double Spacing
     {
         get => _spacing;
-        set
-        {
-            if (_spacing == value) return;
-            _spacing = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _spacing, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingX
     {
         get => _paddingX;
-        set
-        {
-            if (_paddingX == value) return;
-            _paddingX = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingX, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double PaddingY
     {
         get => _paddingY;
-        set
-        {
-            if (_paddingY == value) return;
-            _paddingY = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _paddingY, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public bool IsPressed => _isPressed;

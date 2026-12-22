@@ -37,89 +37,49 @@ public sealed class StandardSlider : UiSlider, IStandardThemedControl
     public BColor TrackColor
     {
         get => _trackColor;
-        set
-        {
-            if (_trackColor == value) return;
-            _trackColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _trackColor, value, UiInvalidationKind.Render);
     }
 
     public BColor FillColor
     {
         get => _fillColor;
-        set
-        {
-            if (_fillColor == value) return;
-            _fillColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _fillColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ThumbColor
     {
         get => _thumbColor;
-        set
-        {
-            if (_thumbColor == value) return;
-            _thumbColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _thumbColor, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor DisabledColor
     {
         get => _disabledColor;
-        set
-        {
-            if (_disabledColor == value) return;
-            _disabledColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _disabledColor, value, UiInvalidationKind.Render);
     }
 
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public double TrackThickness
     {
         get => _trackThickness;
-        set
-        {
-            if (_trackThickness == value) return;
-            _trackThickness = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _trackThickness, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double ThumbSize
     {
         get => _thumbSize;
-        set
-        {
-            if (_thumbSize == value) return;
-            _thumbSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _thumbSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public bool IsDragging => _isDragging;

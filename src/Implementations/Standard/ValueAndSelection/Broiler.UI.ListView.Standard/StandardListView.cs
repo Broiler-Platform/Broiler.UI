@@ -94,23 +94,13 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor SecondaryForeground
     {
         get => _secondaryForeground;
-        set
-        {
-            if (_secondaryForeground == value) return;
-            _secondaryForeground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _secondaryForeground, value, UiInvalidationKind.Render);
     }
 
     public BColor Accent
     {
         get => _accent;
-        set
-        {
-            if (_accent == value) return;
-            _accent = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _accent, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -145,34 +135,19 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor Background
     {
         get => _background;
-        set
-        {
-            if (_background == value) return;
-            _background = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _background, value, UiInvalidationKind.Render);
     }
 
     public BColor Foreground
     {
         get => _foreground;
-        set
-        {
-            if (_foreground == value) return;
-            _foreground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _foreground, value, UiInvalidationKind.Render);
     }
 
     public BColor SelectedBackground
     {
         get => _selectedBackground;
-        set
-        {
-            if (_selectedBackground == value) return;
-            _selectedBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _selectedBackground, value, UiInvalidationKind.Render);
     }
 
     /// <summary>
@@ -210,56 +185,31 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public BColor FocusRing
     {
         get => _focusRing;
-        set
-        {
-            if (_focusRing == value) return;
-            _focusRing = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _focusRing, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ScrollbarTrack
     {
         get => _scrollbarTrack;
-        set
-        {
-            if (_scrollbarTrack == value) return;
-            _scrollbarTrack = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _scrollbarTrack, value, UiInvalidationKind.Render);
     }
 
     public BColor ScrollbarThumb
     {
         get => _scrollbarThumb;
-        set
-        {
-            if (_scrollbarThumb == value) return;
-            _scrollbarThumb = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _scrollbarThumb, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle Font
     {
         get => _font;
-        set
-        {
-            if (_font == value) return;
-            _font = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _font, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
     }
 
     public double ItemHeight
@@ -286,12 +236,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public double WheelScrollItems { get; set; } = 3;
@@ -303,11 +248,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarThickness == value)
-                return;
-
-            _scrollbarThickness = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _scrollbarThickness, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -318,11 +259,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_minimumScrollbarThumbLength == value)
-                return;
-
-            _minimumScrollbarThumbLength = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _minimumScrollbarThumbLength, value, UiInvalidationKind.Render);
         }
     }
 
@@ -332,11 +269,7 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         set
         {
             ThrowIfDisposed();
-            if (_showScrollbar == value)
-                return;
-
-            _showScrollbar = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _showScrollbar, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 

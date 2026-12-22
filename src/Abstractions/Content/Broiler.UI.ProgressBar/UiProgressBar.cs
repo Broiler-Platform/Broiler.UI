@@ -83,11 +83,7 @@ public abstract class UiProgressBar : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isIndeterminate == value)
-                return;
-
-            _isIndeterminate = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isIndeterminate, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -99,11 +95,7 @@ public abstract class UiProgressBar : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isReducedMotion == value)
-                return;
-
-            _isReducedMotion = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _isReducedMotion, value, UiInvalidationKind.Render);
         }
     }
 
@@ -115,11 +107,7 @@ public abstract class UiProgressBar : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isDirectionReversed == value)
-                return;
-
-            _isDirectionReversed = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isDirectionReversed, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -133,11 +121,8 @@ public abstract class UiProgressBar : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_orientation == value)
-                return;
-
-            _orientation = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _orientation, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -152,11 +137,7 @@ public abstract class UiProgressBar : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred progress bar size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

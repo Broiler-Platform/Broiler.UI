@@ -147,11 +147,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarThickness == value)
-                return;
-
-            _scrollbarThickness = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _scrollbarThickness, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -162,11 +158,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_minimumThumbLength == value)
-                return;
-
-            _minimumThumbLength = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _minimumThumbLength, value, UiInvalidationKind.Render);
         }
     }
 
@@ -176,11 +168,8 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         set
         {
             ThrowIfDisposed();
-            if (_showScrollbars == value)
-                return;
-
-            _showScrollbars = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _showScrollbars, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -200,11 +189,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
             ThrowIfDisposed();
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "The content inset must be a finite non-negative value.");
-            if (_horizontalContentInset == value)
-                return;
-
-            _horizontalContentInset = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _horizontalContentInset, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -225,11 +210,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
             ThrowIfDisposed();
             if (value < 0 || !double.IsFinite(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "The content inset must be a finite non-negative value.");
-            if (_verticalContentInset == value)
-                return;
-
-            _verticalContentInset = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _verticalContentInset, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -249,11 +230,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
         {
             ThrowIfDisposed();
             ValidateNonNegativeFinite(value, nameof(value));
-            if (_scrollbarGap == value)
-                return;
-
-            _scrollbarGap = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _scrollbarGap, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

@@ -24,11 +24,8 @@ public abstract class UiImageView : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_image == value)
-                return;
-
-            _image = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _image, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -43,11 +40,7 @@ public abstract class UiImageView : UiElement
             ThrowIfDisposed();
             if (value.HasValue && (value.Value.Width < 0 || value.Value.Height < 0))
                 throw new ArgumentOutOfRangeException(nameof(value), "Source rectangle size must be non-negative.");
-            if (_sourceRect == value)
-                return;
-
-            _sourceRect = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _sourceRect, value, UiInvalidationKind.Render);
         }
     }
 
@@ -61,11 +54,7 @@ public abstract class UiImageView : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_altText, value))
-                return;
-
-            _altText = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _altText, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -80,11 +69,7 @@ public abstract class UiImageView : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_stretch == value)
-                return;
-
-            _stretch = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _stretch, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -99,11 +84,7 @@ public abstract class UiImageView : UiElement
             ThrowIfDisposed();
             if (value is < 0 or > 1 || double.IsNaN(value))
                 throw new ArgumentOutOfRangeException(nameof(value), "Opacity must be within [0, 1].");
-            if (_opacity.Equals(value))
-                return;
-
-            _opacity = value;
-            Invalidate(UiInvalidationKind.Render);
+            SetAndInvalidate(ref _opacity, value, UiInvalidationKind.Render);
         }
     }
 
@@ -118,11 +99,7 @@ public abstract class UiImageView : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred image view size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

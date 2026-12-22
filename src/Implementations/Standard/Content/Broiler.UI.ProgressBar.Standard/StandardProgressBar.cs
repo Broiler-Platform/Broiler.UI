@@ -30,89 +30,49 @@ public sealed class StandardProgressBar : UiProgressBar, IStandardThemedControl
     public BColor TrackColor
     {
         get => _trackColor;
-        set
-        {
-            if (_trackColor == value) return;
-            _trackColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _trackColor, value, UiInvalidationKind.Render);
     }
 
     public BColor FillColor
     {
         get => _fillColor;
-        set
-        {
-            if (_fillColor == value) return;
-            _fillColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _fillColor, value, UiInvalidationKind.Render);
     }
 
     public BColor BorderColor
     {
         get => _borderColor;
-        set
-        {
-            if (_borderColor == value) return;
-            _borderColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _borderColor, value, UiInvalidationKind.Render);
     }
 
     public BColor ValueTextColor
     {
         get => _valueTextColor;
-        set
-        {
-            if (_valueTextColor == value) return;
-            _valueTextColor = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _valueTextColor, value, UiInvalidationKind.Render);
     }
 
     public BFontStyle ValueTextFont
     {
         get => _valueTextFont;
-        set
-        {
-            if (_valueTextFont == value) return;
-            _valueTextFont = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _valueTextFont, value, UiInvalidationKind.Render);
     }
 
     public bool ShowValueText
     {
         get => _showValueText;
-        set
-        {
-            if (_showValueText == value) return;
-            _showValueText = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _showValueText, value, UiInvalidationKind.Render);
     }
 
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     public double IndeterminateSegmentFraction
     {
         get => _indeterminateSegmentFraction;
-        set
-        {
-            if (_indeterminateSegmentFraction == value) return;
-            _indeterminateSegmentFraction = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _indeterminateSegmentFraction, value, UiInvalidationKind.Render);
     }
 
     protected override BSize MeasureCore(BSize availableSize)

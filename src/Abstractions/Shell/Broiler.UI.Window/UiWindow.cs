@@ -103,11 +103,8 @@ public abstract class UiWindow : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_chrome == value)
-                return;
-
-            _chrome = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _chrome, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -234,14 +231,7 @@ public abstract class UiWindow : UiElement
     public BRect Placement
     {
         get => _placement;
-        private set
-        {
-            if (_placement == value)
-                return;
-
-            _placement = value;
-            Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-        }
+        private set => SetAndInvalidate(ref _placement, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     public UiViewportBinding ViewportBinding => _viewportBinding;
@@ -738,11 +728,7 @@ public abstract class UiWindow : UiElement
     private void SetChromeFlag(ref bool field, bool value)
     {
         ThrowIfDisposed();
-        if (field == value)
-            return;
-
-        field = value;
-        Invalidate(UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+        SetAndInvalidate(ref field, value, UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=1; Fingerprint=TBF

@@ -21,34 +21,19 @@ public sealed class StandardImageView : UiImageView, IStandardThemedControl
     public BColor PlaceholderBackground
     {
         get => _placeholderBackground;
-        set
-        {
-            if (_placeholderBackground == value) return;
-            _placeholderBackground = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _placeholderBackground, value, UiInvalidationKind.Render);
     }
 
     public BColor PlaceholderBorder
     {
         get => _placeholderBorder;
-        set
-        {
-            if (_placeholderBorder == value) return;
-            _placeholderBorder = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _placeholderBorder, value, UiInvalidationKind.Render);
     }
 
     public double CornerRadius
     {
         get => _cornerRadius;
-        set
-        {
-            if (_cornerRadius == value) return;
-            _cornerRadius = value;
-            Invalidate(UiInvalidationKind.Render);
-        }
+        set => SetAndInvalidate(ref _cornerRadius, value, UiInvalidationKind.Render);
     }
 
     protected override BSize MeasureCore(BSize availableSize)

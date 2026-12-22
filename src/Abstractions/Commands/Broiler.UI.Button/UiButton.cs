@@ -88,11 +88,8 @@ public abstract class UiButton : UiElement
         {
             ThrowIfDisposed();
             value ??= string.Empty;
-            if (StringComparer.Ordinal.Equals(_text, value))
-                return;
-
-            _text = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _text, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -104,11 +101,7 @@ public abstract class UiButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (StringComparer.Ordinal.Equals(_commandName, value))
-                return;
-
-            _commandName = value;
-            Invalidate(UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _commandName, value, UiInvalidationKind.Semantic);
         }
     }
 
@@ -121,11 +114,7 @@ public abstract class UiButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isEnabled == value)
-                return;
-
-            _isEnabled = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isEnabled, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -137,11 +126,7 @@ public abstract class UiButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isDefault == value)
-                return;
-
-            _isDefault = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isDefault, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -153,11 +138,7 @@ public abstract class UiButton : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isCancel == value)
-                return;
-
-            _isCancel = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isCancel, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -172,11 +153,7 @@ public abstract class UiButton : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred button size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

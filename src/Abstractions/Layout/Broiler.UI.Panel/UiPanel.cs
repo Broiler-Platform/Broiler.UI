@@ -22,11 +22,8 @@ public abstract class UiPanel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_layoutMode == value)
-                return;
-
-            _layoutMode = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _layoutMode, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -38,11 +35,7 @@ public abstract class UiPanel : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_stackOrientation == value)
-                return;
-
-            _stackOrientation = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _stackOrientation, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
@@ -57,11 +50,7 @@ public abstract class UiPanel : UiElement
             ThrowIfDisposed();
             if (value < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Panel spacing must be non-negative.");
-            if (_spacing.Equals(value))
-                return;
-
-            _spacing = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _spacing, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 

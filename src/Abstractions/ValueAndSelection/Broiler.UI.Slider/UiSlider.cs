@@ -146,11 +146,7 @@ public abstract class UiSlider : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isEnabled == value)
-                return;
-
-            _isEnabled = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isEnabled, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -163,11 +159,7 @@ public abstract class UiSlider : UiElement
         set
         {
             ThrowIfDisposed();
-            if (_isDirectionReversed == value)
-                return;
-
-            _isDirectionReversed = value;
-            Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _isDirectionReversed, value, UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -182,11 +174,8 @@ public abstract class UiSlider : UiElement
             ThrowIfDisposed();
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(value));
-            if (_orientation == value)
-                return;
-
-            _orientation = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+            SetAndInvalidate(ref _orientation, value,
+                UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render | UiInvalidationKind.Semantic);
         }
     }
 
@@ -201,11 +190,7 @@ public abstract class UiSlider : UiElement
             ThrowIfDisposed();
             if (value.Width < 0 || value.Height < 0)
                 throw new ArgumentOutOfRangeException(nameof(value), "Preferred slider size must be non-negative.");
-            if (_preferredSize == value)
-                return;
-
-            _preferredSize = value;
-            Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+            SetAndInvalidate(ref _preferredSize, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
         }
     }
 
