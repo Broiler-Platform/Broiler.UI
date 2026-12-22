@@ -332,8 +332,12 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
         switch (input.Kind)
         {
             case UiInputEventKind.PointerMove:
-                _isHovering = Bounds.Contains(input.Position);
-                Invalidate(UiInvalidationKind.Render);
+                if (_isHovering != Bounds.Contains(input.Position))
+                {
+                    _isHovering = !_isHovering;
+                    Invalidate(UiInvalidationKind.Render);
+                }
+
                 return _isPressed;
 
             case UiInputEventKind.PointerButton:
