@@ -87,3 +87,32 @@ jobs:
           name: nuget-packages
           path: artifacts/*
           if-no-files-found: error
+
+  windows:
+    name: Release (Windows)
+    runs-on: windows-2025
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        # Release plus the Win32 demo, which nothing else compiles.
+        run: dotnet build Broiler.UI.slnx -c Release-Windows --nologo
+
+      - name: Test
+        # Every suite. The one that needs DirectWrite runs only here.
+        timeout-minutes: 15
+        run: ./eng/run-tests.ps1 -Configuration Release-Windows
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-windows
+          path: test-results/
+          if-no-files-found: warn
