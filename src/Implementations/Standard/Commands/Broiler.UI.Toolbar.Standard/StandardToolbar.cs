@@ -141,90 +141,32 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
             Math.Max(0, availableSize.Width - Padding * 2),
             Math.Max(0, availableSize.Height - Padding * 2));
 
-        if (Overflow == UiToolbarOverflow.Wrap)
+        bool horizontal = Orientation == UiToolbarOrientation.Horizontal;
+        double limit = horizontal ? contentAvailable.Width : contentAvailable.Height;
+        if (Overflow == UiToolbarOverflow.Wrap && double.IsFinite(limit) && limit > 0)
         {
-            if (Orientation == UiToolbarOrientation.Horizontal && double.IsFinite(contentAvailable.Width) && contentAvailable.Width > 0)
+            var measured = new List<UiElement>(Children.Count);
+            foreach (UiElement child in Children)
             {
-                double maxLineWidth = 0;
-                double totalHeight = 0;
-                double currentLineWidth = 0;
-                double currentLineHeight = 0;
-                int itemsOnLine = 0;
+                if (child.Visibility == UiVisibility.Collapsed)
+                    continue;
 
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(contentAvailable);
-                    double lead = itemsOnLine > 0 ? BreakExtent(child) + Spacing : 0;
-                    if (itemsOnLine > 0 && currentLineWidth + lead + desired.Width > contentAvailable.Width)
-                    {
-                        maxLineWidth = Math.Max(maxLineWidth, currentLineWidth);
-                        totalHeight += currentLineHeight + Spacing;
-                        currentLineWidth = desired.Width;
-                        currentLineHeight = desired.Height;
-                        itemsOnLine = 1;
-                    }
-                    else
-                    {
-                        currentLineWidth += lead + desired.Width;
-                        currentLineHeight = Math.Max(currentLineHeight, desired.Height);
-                        itemsOnLine++;
-                    }
-                }
-
-                if (itemsOnLine > 0)
-                {
-                    maxLineWidth = Math.Max(maxLineWidth, currentLineWidth);
-                    totalHeight += currentLineHeight;
-                }
-
-                double wrapWidth = Math.Max(maxLineWidth + Padding * 2, PreferredSize.Width);
-                double wrapHeight = Math.Max(totalHeight + Padding * 2, PreferredSize.Height);
-                return ConstrainSize(new BSize(wrapWidth, wrapHeight), availableSize);
+                child.Measure(contentAvailable);
+                measured.Add(child);
             }
-            else if (Orientation == UiToolbarOrientation.Vertical && double.IsFinite(contentAvailable.Height) && contentAvailable.Height > 0)
+
+            double along = 0;
+            double across = 0;
+            List<WrapLine> lines = BreakIntoLines(measured, horizontal, limit);
+            for (int index = 0; index < lines.Count; index++)
             {
-                double maxColHeight = 0;
-                double totalWidth = 0;
-                double currentColHeight = 0;
-                double currentColWidth = 0;
-                int itemsOnCol = 0;
-
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(contentAvailable);
-                    double lead = itemsOnCol > 0 ? BreakExtent(child) + Spacing : 0;
-                    if (itemsOnCol > 0 && currentColHeight + lead + desired.Height > contentAvailable.Height)
-                    {
-                        maxColHeight = Math.Max(maxColHeight, currentColHeight);
-                        totalWidth += currentColWidth + Spacing;
-                        currentColHeight = desired.Height;
-                        currentColWidth = desired.Width;
-                        itemsOnCol = 1;
-                    }
-                    else
-                    {
-                        currentColHeight += lead + desired.Height;
-                        currentColWidth = Math.Max(currentColWidth, desired.Width);
-                        itemsOnCol++;
-                    }
-                }
-
-                if (itemsOnCol > 0)
-                {
-                    maxColHeight = Math.Max(maxColHeight, currentColHeight);
-                    totalWidth += currentColWidth;
-                }
-
-                double wrapWidth = Math.Max(totalWidth + Padding * 2, PreferredSize.Width);
-                double wrapHeight = Math.Max(maxColHeight + Padding * 2, PreferredSize.Height);
-                return ConstrainSize(new BSize(wrapWidth, wrapHeight), availableSize);
+                along = Math.Max(along, lines[index].Along);
+                across += (index > 0 ? Spacing : 0) + lines[index].Across;
             }
+
+            double wrapWidth = Math.Max((horizontal ? along : across) + Padding * 2, PreferredSize.Width);
+            double wrapHeight = Math.Max((horizontal ? across : along) + Padding * 2, PreferredSize.Height);
+            return ConstrainSize(new BSize(wrapWidth, wrapHeight), availableSize);
         }
 
         double primary = 0;
@@ -239,7 +181,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
             if (visibleCount > 0)
                 primary += BreakExtent(child) + Spacing;
 
-            if (Orientation == UiToolbarOrientation.Horizontal)
+            if (horizontal)
             {
                 primary += desired.Width;
                 cross = Math.Max(cross, desired.Height);
@@ -253,8 +195,8 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
             visibleCount++;
         }
 
-        double width = Orientation == UiToolbarOrientation.Horizontal ? primary + Padding * 2 : cross + Padding * 2;
-        double height = Orientation == UiToolbarOrientation.Horizontal ? cross + Padding * 2 : primary + Padding * 2;
+        double width = horizontal ? primary + Padding * 2 : cross + Padding * 2;
+        double height = horizontal ? cross + Padding * 2 : primary + Padding * 2;
         width = Math.Max(width, PreferredSize.Width);
         height = Math.Max(height, PreferredSize.Height);
         return ConstrainSize(new BSize(width, height), availableSize);
@@ -286,99 +228,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
         if (Overflow == UiToolbarOverflow.Wrap)
         {
             CloseOverflow();
-            if (horizontal)
-            {
-                double currentLineWidth = 0;
-                double currentLineHeight = 0;
-                int itemsOnLine = 0;
-                var currentLineItems = new List<(UiElement Element, double Width, double Height, double Lead)>();
-                double lineY = content.Top;
-
-                void FlushLine()
-                {
-                    if (currentLineItems.Count == 0) return;
-                    double x = content.Left;
-                    foreach (var item in currentLineItems)
-                    {
-                        x += item.Lead;
-                        double y = lineY + Math.Max(0, (currentLineHeight - item.Height) / 2);
-                        item.Element.Arrange(new BRect(x, y, item.Width, item.Height));
-                        x += item.Width;
-                    }
-                    lineY += currentLineHeight + Spacing;
-                    currentLineItems.Clear();
-                    currentLineWidth = 0;
-                    currentLineHeight = 0;
-                    itemsOnLine = 0;
-                }
-
-                foreach (UiElement child in visible)
-                {
-                    double lead = itemsOnLine > 0 ? BreakExtent(child) + Spacing : 0;
-                    double w = child.DesiredSize.Width;
-                    double h = child.DesiredSize.Height;
-
-                    if (itemsOnLine > 0 && currentLineWidth + lead + w > content.Width)
-                    {
-                        FlushLine();
-                        lead = 0;
-                    }
-
-                    currentLineItems.Add((child, w, h, lead));
-                    currentLineWidth += lead + w;
-                    currentLineHeight = Math.Max(currentLineHeight, h);
-                    itemsOnLine++;
-                }
-
-                FlushLine();
-            }
-            else
-            {
-                double currentColHeight = 0;
-                double currentColWidth = 0;
-                int itemsOnCol = 0;
-                var currentColItems = new List<(UiElement Element, double Width, double Height, double Lead)>();
-                double colX = content.Left;
-
-                void FlushColumn()
-                {
-                    if (currentColItems.Count == 0) return;
-                    double y = content.Top;
-                    foreach (var item in currentColItems)
-                    {
-                        y += item.Lead;
-                        double x = colX + Math.Max(0, (currentColWidth - item.Width) / 2);
-                        item.Element.Arrange(new BRect(x, y, item.Width, item.Height));
-                        y += item.Height;
-                    }
-                    colX += currentColWidth + Spacing;
-                    currentColItems.Clear();
-                    currentColHeight = 0;
-                    currentColWidth = 0;
-                    itemsOnCol = 0;
-                }
-
-                foreach (UiElement child in visible)
-                {
-                    double lead = itemsOnCol > 0 ? BreakExtent(child) + Spacing : 0;
-                    double w = child.DesiredSize.Width;
-                    double h = child.DesiredSize.Height;
-
-                    if (itemsOnCol > 0 && currentColHeight + lead + h > content.Height)
-                    {
-                        FlushColumn();
-                        lead = 0;
-                    }
-
-                    currentColItems.Add((child, w, h, lead));
-                    currentColHeight += lead + h;
-                    currentColWidth = Math.Max(currentColWidth, w);
-                    itemsOnCol++;
-                }
-
-                FlushColumn();
-            }
-
+            ArrangeLines(BreakIntoLines(visible, horizontal, horizontal ? content.Width : content.Height), content, horizontal);
             return;
         }
 
@@ -424,6 +274,65 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
             ? new BRect(content.Right - OverflowButtonExtent, content.Top, OverflowButtonExtent, content.Height)
             : new BRect(content.Left, content.Bottom - OverflowButtonExtent, content.Width, OverflowButtonExtent);
         ArrangeOverflowPopup(horizontal);
+    }
+
+    /// <summary>
+    /// Breaks measured children into the lines of a wrapping bar, or the columns of a vertical one. A line that
+    /// would reach past <paramref name="limit"/> ends before the child, which then starts the next one without the
+    /// break in front of it. Measure and arrange both ask here, so they agree on where the lines end.
+    /// </summary>
+    private List<WrapLine> BreakIntoLines(List<UiElement> children, bool horizontal, double limit)
+    {
+        var lines = new List<WrapLine>();
+        WrapLine? line = null;
+        foreach (UiElement child in children)
+        {
+            double along = horizontal ? child.DesiredSize.Width : child.DesiredSize.Height;
+            double lead = BreakExtent(child) + Spacing;
+            if (line is null || line.Along + lead + along > limit)
+            {
+                line = new WrapLine();
+                lines.Add(line);
+                lead = 0;
+            }
+
+            line.Items.Add((child, lead));
+            line.Along += lead + along;
+            line.Across = Math.Max(line.Across, horizontal ? child.DesiredSize.Height : child.DesiredSize.Width);
+        }
+
+        return lines;
+    }
+
+    private void ArrangeLines(List<WrapLine> lines, BRect content, bool horizontal)
+    {
+        double lineStart = horizontal ? content.Top : content.Left;
+        foreach (WrapLine line in lines)
+        {
+            double cursor = horizontal ? content.Left : content.Top;
+            foreach ((UiElement child, double lead) in line.Items)
+            {
+                BSize size = child.DesiredSize;
+                cursor += lead;
+                double start = lineStart + Math.Max(0, (line.Across - (horizontal ? size.Height : size.Width)) / 2);
+                child.Arrange(horizontal
+                    ? new BRect(cursor, start, size.Width, size.Height)
+                    : new BRect(start, cursor, size.Width, size.Height));
+                cursor += horizontal ? size.Width : size.Height;
+            }
+
+            lineStart += line.Across + Spacing;
+        }
+    }
+
+    /// <summary>One line of a wrapping bar: its children, each with the room in front of it, and its size.</summary>
+    private sealed class WrapLine
+    {
+        public List<(UiElement Child, double Lead)> Items { get; } = [];
+
+        public double Along { get; set; }
+
+        public double Across { get; set; }
     }
 
     private void ArrangeAlongBar(UiElement child, BRect content, double cursor, bool horizontal)
