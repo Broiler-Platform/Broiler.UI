@@ -22,7 +22,7 @@ public sealed class TextTrimmingTests
             var list = new BRenderList();
             StandardWindowChromePaint.DrawTitleText(list, new BRect(0, 0, width, 30), Text, Font, StandardControlPaint.Text);
             string drawn = list.Commands.OfType<BRenderCommand.DrawText>().SingleOrDefault()?.Text.Text ?? string.Empty;
-            Assert.Equal(Longest(width, "\u2026"), drawn);
+            Assert.Equal(Escape(Longest(width, "\u2026")), Escape(drawn));
         }
     }
 
@@ -34,7 +34,7 @@ public sealed class TextTrimmingTests
             using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(width, 30)));
             session.AddRoot(new StandardLabel { Text = Text, Trimming = UiTextTrimming.CharacterEllipsis });
             string drawn = session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>().SingleOrDefault()?.Text.Text ?? string.Empty;
-            Assert.Equal(Longest(width, "..."), drawn);
+            Assert.Equal(Escape(Longest(width, "...")), Escape(drawn));
         }
     }
 
@@ -48,6 +48,10 @@ public sealed class TextTrimmingTests
         Assert.Empty(StandardTextTrimming.TruncateWithEllipsis(Text, Font, 0));
         Assert.Empty(StandardTextTrimming.TruncateWithEllipsis(Text, Font, 0.5));
     }
+
+    // Half an emoji in a failure message makes dotnet test drop the result, and the failure with it.
+    private static string Escape(string text) =>
+        string.Concat(text.Select(static character => character < 128 ? character.ToString() : $"\\u{(int)character:x4}"));
 
     private static IEnumerable<double> Widths()
     {
