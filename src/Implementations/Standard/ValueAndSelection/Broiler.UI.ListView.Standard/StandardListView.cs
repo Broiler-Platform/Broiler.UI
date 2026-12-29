@@ -555,13 +555,11 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
     private void DragScrollbar(BPoint position)
     {
         BRect thumb = GetScrollbarThumbBounds();
-        double scrollableTrack = Math.Max(0, _scrollbarTrackBounds.Height - thumb.Height);
-        if (scrollableTrack <= 0)
+        double thumbTop = position.Y - _dragPointerOffsetWithinThumb;
+        if (StandardScrollbar.OffsetAt(StandardScrollbarOrientation.Vertical, _scrollbarTrackBounds, thumb, thumbTop, MaxVerticalOffset) is not { } offset)
             return;
 
-        double thumbTop = position.Y - _dragPointerOffsetWithinThumb;
-        double normalized = (thumbTop - _scrollbarTrackBounds.Top) / scrollableTrack;
-        SetVerticalOffset(Math.Clamp(normalized, 0, 1) * MaxVerticalOffset);
+        SetVerticalOffset(offset);
         CoerceOffset();
     }
 
@@ -710,18 +708,9 @@ public sealed class StandardListView : UiListView, IStandardThemedControl
         StandardControlPaint.FillRounded(context.RenderList, GetScrollbarThumbBounds(), ScrollbarThumb, StandardControlPaint.PillRadius);
     }
 
-    private BRect GetScrollbarThumbBounds()
-    {
-        if (_scrollbarTrackBounds.IsEmpty)
-            return BRect.Empty;
-
-        double rawThumbHeight = _scrollbarTrackBounds.Height * (ViewportHeight / Math.Max(ViewportHeight, ExtentHeight));
-        double minThumbHeight = Math.Min(Math.Max(0, MinimumScrollbarThumbLength), _scrollbarTrackBounds.Height);
-        double thumbHeight = Math.Clamp(rawThumbHeight, minThumbHeight, _scrollbarTrackBounds.Height);
-        double scrollableTrack = Math.Max(0, _scrollbarTrackBounds.Height - thumbHeight);
-        double thumbTop = _scrollbarTrackBounds.Top + (MaxVerticalOffset <= 0 ? 0 : scrollableTrack * (VerticalOffset / MaxVerticalOffset));
-        return new BRect(_scrollbarTrackBounds.Left, thumbTop, _scrollbarTrackBounds.Width, thumbHeight);
-    }
+    private BRect GetScrollbarThumbBounds() =>
+        StandardScrollbar.ThumbBounds(
+            StandardScrollbarOrientation.Vertical, _scrollbarTrackBounds, ViewportHeight, ExtentHeight, VerticalOffset, MinimumScrollbarThumbLength);
 
     private bool ShouldShowVerticalScrollbar(double viewportHeight) =>
         ShowScrollbar && ScrollbarThickness > 0 && viewportHeight > 0 && ExtentHeight > viewportHeight;
