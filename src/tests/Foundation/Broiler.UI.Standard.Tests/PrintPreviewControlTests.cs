@@ -144,27 +144,13 @@ public sealed class PrintPreviewControlTests
         }
     }
 
-    private sealed class ImageTestHost(BSize viewportSize) : IUiHost, IUiImageHost
+    private sealed class ImageTestHost(BSize viewportSize) : RecordingUiHost(viewportSize), IUiImageHost
     {
         public int Created { get; private set; }
 
         public int Released { get; private set; }
 
         public BImageHandle LastCreated { get; private set; }
-
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
 
         public BImageHandle CreateImage(ReadOnlySpan<byte> encodedImage) => BImageHandle.Invalid;
 

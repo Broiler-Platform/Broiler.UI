@@ -20,7 +20,7 @@ public sealed class ToolbarGroupBreakTests
     [Fact]
     public void A_Gap_Opens_Space_And_Draws_No_Rule()
     {
-        var host = new TestHost(new BSize(400, 64));
+        var host = new RecordingUiHost(new BSize(400, 64));
         using UiSession session = CreateSession(host);
         StandardToolbar toolbar = CreateToolbar();
         (StandardButton first, StandardButton second, StandardButton third) = AddThree(toolbar);
@@ -46,7 +46,7 @@ public sealed class ToolbarGroupBreakTests
     [Fact]
     public void A_Separator_Still_Opens_Space_And_Draws_Its_Rule()
     {
-        var host = new TestHost(new BSize(400, 64));
+        var host = new RecordingUiHost(new BSize(400, 64));
         using UiSession session = CreateSession(host);
         StandardToolbar toolbar = CreateToolbar();
         (_, StandardButton second, StandardButton third) = AddThree(toolbar);
@@ -65,7 +65,7 @@ public sealed class ToolbarGroupBreakTests
     [Fact]
     public void The_Legacy_Separator_Api_Round_Trips_Through_The_Break_Kind()
     {
-        var host = new TestHost(new BSize(400, 64));
+        var host = new RecordingUiHost(new BSize(400, 64));
         using UiSession session = CreateSession(host);
         StandardToolbar toolbar = CreateToolbar();
         (_, _, StandardButton third) = AddThree(toolbar);
@@ -85,7 +85,7 @@ public sealed class ToolbarGroupBreakTests
     [Fact]
     public void A_Break_Is_Forgotten_With_The_Child_It_Belonged_To()
     {
-        var host = new TestHost(new BSize(400, 64));
+        var host = new RecordingUiHost(new BSize(400, 64));
         using UiSession session = CreateSession(host);
         StandardToolbar toolbar = CreateToolbar();
         (_, _, StandardButton third) = AddThree(toolbar);
@@ -119,25 +119,8 @@ public sealed class ToolbarGroupBreakTests
         return (first, second, third);
     }
 
-    private static UiSession CreateSession(TestHost host) =>
+    private static UiSession CreateSession(RecordingUiHost host) =>
         new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
 }

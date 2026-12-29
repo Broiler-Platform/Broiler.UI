@@ -242,30 +242,10 @@ public sealed class StandardLabel : UiLabel, IStandardThemedControl
         }
     }
 
-    private string ApplyTrimming(string text, double maxWidth)
-    {
-        if (Trimming != UiTextTrimming.CharacterEllipsis || double.IsInfinity(maxWidth) || Measure(text) <= maxWidth)
-            return text;
-
-        const string ellipsis = "...";
-        double ellipsisWidth = Measure(ellipsis);
-        if (ellipsisWidth > maxWidth)
-            return string.Empty;
-
-        string result = string.Empty;
-        TextElementEnumerator enumerator = StringInfo.GetTextElementEnumerator(text);
-        while (enumerator.MoveNext())
-        {
-            string element = enumerator.GetTextElement();
-            string candidate = result + element;
-            if (Measure(candidate) + ellipsisWidth > maxWidth)
-                break;
-
-            result = candidate;
-        }
-
-        return result + ellipsis;
-    }
+    private string ApplyTrimming(string text, double maxWidth) =>
+        Trimming == UiTextTrimming.CharacterEllipsis && !double.IsInfinity(maxWidth)
+            ? StandardTextTrimming.TruncateWithEllipsis(text, Font, maxWidth)
+            : text;
 
     private LabelLine CreateLine(string text) =>
         new(text, BTextMeasurer.MeasureAdvance(text, Font));

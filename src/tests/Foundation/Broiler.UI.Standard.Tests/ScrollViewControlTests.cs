@@ -450,7 +450,7 @@ public sealed class ScrollViewControlTests
 
     private static UiSession AttachAndRender(StandardScrollView scrollView, BSize viewportSize, out BRenderList renderList)
     {
-        var host = new TestHost(viewportSize);
+        var host = new RecordingUiHost(viewportSize);
         UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(scrollView);
         renderList = StandardRenderTraversal.Render(session);
@@ -568,27 +568,5 @@ public sealed class ScrollViewControlTests
 
         protected override void ArrangeCore(BRect finalRect) =>
             Button.Arrange(new BRect(finalRect.Left, finalRect.Top, 80, 80));
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1.0;
-
-        public List<UiInvalidation> Invalidations { get; } = [];
-
-        public List<BRenderList> Presented { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Windowing;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
@@ -23,7 +22,7 @@ public sealed class ToolbarOverflowWrapTests
 
     private static Bar Create(double barWidth = 200, double viewportHeight = 400, int buttons = 4, UiToolbarOrientation orientation = UiToolbarOrientation.Horizontal)
     {
-        var host = new TestHost(new BSize(barWidth, viewportHeight));
+        var host = new RecordingUiHost(new BSize(barWidth, viewportHeight));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -120,13 +119,4 @@ public sealed class ToolbarOverflowWrapTests
     private static MouseButtonEvent MouseUp(double x, double y) =>
         new(Header(), InputPoint.ClientDeviceIndependentPixels(x, y), MouseButtons.None,
             MouseButton.Left, MouseButtonTransition.Up, InputEventSource.Synthetic);
-
-    private sealed class TestHost(BSize viewport) : IUiHost
-    {
-        public BSize ViewportSize => viewport;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
 }

@@ -303,7 +303,7 @@ public sealed class SelectionTextRoleTests
 
     private static BRenderList Render(UiElement element, BSize size)
     {
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(size));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(size));
         session.AddRoot(element);
         element.Measure(size);
         element.Arrange(new BRect(0, 0, size.Width, size.Height));
@@ -318,14 +318,5 @@ public sealed class SelectionTextRoleTests
         Assert.True(
             ratio >= StandardContrast.AaNormalText,
             $"{theme.Name}: {pair} contrast {ratio:0.00}:1 is below the required {StandardContrast.AaNormalText:0.0}:1.");
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

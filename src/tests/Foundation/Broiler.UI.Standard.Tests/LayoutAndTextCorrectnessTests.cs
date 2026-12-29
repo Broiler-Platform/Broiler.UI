@@ -51,7 +51,7 @@ public sealed class LayoutAndTextCorrectnessTests
         var layout = new ChoosesPaneWhileArranging(new FixedElement(new BSize(2000, 3000)), reader);
         using var tabView = new StandardTabView();
         tabView.AddTab("inbox", "Inbox", layout);
-        using UiSession session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(640, 480)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(tabView);
         session.RenderFrame();
         session.RenderFrame();
@@ -147,7 +147,7 @@ public sealed class LayoutAndTextCorrectnessTests
             Wrapping = UiTextWrapping.Wrap,
         };
 
-        var host = new TestHost(new BSize(150, 400));
+        var host = new RecordingUiHost(new BSize(150, 400));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(label);
 
@@ -261,7 +261,7 @@ public sealed class LayoutAndTextCorrectnessTests
 
     private static BRenderList RenderElement(UiElement element, BSize size)
     {
-        var host = new TestHost(size);
+        var host = new RecordingUiHost(size);
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(element);
         element.Measure(size);
@@ -349,15 +349,5 @@ public sealed class LayoutAndTextCorrectnessTests
             Shown.Measure(finalRect.Size);
             Shown.Arrange(finalRect);
         }
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize) => ViewportSize = viewportSize;
-        public BSize ViewportSize { get; }
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

@@ -10,7 +10,7 @@ public sealed class StandardServicesTests
     [Fact]
     public void Session_Builder_Creates_Session_With_Default_Dispatcher_And_Clock()
     {
-        var host = new TestHost();
+        var host = new RecordingUiHost(new BSize(32, 24));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         Assert.True(session.Dispatcher.CheckAccess());
@@ -20,7 +20,7 @@ public sealed class StandardServicesTests
     [Fact]
     public void Render_Traversal_Uses_Session_Render_Frame()
     {
-        var host = new TestHost();
+        var host = new RecordingUiHost(new BSize(32, 24));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(new PaintElement());
 
@@ -28,23 +28,6 @@ public sealed class StandardServicesTests
 
         Assert.Single(host.Presented);
         Assert.Single(renderList.Commands);
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(32, 24);
-
-        public double Scale => 1.0;
-
-        public List<BRenderList> Presented { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
     }
 
     private sealed class PaintElement : UiElement

@@ -9,25 +9,6 @@ using Broiler.UI.TreeView.Standard;
 
 namespace Broiler.UI.TreeView.Tests;
 
-internal sealed class TreeTestHost : IUiHost
-{
-    public TreeTestHost(BSize viewportSize) => ViewportSize = viewportSize;
-
-    public BSize ViewportSize { get; }
-
-    public double Scale => 1;
-
-    public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-    public void Invalidate(UiInvalidation invalidation)
-    {
-    }
-
-    public void Present(BRenderList renderList)
-    {
-    }
-}
-
 /// <summary>A clock the test drives, so the double-click window is deterministic.</summary>
 internal sealed class ManualClock : IUiClock
 {
@@ -78,7 +59,7 @@ internal static class TreeStandardHarness
 
     public static TreeScene Create(ITreeDataSource source)
     {
-        var host = new TreeTestHost(new BSize(400, 500));
+        var host = new RecordingUiHost(new BSize(400, 500));
         var clock = new ManualClock();
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())

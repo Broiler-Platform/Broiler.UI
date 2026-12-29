@@ -17,7 +17,7 @@ public sealed class ComboBoxControlTests
     [Fact]
     public void Open_Drop_Down_Renders_After_Later_Sibling_Controls()
     {
-        var host = new TestHost(new BSize(160, 120));
+        var host = new RecordingUiHost(new BSize(160, 120));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         BColor popupColor = BColor.FromArgb(255, 17, 29, 43);
         BColor siblingColor = BColor.FromArgb(255, 191, 67, 91);
@@ -83,7 +83,7 @@ public sealed class ComboBoxControlTests
     [Fact]
     public void Drop_Down_Rows_Are_Laid_Out_At_The_Font_Height()
     {
-        var host = new TestHost(new BSize(400, 400));
+        var host = new RecordingUiHost(new BSize(400, 400));
         using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(host);
         var comboBox = new StandardComboBox();
         comboBox.ApplyTheme(StandardThemeTokens.Light.WithTextScale(2));
@@ -237,7 +237,7 @@ public sealed class ComboBoxControlTests
     private static ArrowFrame RenderArrow(StandardThemeTokens theme, bool open)
     {
         const string longText = "Portable Document Format (PDF), every page";
-        var host = new TestHost(new BSize(400, 400));
+        var host = new RecordingUiHost(new BSize(400, 400));
         using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(host);
         var comboBox = new StandardComboBox();
         comboBox.ApplyTheme(theme);
@@ -334,7 +334,7 @@ public sealed class ComboBoxControlTests
         comboBox.SetItems(Enumerable.Range(0, 20).Select(index => new UiComboBoxItem("item-" + index, ItemText(index))));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
-            .Build(new TestHost(new BSize(200, windowHeight)));
+            .Build(new RecordingUiHost(new BSize(200, windowHeight)));
         session.AddRoot(new WidthRoot(comboBox, 120));
         session.RenderFrame();
         session.SetFocus(comboBox);
@@ -411,27 +411,5 @@ public sealed class ComboBoxControlTests
 
         protected override void RenderCore(UiRenderContext context) =>
             context.RenderList.FillRect(Bounds, _color);
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1.0;
-
-        public List<BRenderList> Presented { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
     }
 }

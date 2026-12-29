@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Windowing;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
@@ -181,7 +180,7 @@ public sealed class StandardSplitContainerTests
 
     private static ContainerScene CreateScene(double width, double height)
     {
-        var host = new Host(new BSize(width, height));
+        var host = new RecordingUiHost(new BSize(width, height));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -235,14 +234,5 @@ public sealed class StandardSplitContainerTests
 
         protected override UiSemanticNode GetSemanticNodeCore() =>
             new(UiSemanticRole.Group, "TestPane", Bounds, UiSemanticState.Visible, []);
-    }
-
-    private sealed class Host(BSize viewport) : IUiHost
-    {
-        public BSize ViewportSize => viewport;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

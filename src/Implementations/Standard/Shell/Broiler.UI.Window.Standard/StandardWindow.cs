@@ -87,7 +87,7 @@ public sealed class StandardWindow : UiWindow, IStandardThemedControl
             }
 
             if (child is UiWindow ownedWindow && ReferenceEquals(ownedWindow.Owner, this))
-                child.Arrange(GetOwnedWindowBounds(ownedWindow, content));
+                child.Arrange(PlaceOwnedWindow(ownedWindow, content));
             else
                 child.Arrange(content);
         }
@@ -161,23 +161,4 @@ public sealed class StandardWindow : UiWindow, IStandardThemedControl
             _chrome.PressedPart == part,
             glyphColor,
             StandardControlPaint.GetTheme(this));
-
-    private static BRect GetOwnedWindowBounds(UiWindow window, BRect ownerBounds)
-    {
-        BRect placement = window.Placement;
-        if (placement.IsEmpty)
-        {
-            double width = window.DesiredSize.Width > 0 ? Math.Min(window.DesiredSize.Width, ownerBounds.Width) : Math.Max(0, ownerBounds.Width / 2);
-            double height = window.DesiredSize.Height > 0 ? Math.Min(window.DesiredSize.Height, ownerBounds.Height) : Math.Max(0, ownerBounds.Height / 2);
-            placement = new BRect(24, 24, width, height);
-        }
-
-        var absolute = new BRect(
-            ownerBounds.Left + placement.X,
-            ownerBounds.Top + placement.Y,
-            Math.Min(placement.Width, ownerBounds.Width),
-            Math.Min(placement.Height, ownerBounds.Height));
-
-        return absolute.Intersect(ownerBounds);
-    }
 }

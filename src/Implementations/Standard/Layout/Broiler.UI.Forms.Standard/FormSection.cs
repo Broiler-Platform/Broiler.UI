@@ -131,5 +131,5 @@ public sealed class FormSection : UiElement, IFormSection, IUiExpandable
     protected override void ArrangeCore(BRect finalRect) => _layout.Arrange(finalRect);
     // The expand state belongs to the toggle that discloses the section, not to the group.
     protected override UiSemanticNode GetSemanticNodeCore() => new(UiSemanticRole.Group, _title,
-        Bounds, UiSemanticState.Visible, Children.Select(c => c.GetSemanticNode()).ToArray(), Id: SemanticId);
+        Bounds, UiSemanticState.Visible, GetChildSemanticNodes(), Id: SemanticId);
 }

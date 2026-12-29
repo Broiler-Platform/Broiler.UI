@@ -15,7 +15,7 @@ public sealed class StandardThemeControllerTests
         StandardThemeTokens original = StandardControlPaint.Theme;
         try
         {
-            using UiSession session = CreateSession(out ThemeHost host);
+            using UiSession session = CreateSession(out RecordingUiHost host);
             var list = new StandardListView();
             session.AddRoot(list);
 
@@ -79,7 +79,7 @@ public sealed class StandardThemeControllerTests
         StandardThemeTokens original = StandardControlPaint.Theme;
         try
         {
-            using UiSession session = CreateSession(out ThemeHost host);
+            using UiSession session = CreateSession(out RecordingUiHost host);
             var root = new FakeThemed();
             var plain = new FakePlain();          // not IStandardThemedControl
             var nestedThemed = new FakeThemed();
@@ -127,28 +127,13 @@ public sealed class StandardThemeControllerTests
         }
     }
 
-    private static UiSession CreateSession(out ThemeHost host)
+    private static UiSession CreateSession(out RecordingUiHost host)
     {
-        host = new ThemeHost(new BSize(120, 80));
+        host = new RecordingUiHost(new BSize(120, 80));
         return new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .WithClock(new FixedClock())
             .Build(host);
-    }
-
-    private sealed class ThemeHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1.0;
-
-        public List<UiInvalidation> Invalidations { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-
-        public void Present(BRenderList renderList) { }
     }
 
     private sealed class FixedClock : IUiClock

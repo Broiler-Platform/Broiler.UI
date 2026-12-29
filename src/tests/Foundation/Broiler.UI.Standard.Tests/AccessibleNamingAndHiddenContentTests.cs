@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI;
 using Broiler.UI.Edit.Standard;
 using Broiler.UI.Forms.Standard;
@@ -115,7 +114,7 @@ public sealed class AccessibleNamingAndHiddenContentTests
         var tabs = new StandardTabView();
         tabs.AddTab("inbox", "Inbox", inboxContent);
         tabs.AddTab("account", "Account", accountContent);
-        using var session = new StandardUiSessionBuilder().Build(new Host());
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(800, 600)));
         session.AddRoot(tabs);
         session.RenderFrame();
 
@@ -138,6 +137,27 @@ public sealed class AccessibleNamingAndHiddenContentTests
     }
 
     [Fact]
+    public void AContainerInHiddenContentReportsNoChildrenWhateverItsType()
+    {
+        var plain = new Plain();
+        var panel = new StandardPanel();
+        plain.AddChild(new StandardLabel { Text = "In a plain element" });
+        panel.AddChild(new StandardLabel { Text = "In a panel" });
+        var content = new StandardPanel();
+        content.AddChild(plain);
+        content.AddChild(panel);
+        var root = new Plain();
+        root.AddChild(content);
+        Assert.Single(plain.GetSemanticNode().Children);
+        Assert.Single(panel.GetSemanticNode().Children);
+
+        Plain.Hide(content);
+
+        Assert.Empty(plain.GetSemanticNode().Children);
+        Assert.Empty(panel.GetSemanticNode().Children);
+    }
+
+    [Fact]
     public void HiddenChildrenAreLeftOutOfTheDefaultSemanticChildren()
     {
         var parent = new Plain();
@@ -152,14 +172,5 @@ public sealed class AccessibleNamingAndHiddenContentTests
     private sealed class Plain : UiElement
     {
         public static void Hide(UiElement element) => SetHiddenFromAccessibility(element, true);
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(800, 600);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

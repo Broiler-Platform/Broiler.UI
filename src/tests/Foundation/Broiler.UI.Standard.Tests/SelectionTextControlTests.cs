@@ -79,7 +79,7 @@ public sealed class SelectionTextControlTests
 
     private static BRenderList RenderOpen(StandardComboBox combo)
     {
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(new BSize(300, 300)));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(300, 300)));
         session.AddRoot(new FixedRoot(combo, new BRect(10, 10, 160, 32)));
         session.RenderFrame();
         session.SetFocus(combo);
@@ -90,7 +90,7 @@ public sealed class SelectionTextControlTests
 
     private static BRenderList Render(UiElement element, BSize size)
     {
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(size));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(size));
         var root = new FixedRoot(element, new BRect(0, 0, size.Width, 28));
         session.AddRoot(root);
         BRenderList list = session.RenderFrame();
@@ -139,14 +139,5 @@ public sealed class SelectionTextControlTests
         }
 
         protected override void ArrangeCore(BRect finalRect) => _child.Arrange(_rect);
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

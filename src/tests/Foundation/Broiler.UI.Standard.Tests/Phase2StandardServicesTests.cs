@@ -17,7 +17,7 @@ public sealed class Phase2StandardServicesTests
     [Fact]
     public void Synthetic_Tree_Replays_Input_And_Emits_Deterministic_Render_List()
     {
-        var host = new Phase2Host(new BSize(80, 40));
+        var host = new RecordingUiHost(new BSize(80, 40));
         using UiSession session = CreateSession(host, out _);
         var root = new Phase2Element("root", BColor.Blue);
         var child = new Phase2Element("child", BColor.Red) { HandlesInput = true };
@@ -49,7 +49,7 @@ public sealed class Phase2StandardServicesTests
     [Fact]
     public void Focus_Capture_Routing_Timing_And_Invalidation_Are_Isolated_And_Reentrant()
     {
-        var host = new Phase2Host(new BSize(64, 32));
+        var host = new RecordingUiHost(new BSize(64, 32));
         using UiSession session = CreateSession(host, out ManualClock clock);
         var root = new InvalidatingRenderElement("root", BColor.Green);
         var child = new Phase2Element("child", BColor.Red) { HandlesInput = true };
@@ -93,7 +93,7 @@ public sealed class Phase2StandardServicesTests
     [Fact]
     public void Theme_Semantics_Commands_And_HitTesting_Are_Reusable_Services()
     {
-        var host = new Phase2Host(new BSize(50, 50));
+        var host = new RecordingUiHost(new BSize(50, 50));
         using UiSession session = CreateSession(host, out _);
         var root = new Phase2Element("root", BColor.Blue);
         var child = new Phase2Element("child", BColor.Red);
@@ -127,8 +127,8 @@ public sealed class Phase2StandardServicesTests
     [Fact]
     public void Multiple_Sessions_Do_Not_Share_Focus_Capture_Render_Or_Theme_State()
     {
-        var hostA = new Phase2Host(new BSize(20, 20));
-        var hostB = new Phase2Host(new BSize(30, 30));
+        var hostA = new RecordingUiHost(new BSize(20, 20));
+        var hostB = new RecordingUiHost(new BSize(30, 30));
         using UiSession sessionA = CreateSession(hostA, out _);
         using UiSession sessionB = CreateSession(hostB, out _);
         var elementA = new Phase2Element("a", BColor.Red) { HandlesInput = true };
@@ -240,7 +240,7 @@ public sealed class Phase2StandardServicesTests
         Assert.Equal(0.6, pen.Pressure);
     }
 
-    private static UiSession CreateSession(Phase2Host host, out ManualClock clock)
+    private static UiSession CreateSession(RecordingUiHost host, out ManualClock clock)
     {
         clock = new ManualClock();
         return new StandardUiSessionBuilder()
@@ -281,28 +281,6 @@ public sealed class Phase2StandardServicesTests
 
     private static TextCompositionEvent CreateComposition(string text) =>
         new(Header("text", 8), text, TextCompositionState.Updated, Source: InputEventSource.Synthetic);
-
-    private sealed class Phase2Host : IUiHost
-    {
-        public Phase2Host(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1.0;
-
-        public List<UiInvalidation> Invalidations { get; } = [];
-
-        public List<BRenderList> Presented { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
-    }
 
     private sealed class ManualClock : IUiClock
     {

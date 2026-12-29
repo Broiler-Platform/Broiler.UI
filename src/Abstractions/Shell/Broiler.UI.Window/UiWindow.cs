@@ -632,7 +632,7 @@ public abstract class UiWindow : UiElement
             string.IsNullOrWhiteSpace(Title) ? GetType().Name : Title,
             Bounds,
             CreateSemanticState(),
-            CreateChildSemanticNodes());
+            GetChildSemanticNodes());
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=3; Fingerprint=TBF
     // Broiler-Falsified-If: attaching a window to a session whose host is chrome-capable leaves the host showing a title other than the window's
@@ -693,23 +693,6 @@ public abstract class UiWindow : UiElement
         if (IsActive)
             state |= UiSemanticState.Focused;
         return state;
-    }
-
-    // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=4; Fingerprint=TBF
-    // Broiler-Human:        PENDING
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
-    {
-        if (Children.Count == 0)
-            return [];
-
-        var nodes = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                nodes.Add(child.GetSemanticNode());
-        }
-
-        return nodes;
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=1; Fingerprint=TBF
@@ -839,5 +822,29 @@ public abstract class UiWindow : UiElement
 
             DeactivateWindows(element.Children, except);
         }
+    }
+
+    /// <summary>
+    /// Where an owned window goes in the area its owner gives it: at its <see cref="Placement"/>, or without one a
+    /// little in from the corner at its desired size, half the area where it has none. It is cut off at the area's edge.
+    /// </summary>
+    protected static BRect PlaceOwnedWindow(UiWindow window, BRect ownerBounds)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        BRect placement = window.Placement;
+        if (placement.IsEmpty)
+        {
+            double width = window.DesiredSize.Width > 0 ? Math.Min(window.DesiredSize.Width, ownerBounds.Width) : Math.Max(0, ownerBounds.Width / 2);
+            double height = window.DesiredSize.Height > 0 ? Math.Min(window.DesiredSize.Height, ownerBounds.Height) : Math.Max(0, ownerBounds.Height / 2);
+            placement = new BRect(24, 24, width, height);
+        }
+
+        var absolute = new BRect(
+            ownerBounds.Left + placement.X,
+            ownerBounds.Top + placement.Y,
+            Math.Min(placement.Width, ownerBounds.Width),
+            Math.Min(placement.Height, ownerBounds.Height));
+
+        return absolute.Intersect(ownerBounds);
     }
 }

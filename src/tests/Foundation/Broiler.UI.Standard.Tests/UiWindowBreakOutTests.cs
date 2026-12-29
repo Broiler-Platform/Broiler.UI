@@ -17,7 +17,7 @@ public sealed class UiWindowBreakOutTests
     [Fact]
     public void CanBreakOut_Is_False_Without_Window_Host_Capability()
     {
-        var host = new PlainHost();
+        var host = new RecordingUiHost(new BSize(640, 480));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var owner = new StandardWindow();
         session.AddRoot(owner);
@@ -290,43 +290,12 @@ public sealed class UiWindowBreakOutTests
             InputEventSource.Synthetic));
     }
 
-    private sealed class PlainHost : IUiHost
-    {
-        public BSize ViewportSize => new(640, 480);
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
-
-    internal sealed class FakeWindowHost : IUiHost, IUiWindowHost
+    internal sealed class FakeWindowHost() : RecordingUiHost(new BSize(800, 600)), IUiWindowHost
     {
         public List<FakeHostWindow> Created { get; } = [];
 
         /// <summary>Stands in for a platform that cannot suppress its own window frame.</summary>
         public UiHostWindowChrome? ChromeOverride { get; set; }
-
-        public BSize ViewportSize => new(800, 600);
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
 
         public IUiHostWindow CreateHostWindow(UiHostWindowRequest request)
         {

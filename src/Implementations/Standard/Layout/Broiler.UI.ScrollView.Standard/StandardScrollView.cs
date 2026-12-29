@@ -275,107 +275,73 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     {
         BSize outerSize = ConstrainSize(PreferredSize, availableSize);
 
-        if (Constraint == UiScrollConstraint.ConstrainWidth && (double.IsFinite(availableSize.Width) || double.IsFinite(PreferredSize.Width)))
+        // The constrained side is the available one, not the view's own, which can be narrower.
+        BSize room = Constraint switch
         {
-            double availableWidth = double.IsFinite(availableSize.Width) ? availableSize.Width : (PreferredSize.Width > 0 ? PreferredSize.Width : 320);
-            double thickness = ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(availableWidth, outerSize.Height))) : 0;
-
-            bool hasVertical = VerticalScrollBarVisibility == UiScrollBarVisibility.Visible;
-            double contentWidth = hasVertical ? Math.Max(1, availableWidth - BarRoom(availableWidth, thickness)) : Math.Max(1, availableWidth);
-
-            double extentWidth = 0;
-            double extentHeight = 0;
-            foreach (UiElement child in Children)
-            {
-                if (child.Visibility == UiVisibility.Collapsed)
-                    continue;
-
-                BSize desired = child.Measure(new BSize(InsetWidth(contentWidth), double.PositiveInfinity));
-                extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-            }
-
-            if (VerticalScrollBarVisibility == UiScrollBarVisibility.Auto && !hasVertical && extentHeight > outerSize.Height + OverflowTolerance && thickness > 0)
-            {
-                hasVertical = true;
-                contentWidth = Math.Max(1, availableWidth - BarRoom(availableWidth, thickness));
-                extentWidth = 0;
-                extentHeight = 0;
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(new BSize(InsetWidth(contentWidth), double.PositiveInfinity));
-                    extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                    extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-                }
-            }
-
-            _contentDesiredExtent = new BSize(extentWidth, extentHeight);
-            RecordMeasuredScroll(outerSize);
-            return outerSize;
-        }
-        else if (Constraint == UiScrollConstraint.ConstrainHeight && (double.IsFinite(availableSize.Height) || double.IsFinite(PreferredSize.Height)))
-        {
-            double availableHeight = double.IsFinite(availableSize.Height) ? availableSize.Height : (PreferredSize.Height > 0 ? PreferredSize.Height : 240);
-            double thickness = ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(outerSize.Width, availableHeight))) : 0;
-
-            bool hasHorizontal = HorizontalScrollBarVisibility == UiScrollBarVisibility.Visible;
-            double contentHeight = hasHorizontal ? Math.Max(1, availableHeight - BarRoom(availableHeight, thickness)) : Math.Max(1, availableHeight);
-
-            double extentWidth = 0;
-            double extentHeight = 0;
-            foreach (UiElement child in Children)
-            {
-                if (child.Visibility == UiVisibility.Collapsed)
-                    continue;
-
-                BSize desired = child.Measure(new BSize(double.PositiveInfinity, InsetHeight(contentHeight)));
-                extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-            }
-
-            if (HorizontalScrollBarVisibility == UiScrollBarVisibility.Auto && !hasHorizontal && extentWidth > outerSize.Width + OverflowTolerance && thickness > 0)
-            {
-                hasHorizontal = true;
-                contentHeight = Math.Max(1, availableHeight - BarRoom(availableHeight, thickness));
-                extentWidth = 0;
-                extentHeight = 0;
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(new BSize(double.PositiveInfinity, InsetHeight(contentHeight)));
-                    extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                    extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-                }
-            }
-
-            _contentDesiredExtent = new BSize(extentWidth, extentHeight);
-            RecordMeasuredScroll(outerSize);
-            return outerSize;
-        }
-        else
-        {
-            double extentWidth = 0;
-            double extentHeight = 0;
-            foreach (UiElement child in Children)
-            {
-                if (child.Visibility == UiVisibility.Collapsed)
-                    continue;
-
-                BSize desired = child.Measure(new BSize(double.PositiveInfinity, double.PositiveInfinity));
-                extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-            }
-
-            _contentDesiredExtent = new BSize(extentWidth, extentHeight);
-            RecordMeasuredScroll(outerSize);
-            return outerSize;
-        }
+            UiScrollConstraint.ConstrainWidth => new BSize(AvailableLength(availableSize.Width, PreferredSize.Width, 320), outerSize.Height),
+            UiScrollConstraint.ConstrainHeight => new BSize(outerSize.Width, AvailableLength(availableSize.Height, PreferredSize.Height, 240)),
+            _ => outerSize,
+        };
+        _contentDesiredExtent = MeasureContent(room);
+        RecordMeasuredScroll(outerSize);
+        return outerSize;
     }
+
+    private static double AvailableLength(double available, double preferred, double fallback) =>
+        double.IsFinite(available) ? available : preferred > 0 ? preferred : fallback;
+
+    /// <summary>
+    /// Measures the children for a view of the given size and returns the extent they take, with the room around them.
+    /// On the side the content is constrained to, they get what a bar leaves: one that is always shown, or one that is
+    /// shown when needed and turns out to be, which takes a second measure.
+    /// </summary>
+    private BSize MeasureContent(BSize room)
+    {
+        double thickness = ScrollbarThicknessIn(room);
+        if (Constraint == UiScrollConstraint.ConstrainWidth && double.IsFinite(room.Width))
+        {
+            BSize extent = MeasureAtWidth(VerticalScrollBarVisibility == UiScrollBarVisibility.Visible);
+            bool needsBar = VerticalScrollBarVisibility == UiScrollBarVisibility.Auto && thickness > 0 &&
+                extent.Height > room.Height + OverflowTolerance;
+            return needsBar ? MeasureAtWidth(hasBar: true) : extent;
+        }
+
+        if (Constraint == UiScrollConstraint.ConstrainHeight && double.IsFinite(room.Height))
+        {
+            BSize extent = MeasureAtHeight(HorizontalScrollBarVisibility == UiScrollBarVisibility.Visible);
+            bool needsBar = HorizontalScrollBarVisibility == UiScrollBarVisibility.Auto && thickness > 0 &&
+                extent.Width > room.Width + OverflowTolerance;
+            return needsBar ? MeasureAtHeight(hasBar: true) : extent;
+        }
+
+        return MeasureChildren(new BSize(double.PositiveInfinity, double.PositiveInfinity));
+
+        BSize MeasureAtWidth(bool hasBar) =>
+            MeasureChildren(new BSize(InsetWidth(room.Width - (hasBar ? BarRoom(room.Width, thickness) : 0)), double.PositiveInfinity));
+
+        BSize MeasureAtHeight(bool hasBar) =>
+            MeasureChildren(new BSize(double.PositiveInfinity, InsetHeight(room.Height - (hasBar ? BarRoom(room.Height, thickness) : 0))));
+    }
+
+    private BSize MeasureChildren(BSize available)
+    {
+        double width = 0;
+        double height = 0;
+        foreach (UiElement child in Children)
+        {
+            if (child.Visibility == UiVisibility.Collapsed)
+                continue;
+
+            BSize desired = child.Measure(available);
+            width = Math.Max(width, desired.Width + (2 * _horizontalContentInset));
+            height = Math.Max(height, desired.Height + (2 * _verticalContentInset));
+        }
+
+        return new BSize(width, height);
+    }
+
+    private double ScrollbarThicknessIn(BSize size) =>
+        ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(size.Width, size.Height))) : 0;
 
     /// <summary>
     /// Records the viewport and the extent a measure at <paramref name="outerSize"/> finds, until the view is first
@@ -395,79 +361,11 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
 
     protected override void ArrangeCore(BRect finalRect)
     {
-        if (Constraint == UiScrollConstraint.ConstrainWidth && double.IsFinite(finalRect.Width))
+        // Constrained content wraps to the rectangle the view is given, which may not be the one it was measured for.
+        if ((Constraint == UiScrollConstraint.ConstrainWidth && double.IsFinite(finalRect.Width)) ||
+            (Constraint == UiScrollConstraint.ConstrainHeight && double.IsFinite(finalRect.Height)))
         {
-            double thickness = ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(finalRect.Width, finalRect.Height))) : 0;
-            bool hasVertical = VerticalScrollBarVisibility == UiScrollBarVisibility.Visible;
-            double contentWidth = hasVertical ? Math.Max(1, finalRect.Width - BarRoom(finalRect.Width, thickness)) : Math.Max(1, finalRect.Width);
-
-            double extentWidth = 0;
-            double extentHeight = 0;
-            foreach (UiElement child in Children)
-            {
-                if (child.Visibility == UiVisibility.Collapsed)
-                    continue;
-
-                BSize desired = child.Measure(new BSize(InsetWidth(contentWidth), double.PositiveInfinity));
-                extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-            }
-
-            if (VerticalScrollBarVisibility == UiScrollBarVisibility.Auto && !hasVertical && extentHeight > finalRect.Height + OverflowTolerance && thickness > 0)
-            {
-                hasVertical = true;
-                contentWidth = Math.Max(1, finalRect.Width - BarRoom(finalRect.Width, thickness));
-                extentWidth = 0;
-                extentHeight = 0;
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(new BSize(InsetWidth(contentWidth), double.PositiveInfinity));
-                    extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                    extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-                }
-            }
-
-            _contentDesiredExtent = new BSize(extentWidth, extentHeight);
-        }
-        else if (Constraint == UiScrollConstraint.ConstrainHeight && double.IsFinite(finalRect.Height))
-        {
-            double thickness = ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(finalRect.Width, finalRect.Height))) : 0;
-            bool hasHorizontal = HorizontalScrollBarVisibility == UiScrollBarVisibility.Visible;
-            double contentHeight = hasHorizontal ? Math.Max(1, finalRect.Height - BarRoom(finalRect.Height, thickness)) : Math.Max(1, finalRect.Height);
-
-            double extentWidth = 0;
-            double extentHeight = 0;
-            foreach (UiElement child in Children)
-            {
-                if (child.Visibility == UiVisibility.Collapsed)
-                    continue;
-
-                BSize desired = child.Measure(new BSize(double.PositiveInfinity, InsetHeight(contentHeight)));
-                extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-            }
-
-            if (HorizontalScrollBarVisibility == UiScrollBarVisibility.Auto && !hasHorizontal && extentWidth > finalRect.Width + OverflowTolerance && thickness > 0)
-            {
-                hasHorizontal = true;
-                contentHeight = Math.Max(1, finalRect.Height - BarRoom(finalRect.Height, thickness));
-                extentWidth = 0;
-                extentHeight = 0;
-                foreach (UiElement child in Children)
-                {
-                    if (child.Visibility == UiVisibility.Collapsed)
-                        continue;
-
-                    BSize desired = child.Measure(new BSize(double.PositiveInfinity, InsetHeight(contentHeight)));
-                    extentWidth = Math.Max(extentWidth, desired.Width + (2 * _horizontalContentInset));
-                    extentHeight = Math.Max(extentHeight, desired.Height + (2 * _verticalContentInset));
-                }
-            }
-
-            _contentDesiredExtent = new BSize(extentWidth, extentHeight);
+            _contentDesiredExtent = MeasureContent(finalRect.Size);
         }
 
         ScrollbarLayout layout = CalculateLayout(finalRect, _contentDesiredExtent);
@@ -850,14 +748,10 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     {
         BRect track = GetTrackBounds(_dragAxis);
         BRect thumb = GetThumbBounds(_dragAxis);
-        double scrollableTrack = Math.Max(0, GetAxisLength(_dragAxis, track) - GetAxisLength(_dragAxis, thumb));
-        if (scrollableTrack <= 0)
-            return;
-
         double thumbStart = GetAxisPosition(_dragAxis, position) - _dragPointerOffsetWithinThumb;
-        double normalized = (thumbStart - GetAxisStart(_dragAxis, track)) / scrollableTrack;
         double maxOffset = _dragAxis == ScrollbarAxis.Vertical ? MaxVerticalOffset : MaxHorizontalOffset;
-        double offset = Math.Clamp(normalized, 0, 1) * maxOffset;
+        if (StandardScrollbar.OffsetAt(Orientation(_dragAxis), track, thumb, thumbStart, maxOffset) is not { } offset)
+            return;
 
         if (_dragAxis == ScrollbarAxis.Vertical)
             SetOffset(new BPoint(HorizontalOffset, offset));
@@ -874,7 +768,7 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
 
     private ScrollbarLayout CalculateLayout(BRect outerBounds, BSize desiredExtent)
     {
-        double thickness = ShowScrollbars ? Math.Min(ScrollbarThickness, Math.Max(0, Math.Min(outerBounds.Width, outerBounds.Height))) : 0;
+        double thickness = ScrollbarThicknessIn(outerBounds.Size);
         bool hasVertical = ResolveInitialVisibility(VerticalScrollBarVisibility, desiredExtent.Height, outerBounds.Height, thickness);
         bool hasHorizontal = ResolveInitialVisibility(HorizontalScrollBarVisibility, desiredExtent.Width, outerBounds.Width, thickness);
 
@@ -938,36 +832,19 @@ public sealed class StandardScrollView : UiScrollView, IStandardThemedControl
     private BRect GetTrackBounds(ScrollbarAxis axis) =>
         axis == ScrollbarAxis.Vertical ? _verticalTrackBounds : _horizontalTrackBounds;
 
-    private BRect GetThumbBounds(ScrollbarAxis axis)
-    {
-        BRect track = GetTrackBounds(axis);
-        if (track.IsEmpty)
-            return BRect.Empty;
+    private BRect GetThumbBounds(ScrollbarAxis axis) =>
+        axis == ScrollbarAxis.Vertical
+            ? StandardScrollbar.ThumbBounds(Orientation(axis), _verticalTrackBounds, ViewportSize.Height, ExtentSize.Height, VerticalOffset, MinimumThumbLength)
+            : StandardScrollbar.ThumbBounds(Orientation(axis), _horizontalTrackBounds, ViewportSize.Width, ExtentSize.Width, HorizontalOffset, MinimumThumbLength);
 
-        double trackLength = GetAxisLength(axis, track);
-        double viewportLength = axis == ScrollbarAxis.Vertical ? ViewportSize.Height : ViewportSize.Width;
-        double extentLength = axis == ScrollbarAxis.Vertical ? ExtentSize.Height : ExtentSize.Width;
-        double maxOffset = axis == ScrollbarAxis.Vertical ? MaxVerticalOffset : MaxHorizontalOffset;
-        double offset = axis == ScrollbarAxis.Vertical ? VerticalOffset : HorizontalOffset;
-        double rawThumbLength = trackLength * (viewportLength / Math.Max(viewportLength, extentLength));
-        double minThumbLength = Math.Min(Math.Max(0, MinimumThumbLength), trackLength);
-        double thumbLength = Math.Clamp(rawThumbLength, minThumbLength, trackLength);
-        double scrollableTrack = Math.Max(0, trackLength - thumbLength);
-        double thumbStart = GetAxisStart(axis, track) + (maxOffset <= 0 ? 0 : scrollableTrack * (offset / maxOffset));
-
-        return axis == ScrollbarAxis.Vertical
-            ? new BRect(track.Left, thumbStart, track.Width, thumbLength)
-            : new BRect(thumbStart, track.Top, thumbLength, track.Height);
-    }
+    private static StandardScrollbarOrientation Orientation(ScrollbarAxis axis) =>
+        axis == ScrollbarAxis.Vertical ? StandardScrollbarOrientation.Vertical : StandardScrollbarOrientation.Horizontal;
 
     private static double GetAxisPosition(ScrollbarAxis axis, BPoint point) =>
         axis == ScrollbarAxis.Vertical ? point.Y : point.X;
 
     private static double GetAxisStart(ScrollbarAxis axis, BRect rect) =>
         axis == ScrollbarAxis.Vertical ? rect.Top : rect.Left;
-
-    private static double GetAxisLength(ScrollbarAxis axis, BRect rect) =>
-        axis == ScrollbarAxis.Vertical ? rect.Height : rect.Width;
 
     private static void ValidateNonNegativeFinite(double value, string parameterName)
     {

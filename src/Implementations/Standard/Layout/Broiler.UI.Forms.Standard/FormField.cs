@@ -85,7 +85,7 @@ public sealed class FormField : UiElement, IFormField, IStandardThemedControl
     protected override UiSemanticNode GetSemanticNodeCore() => new(UiSemanticRole.Group,
         string.Join(". ", new[] { Label.DisplayText, _description.DisplayText, Error }.Where(s => s.Length > 0)),
         Bounds, UiSemanticState.Visible | (Error.Length > 0 ? UiSemanticState.Invalid : UiSemanticState.None),
-        Children.Select(c => c.GetSemanticNode()).ToArray(), Id: SemanticId);
+        GetChildSemanticNodes(), Id: SemanticId);
 
     internal static StandardLabel Text(string text) => new()
     {

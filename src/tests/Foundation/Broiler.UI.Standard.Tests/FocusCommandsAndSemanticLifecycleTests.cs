@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.CheckBox;
 using Broiler.UI.ComboBox.Standard;
@@ -71,7 +70,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void CanFocus_Requires_Attached_Visible_Enabled_And_Visible_Ancestors()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         var root = new TestContainerElement();
@@ -123,7 +122,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void Focus_Method_Sets_FocusedElement_And_IsFocused()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         var root = new TestContainerElement();
@@ -152,7 +151,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Navigates_Forward_And_Backward_Ordered_By_TabIndex()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -191,7 +190,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Skips_Disabled_Collapsed_And_NonTabStops()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -229,7 +228,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Confined_To_ScopeRoot_And_ActiveTab()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -265,7 +264,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Keeps_Document_Order_Among_Equal_TabIndexes()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -290,7 +289,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Skips_Inactive_Tab_Content_Without_A_Scope_Root()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -328,7 +327,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void MoveFocus_Confined_To_ModalElement()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -361,7 +360,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void FindAdjacentStop_Places_An_Element_That_Is_No_Stop_By_TabIndex_And_Document_Order()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -405,7 +404,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void Focus_Capture_And_Restoration_Restores_Focus_On_Dispose()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -433,7 +432,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void Focus_Save_And_Restore_Functions_Correctly()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var focus = new StandardFocusScope(session);
 
@@ -458,7 +457,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void BringIntoView_Scrolls_ScrollView_To_Reveal_Child()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         var scrollView = new StandardScrollView
@@ -516,7 +515,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void SemanticChanged_Event_Raised_On_Focus_And_State_Changes()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         var root = new TestContainerElement();
@@ -541,7 +540,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     [Fact]
     public void AnnounceStatus_Raises_SemanticChanged_With_StatusAnnouncement_Role()
     {
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
 
         var root = new TestContainerElement();
@@ -574,7 +573,7 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
             acceleratorText: "Ctrl+Enter",
             tooltipText: "Send message immediately");
 
-        var host = new TestUiHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainerElement();
         using var button = new StandardButton();
@@ -646,15 +645,6 @@ public sealed class FocusCommandsAndSemanticLifecycleTests
     }
 
     // --- Helper Test Types ---
-
-    private sealed class TestUiHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; set; } = viewportSize;
-        public double Scale { get; set; } = 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
 
     private sealed class TestContainerElement : UiElement
     {

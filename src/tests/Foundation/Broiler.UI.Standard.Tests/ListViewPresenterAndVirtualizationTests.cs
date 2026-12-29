@@ -665,7 +665,7 @@ public sealed class ListViewPresenterAndVirtualizationTests
 
     private static UiSession AttachAndRender(UiElement element, BSize size, out BRenderList renderList)
     {
-        var host = new TestHost(size);
+        var host = new RecordingUiHost(size);
         UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(element);
         element.Measure(size);
@@ -743,15 +743,4 @@ public sealed class ListViewPresenterAndVirtualizationTests
             InputDeviceId.FromOpaqueValue(id),
             new InputTimestamp(timestampTicks, TimeSpan.TicksPerSecond, "listview-test"),
             timestampTicks);
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1.0;
-        public List<UiInvalidation> Invalidations { get; } = [];
-        public List<BRenderList> Presented { get; } = [];
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
-    }
 }

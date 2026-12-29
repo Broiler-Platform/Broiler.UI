@@ -116,7 +116,7 @@ public sealed class ListViewControlTests
 
     private static UiSession AttachAndRender(StandardListView listView, BSize viewportSize, out BRenderList renderList)
     {
-        var host = new TestHost(viewportSize);
+        var host = new RecordingUiHost(viewportSize);
         UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(listView);
         renderList = StandardRenderTraversal.Render(session);
@@ -170,26 +170,4 @@ public sealed class ListViewControlTests
             InputDeviceId.FromOpaqueValue(id),
             new InputTimestamp(sequence, TimeSpan.TicksPerSecond, "listview-test"),
             sequence);
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1.0;
-
-        public List<UiInvalidation> Invalidations { get; } = [];
-
-        public List<BRenderList> Presented { get; } = [];
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-
-        public void Present(BRenderList renderList) => Presented.Add(renderList);
-    }
 }

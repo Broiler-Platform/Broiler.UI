@@ -240,7 +240,7 @@ public abstract class UiToolbar : UiElement
             string.IsNullOrWhiteSpace(Title) ? string.Empty : Title,
             Bounds,
             CreateSemanticState(),
-            CreateChildSemanticNodes());
+            GetChildSemanticNodes());
 
     // Broiler-AI:           Origin=AI; IP=None; Security=Low; Resources=0; Fingerprint=TBF
     // Broiler-Falsified-If: a removed child's break metadata stays in the toolbar's dictionary
@@ -261,23 +261,5 @@ public abstract class UiToolbar : UiElement
         if (Session?.FocusedElement == this)
             state |= UiSemanticState.Focused;
         return state;
-    }
-
-    // Broiler-AI:           Origin=AI; Spec=ADR-0008; IP=Low; Security=Low; Resources=4; Fingerprint=TBF
-    // Broiler-Falsified-If: a Collapsed child appears among the toolbar's semantic children
-    // Broiler-Human:        PENDING
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
-    {
-        if (Children.Count == 0)
-            return [];
-
-        var nodes = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                nodes.Add(child.GetSemanticNode());
-        }
-
-        return nodes;
     }
 }

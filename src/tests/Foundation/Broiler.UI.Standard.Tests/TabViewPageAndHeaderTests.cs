@@ -436,7 +436,7 @@ public sealed class TabViewPageAndHeaderTests
 
     private static UiSession Attach(UiElement root, double width, double height)
     {
-        UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(new BSize(width, height)));
+        UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(width, height)));
         session.AddRoot(root);
         session.RenderFrame();
         return session;
@@ -448,14 +448,5 @@ public sealed class TabViewPageAndHeaderTests
         protected override BSize MeasureCore(BSize availableSize) => BSize.Empty;
 
         protected override void RenderCore(UiRenderContext context) => context.RenderList.FillRect(Bounds, color);
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

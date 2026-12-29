@@ -223,25 +223,9 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
         StandardControlPaint.FillRounded(context.RenderList, Bounds, background, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, Bounds, IsDefault ? FocusRing : BorderColor, CornerRadius, IsDefault ? 2 : 1);
 
-        if (IconPainter is { } painter)
-        {
-            BRect box = IconBox();
-            if (!box.IsEmpty)
-                painter(context.RenderList, box, foreground);
-        }
-        else
-        {
-            string display = string.IsNullOrEmpty(Text) ? ToggleState.ToString() : Text;
-            BSize textSize = BTextMeasurer.Measure(display, Font).Size;
-            double x = Bounds.Left + Math.Max(0, (Bounds.Width - textSize.Width) / 2);
-            double y = Bounds.Top + Math.Max(0, (Bounds.Height - textSize.Height) / 2);
-            StandardControlPaint.DrawText(context.RenderList, display, Font, foreground, new BPoint(x, y), context.Host.Scale);
-        }
-
-        // Keyboard navigation only, and on the fill in the label's color where the ring's own would not show
-        // on it - see StandardButton.
-        if (Session?.FocusedElement == this && Session.IsFocusVisible)
-            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), StandardControlPaint.FocusRingColor(FocusRing, background, foreground), Math.Max(0, CornerRadius - 2), 1);
+        StandardButtonPaint.DrawContent(
+            context, Bounds, string.IsNullOrEmpty(Text) ? ToggleState.ToString() : Text, Font, IconPainter, IconExtent, foreground);
+        StandardButtonPaint.DrawFocusRing(context, this, FocusRing, background, foreground, CornerRadius);
     }
 
     protected override bool OnInput(UiInputEvent input)
@@ -373,19 +357,5 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
             return DisabledForeground;
 
         return _isPressed || ToggleState != UiToggleState.Off ? CheckedForeground : Foreground;
-    }
-
-    /// <summary>The square the icon is drawn in: centred, and never larger than the control.</summary>
-    private BRect IconBox()
-    {
-        double extent = Math.Min(IconExtent, Math.Min(Bounds.Width, Bounds.Height));
-        if (!(extent > 0))
-            return BRect.Empty;
-
-        return new BRect(
-            Bounds.Left + ((Bounds.Width - extent) / 2),
-            Bounds.Top + ((Bounds.Height - extent) / 2),
-            extent,
-            extent);
     }
 }

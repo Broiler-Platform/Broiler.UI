@@ -92,7 +92,7 @@ public sealed class VisibleBoundsTests
         for (int index = 1; index <= 12; index++)
             fields.AddChild(last = new FormField($"Field {index}", new StandardEdit()));
         using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), new InlineFeedback());
-        using var session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(640, 480)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
 
@@ -263,7 +263,7 @@ public sealed class VisibleBoundsTests
 
     private static UiSession Attach(UiElement root, double width, double height)
     {
-        UiSession session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(width, height)));
+        UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(width, height)));
         session.AddRoot(root);
         session.RenderFrame();
         return session;
@@ -322,14 +322,5 @@ public sealed class VisibleBoundsTests
     {
         protected override BSize MeasureCore(BSize availableSize) =>
             new(double.IsFinite(availableSize.Width) ? availableSize.Width : 100, height);
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

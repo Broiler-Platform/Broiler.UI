@@ -148,7 +148,7 @@ public sealed class OffscreenRenderingTests
         scroll.AddChild(new Column(rows));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
-            .Build(new Host(new BSize(200, 100)));
+            .Build(new RecordingUiHost(new BSize(200, 100)));
         session.AddRoot(scroll);
         session.RenderFrame();
         return (session, scroll);
@@ -198,23 +198,6 @@ public sealed class OffscreenRenderingTests
         {
             RenderCount++;
             context.RenderList.FillRect(Bounds, BColor.Black);
-        }
-    }
-
-    private sealed class Host(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
         }
     }
 }

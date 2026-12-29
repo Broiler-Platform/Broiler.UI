@@ -21,7 +21,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void An_Icon_Button_Draws_Its_Icon_Instead_Of_Its_Caption()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var button = new StandardButton
         {
@@ -44,7 +44,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void An_Icon_Button_Is_Measured_By_Its_Icon_Not_Its_Caption()
     {
-        var host = new TestHost(new BSize(400, 80));
+        var host = new RecordingUiHost(new BSize(400, 80));
         using UiSession session = CreateSession(host);
         // PreferredSize is a floor rather than a cap, so it is zeroed here: what is under test is
         // what the content contributes, and the default floor would hide the difference entirely.
@@ -76,7 +76,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void The_Icon_Takes_The_Colour_The_Button_Resolved()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var button = new StandardButton
         {
@@ -97,7 +97,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void A_Toggle_Button_Takes_An_Icon_Too()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var toggle = new StandardToggleButton
         {
@@ -116,7 +116,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void A_Click_Focuses_Without_Drawing_A_Ring()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var button = new StandardButton { Text = "Save", FocusRing = BColor.FromArgb(0xFF, 0x2A, 0x73, 0xC5) };
         session.AddRoot(button);
@@ -134,7 +134,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void A_Key_Press_Brings_The_Ring_Back()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var button = new StandardButton { Text = "Save", FocusRing = BColor.FromArgb(0xFF, 0x2A, 0x73, 0xC5) };
         session.AddRoot(button);
@@ -154,7 +154,7 @@ public sealed class ButtonIconAndFocusTests
     [Fact]
     public void A_Session_That_Has_Seen_No_Input_Still_Rings_Its_Focus()
     {
-        var host = new TestHost(new BSize(200, 80));
+        var host = new RecordingUiHost(new BSize(200, 80));
         using UiSession session = CreateSession(host);
         var button = new StandardButton { Text = "Save", FocusRing = BColor.FromArgb(0xFF, 0x2A, 0x73, 0xC5) };
         session.AddRoot(button);
@@ -167,7 +167,7 @@ public sealed class ButtonIconAndFocusTests
             command => command.Color == button.FocusRing);
     }
 
-    private static UiSession CreateSession(TestHost host) =>
+    private static UiSession CreateSession(RecordingUiHost host) =>
         new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -194,21 +194,4 @@ public sealed class ButtonIconAndFocusTests
             false,
             false,
             Source: InputEventSource.Synthetic);
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
 }

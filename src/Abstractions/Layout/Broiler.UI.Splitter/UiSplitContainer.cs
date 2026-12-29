@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
@@ -390,7 +389,7 @@ public abstract class UiSplitContainer : UiElement
             $"Split container, {axis}, {SplitterFraction:P0}",
             Bounds,
             state,
-            CreateChildSemanticNodes());
+            GetChildSemanticNodes());
     }
 
     private void UpdateSplitterBounds(double netExtent)
@@ -484,20 +483,5 @@ public abstract class UiSplitContainer : UiElement
         }
 
         return Children.Count;
-    }
-
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
-    {
-        if (Children.Count == 0)
-            return [];
-
-        var nodes = new System.Collections.Generic.List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                nodes.Add(child.GetSemanticNode());
-        }
-
-        return nodes;
     }
 }

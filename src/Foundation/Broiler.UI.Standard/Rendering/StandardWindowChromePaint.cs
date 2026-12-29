@@ -118,7 +118,7 @@ public static class StandardWindowChromePaint
         if (bounds.IsEmpty || string.IsNullOrWhiteSpace(title) || color.IsEmpty || color.A == 0)
             return;
 
-        string text = Ellipsize(title, font, bounds.Width);
+        string text = StandardTextTrimming.TruncateWithEllipsis(title, font, bounds.Width, "…");
         if (text.Length == 0)
             return;
 
@@ -211,24 +211,6 @@ public static class StandardWindowChromePaint
     {
         ArgumentNullException.ThrowIfNull(theme);
         return glyph == StandardWindowChromeGlyph.Close && (isHot || isPressed) ? theme.OnAccent : normal;
-    }
-
-    private static string Ellipsize(string text, BFontStyle font, double maxWidth)
-    {
-        if (maxWidth <= 0)
-            return string.Empty;
-        if (BTextMeasurer.MeasureAdvance(text, font) <= maxWidth)
-            return text;
-
-        const string Ellipsis = "…";
-        for (int length = text.Length - 1; length > 0; length--)
-        {
-            string candidate = text[..length] + Ellipsis;
-            if (BTextMeasurer.MeasureAdvance(candidate, font) <= maxWidth)
-                return candidate;
-        }
-
-        return string.Empty;
     }
 
     private static void DrawCross(BRenderList renderList, double centerX, double centerY, double half, BColor color)

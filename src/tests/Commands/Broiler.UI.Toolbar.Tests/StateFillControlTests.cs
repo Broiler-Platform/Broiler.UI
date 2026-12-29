@@ -409,7 +409,7 @@ public sealed class StateFillControlTests
 
         public Harness(UiElement element, BRect box)
         {
-            _session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(new BSize(320, 200)));
+            _session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(320, 200)));
             _session.AddRoot(new FixedBox(element, box));
             _route = new StandardInputRoute(_session);
             _session.RenderFrame();
@@ -481,22 +481,5 @@ public sealed class StateFillControlTests
         }
 
         protected override void ArrangeCore(BRect finalRect) => _child.Arrange(_box);
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

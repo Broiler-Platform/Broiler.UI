@@ -1,7 +1,6 @@
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI.Standard;
 
 namespace Broiler.UI.Edit.Standard.Tests;
@@ -32,36 +31,19 @@ public sealed class StandardEditAppearanceTests
     public void A_Change_Asks_For_A_New_Frame_And_The_Same_Value_Again_Does_Not(string property)
     {
         (Action<StandardEdit> change, bool affectsLayout) = Changes[property];
-        var host = new CountingHost();
+        var host = new RecordingUiHost(new BSize(300, 100));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var edit = new StandardEdit { Text = "Text" };
         session.AddRoot(edit);
         session.RenderFrame();
-        host.Kinds.Clear();
+        host.Invalidations.Clear();
 
         change(edit);
-        UiInvalidationKind kind = Assert.Single(host.Kinds);
+        UiInvalidationKind kind = Assert.Single(host.Invalidations).Kind;
         Assert.True(kind.HasFlag(UiInvalidationKind.Render));
         Assert.Equal(affectsLayout, kind.HasFlag(UiInvalidationKind.Measure));
 
         change(edit);
-        Assert.Single(host.Kinds);
-    }
-
-    private sealed class CountingHost : IUiHost
-    {
-        public List<UiInvalidationKind> Kinds { get; } = [];
-
-        public BSize ViewportSize { get; } = new(300, 100);
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation) => Kinds.Add(invalidation.Kind);
-
-        public void Present(BRenderList renderList)
-        {
-        }
+        Assert.Single(host.Invalidations);
     }
 }

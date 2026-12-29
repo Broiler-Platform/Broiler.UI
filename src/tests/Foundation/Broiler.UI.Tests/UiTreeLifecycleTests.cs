@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Mouse;
 using Broiler.Input.Touch;
@@ -182,14 +181,9 @@ public sealed class UiTreeLifecycleTests
         }
     }
 
-    private sealed class CaretHost : IUiHost, IUiTextInputHost
+    private sealed class CaretHost() : RecordingUiHost(new BSize(100, 100)), IUiTextInputHost
     {
         public List<UiElement> ClearedCarets { get; } = [];
-        public BSize ViewportSize => new(100, 100);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Present(BRenderList renderList) { }
-        public void Invalidate(UiInvalidation invalidation) { }
         public void PublishCaret(UiTextCaretInfo caret) { }
         public void ClearCaret(UiElement owner) => ClearedCarets.Add(owner);
     }

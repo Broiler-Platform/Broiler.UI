@@ -1,6 +1,5 @@
 using System.Linq;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI.Splitter.Standard;
 using Broiler.UI.Standard;
 using Xunit;
@@ -110,7 +109,7 @@ public sealed class SplitContainerFocusTests
 
     private static Scene CreateScene()
     {
-        UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new Host(new BSize(800, 600)));
+        UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(800, 600)));
         var first = new FocusablePane("first");
         var second = new FocusablePane("second");
         var container = new StandardSplitContainer { FirstPane = first, SecondPane = second, PreferredSize = new BSize(800, 600) };
@@ -138,14 +137,5 @@ public sealed class SplitContainerFocusTests
 
         protected override UiSemanticNode GetSemanticNodeCore() =>
             new(UiSemanticRole.Group, _name, Bounds, UiSemanticState.Visible, []);
-    }
-
-    private sealed class Host(BSize viewport) : IUiHost
-    {
-        public BSize ViewportSize => viewport;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

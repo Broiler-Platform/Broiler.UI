@@ -33,7 +33,7 @@ public sealed class NativeCaptionAlignmentTests
         using var renderer = new Direct2DRenderer();
         using var menu = new StandardMenu { PresentationMode = UiMenuPresentationMode.ContextMenu, ItemHeight = height };
         menu.SetItems([new("commit", "Commit"), new("reset", "Reset"), new("show", "Show dialog"), new("logical", "Show logical dialog")]);
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(400, 300), scale));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300), scale));
         session.AddRoot(menu);
         session.RenderFrame();
         menu.OpenPopup();
@@ -62,7 +62,7 @@ public sealed class NativeCaptionAlignmentTests
         string[] names = ["Broiler.Graphics", "Broiler.Graphics.Windows", "Broiler.Input", "Broiler.Input.Camera",
             "Broiler.Input.Camera.Windows", "Broiler.Input.Keyboard", "Broiler.Input.Microphone", "Broiler.Input.Microphone.Windows"];
         list.SetItems(names.Select(name => new UiListItem(name, name + " — 0.1.0-preview.9")).ToArray());
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(620, 220), scale));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(620, 220), scale));
         using var container = new OffsetContainer(list);
         session.AddRoot(container);
         session.RenderFrame();
@@ -130,14 +130,5 @@ public sealed class NativeCaptionAlignmentTests
         double target = (bounds.Top + bounds.Height / 2) * scale;
         Assert.True(Math.Abs(inkCenter - target) <= 1,
             $"'{command.Text.Text}' at {scale * 100}%: ink center {inkCenter}, row center {target}.");
-    }
-
-    private sealed class Host(BSize size, double scale) : IUiHost
-    {
-        public BSize ViewportSize => size;
-        public double Scale => scale;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

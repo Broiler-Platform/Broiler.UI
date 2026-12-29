@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.ComboBox.Standard;
@@ -71,7 +70,7 @@ public sealed class ThemeTypographyTests
             var title = StandardLabel.Title("Subject");
             var section = new FormSection("Account identity");
             var root = new Container(button, edit, list, tabs, combo, label, title, section);
-            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new Host());
+            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(800, 2000)));
             session.AddRoot(root);
             session.RenderFrame();
             double buttonWidth = button.DesiredSize.Width;
@@ -105,7 +104,7 @@ public sealed class ThemeTypographyTests
             var custom = new BFontStyle("Consolas", 11);
             var button = new StandardButton { Text = "Code", Font = custom };
             var label = new StandardLabel("Fixed") { Font = custom };
-            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new Host());
+            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(800, 2000)));
             session.AddRoot(new Container(button, label));
 
             StandardThemeController.Apply(session, StandardThemeTokens.Dark.WithTextScale(1.5));
@@ -145,7 +144,7 @@ public sealed class ThemeTypographyTests
             var twoLine = new StandardListView { ItemPresenter = StandardTwoLineListItemPresenter.Instance };
             var single = new StandardListView();
             var tabs = new StandardTabView();
-            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new Host());
+            using var session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(800, 2000)));
             session.AddRoot(new Container(twoLine, single, tabs));
             session.RenderFrame();
             // The default font keeps today's sizes.
@@ -199,14 +198,5 @@ public sealed class ThemeTypographyTests
                 y += child.DesiredSize.Height;
             }
         }
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(800, 2000);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.UI.Button.Stage;
@@ -21,7 +20,7 @@ public sealed class StageMediaControlsTests
     [Fact]
     public void StageTileGrid_Navigates_2D_Virtualizes_And_Hands_Top_Row_Up_To_Header()
     {
-        var host = new MediaTestHost(new BSize(1280, 720));
+        var host = new RecordingUiHost(new BSize(1280, 720));
         using UiSession session = new StageUiSessionBuilder().Build(host);
         var navigator = new StageSpatialNavigator(session);
         var window = new StageWindow { Navigator = navigator };
@@ -64,7 +63,7 @@ public sealed class StageMediaControlsTests
     [Fact]
     public void A_Card_That_Gets_A_Subtitle_Makes_Room_For_It()
     {
-        using UiSession session = new StageUiSessionBuilder().Build(new MediaTestHost(new BSize(1280, 720)));
+        using UiSession session = new StageUiSessionBuilder().Build(new RecordingUiHost(new BSize(1280, 720)));
         var card = new StageMediaCard { Title = "Clip", PreferredSize = new BSize(200, 0) };
         var panel = new StagePanel { LayoutMode = UiPanelLayoutMode.Stack };
         panel.AddChild(card);
@@ -84,7 +83,7 @@ public sealed class StageMediaControlsTests
     [Fact]
     public void StageMediaStage_Lifts_Captions_Above_Visible_Transport_And_Hides_Concealed_Transport_Semantics()
     {
-        var host = new MediaTestHost(new BSize(1280, 720));
+        var host = new RecordingUiHost(new BSize(1280, 720));
         using UiSession session = new StageUiSessionBuilder().Build(host);
         var window = new StageWindow();
         var transport = new StageMediaTransport
@@ -135,13 +134,4 @@ public sealed class StageMediaControlsTests
             false,
             false,
             Source: InputEventSource.Synthetic));
-
-    private sealed class MediaTestHost(BSize size) : IUiHost
-    {
-        public BSize ViewportSize { get; } = size;
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
 }

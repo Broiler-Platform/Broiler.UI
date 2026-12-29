@@ -23,7 +23,7 @@ public sealed class MenuPresentationModeTests
         const string label = "Notes from the last save attempt...";
         var menu = new StandardMenu { PresentationMode = UiMenuPresentationMode.ContextMenu, PopupWidth = 100 };
         menu.SetItems([new UiMenuItem("save-notes", label)]);
-        using UiSession session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(viewportWidth, 400)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(viewportWidth, 400)));
         session.AddRoot(new TestContainer(menu, new BRect(0, 0, 100, 28)));
         session.RenderFrame();
         menu.OpenPopup();
@@ -68,7 +68,7 @@ public sealed class MenuPresentationModeTests
         else
             menu.SetItems([first, parent, separator, disabled]);
 
-        using UiSession session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(600, 400)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(600, 400)));
         session.AddRoot(new TestContainer(menu, new BRect(0, 0, 180, 28)));
         session.RenderFrame();
         if (mode == UiMenuPresentationMode.ContextMenu)
@@ -125,7 +125,7 @@ public sealed class MenuPresentationModeTests
         }
         else
             menu.SetItems([first, separator, last]);
-        using UiSession session = new StandardUiSessionBuilder().Build(new TestHost(new BSize(400, 300)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300)));
         session.AddRoot(new TestContainer(menu, new BRect(0, 0, 180, 28)));
         session.RenderFrame();
         if (mode == UiMenuPresentationMode.ContextMenu)
@@ -192,7 +192,7 @@ public sealed class MenuPresentationModeTests
         int invocationCount = 0;
         menu.ItemInvoked += (_, _) => invocationCount++;
 
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 0, 400, 28));
         session.AddRoot(root);
@@ -234,7 +234,7 @@ public sealed class MenuPresentationModeTests
         edit.Children.Add(new UiMenuItem("copy", "Copy"));
         menu.SetItems([file, edit]);
 
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(new TestContainer(menu, new BRect(0, 0, 400, 28)));
         session.RenderFrame();
@@ -275,7 +275,7 @@ public sealed class MenuPresentationModeTests
             OverflowGlyph = "⋮",
         };
         menu.SetItems([new UiMenuItem("1", "New"), new UiMenuItem("2", "Open")]);
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(20, 20, 36, 36));
         session.AddRoot(root);
@@ -303,7 +303,7 @@ public sealed class MenuPresentationModeTests
             OverflowGlyph = "☰",
         };
         menu.SetItems([new UiMenuItem("1", "Item")]);
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(20, 20, 36, 36));
         session.AddRoot(root);
@@ -327,7 +327,7 @@ public sealed class MenuPresentationModeTests
         UiMenuItem? invokedItem = null;
         menu.ItemInvoked += (_, e) => invokedItem = e.Item;
 
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(20, 20, 36, 36));
         session.AddRoot(root);
@@ -362,7 +362,7 @@ public sealed class MenuPresentationModeTests
         Assert.Equal(220, menu.DesiredSize.Width);
         Assert.Equal(3 * 36, menu.DesiredSize.Height);
 
-        var host = new TestHost(new BSize(600, 600));
+        var host = new RecordingUiHost(new BSize(600, 600));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 0, 220, 600));
         session.AddRoot(root);
@@ -389,7 +389,7 @@ public sealed class MenuPresentationModeTests
         UiMenuItem? invokedItem = null;
         menu.ItemInvoked += (_, e) => invokedItem = e.Item;
 
-        var host = new TestHost(new BSize(400, 400));
+        var host = new RecordingUiHost(new BSize(400, 400));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 0, 200, 400));
         session.AddRoot(root);
@@ -414,7 +414,7 @@ public sealed class MenuPresentationModeTests
         parentItem.Children.Add(new UiMenuItem("child", "Switch User"));
         menu.SetItems([parentItem]);
 
-        var host = new TestHost(new BSize(400, 400));
+        var host = new RecordingUiHost(new BSize(400, 400));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 0, 200, 400));
         session.AddRoot(root);
@@ -435,7 +435,7 @@ public sealed class MenuPresentationModeTests
         };
         menu.SetItems([new UiMenuItem("1", "Share"), new UiMenuItem("2", "Save")]);
 
-        var host = new TestHost(new BSize(500, 700));
+        var host = new RecordingUiHost(new BSize(500, 700));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(menu);
         session.RenderFrame();
@@ -460,7 +460,7 @@ public sealed class MenuPresentationModeTests
         };
         menu.SetItems([new UiMenuItem("1", "Option A"), new UiMenuItem("2", "Option B")]);
 
-        var host = new TestHost(new BSize(500, 700));
+        var host = new RecordingUiHost(new BSize(500, 700));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(menu);
         session.RenderFrame();
@@ -489,7 +489,7 @@ public sealed class MenuPresentationModeTests
         UiMenuItem? invokedItem = null;
         menu.ItemInvoked += (_, e) => invokedItem = e.Item;
 
-        var host = new TestHost(new BSize(400, 600));
+        var host = new RecordingUiHost(new BSize(400, 600));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(menu);
         session.RenderFrame();
@@ -526,7 +526,7 @@ public sealed class MenuPresentationModeTests
         menu.Measure(new BSize(400, 100));
         Assert.True(menu.DesiredSize.Height >= 48);
 
-        var host = new TestHost(new BSize(400, 600));
+        var host = new RecordingUiHost(new BSize(400, 600));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 550, 400, 50));
         session.AddRoot(root);
@@ -553,7 +553,7 @@ public sealed class MenuPresentationModeTests
         UiMenuItem? invokedItem = null;
         menu.ItemInvoked += (_, e) => invokedItem = e.Item;
 
-        var host = new TestHost(new BSize(400, 600));
+        var host = new RecordingUiHost(new BSize(400, 600));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 550, 400, 50));
         session.AddRoot(root);
@@ -577,7 +577,7 @@ public sealed class MenuPresentationModeTests
         more.Children.Add(new UiMenuItem("settings", "Settings"));
         menu.SetItems([more]);
 
-        var host = new TestHost(new BSize(400, 600));
+        var host = new RecordingUiHost(new BSize(400, 600));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var root = new TestContainer(menu, new BRect(0, 550, 400, 50));
         session.AddRoot(root);
@@ -638,23 +638,6 @@ public sealed class MenuPresentationModeTests
         protected override void ArrangeCore(BRect finalRect)
         {
             _child.Arrange(_childBounds);
-        }
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
         }
     }
 }

@@ -177,7 +177,7 @@ public sealed class ListViewFrameAndFocusRingTests
 
     private static BRenderCommand[] Render(StandardListView list, bool focused, string? scrollTo = null)
     {
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new ScrollbarThemeRoleTests.TestHost(new BSize(400, 300)));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(400, 300)));
         var root = new ScrollbarThemeRoleTests.FixedRoot((list, ListBounds));
         session.AddRoot(root);
         session.RenderFrame();
