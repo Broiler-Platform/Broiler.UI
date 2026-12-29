@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Text;
 

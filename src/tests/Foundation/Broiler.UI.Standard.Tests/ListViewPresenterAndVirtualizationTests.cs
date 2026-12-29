@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Broiler.Graphics;
-using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
@@ -10,11 +5,8 @@ using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.Input.Text;
-using Broiler.UI;
 using Broiler.UI.ListView;
 using Broiler.UI.ListView.Standard;
-using Broiler.UI.Standard;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

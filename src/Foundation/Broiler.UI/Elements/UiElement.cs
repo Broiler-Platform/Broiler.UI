@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 
 namespace Broiler.UI;

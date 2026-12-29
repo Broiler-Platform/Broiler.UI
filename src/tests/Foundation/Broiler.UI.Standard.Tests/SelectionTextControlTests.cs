@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
@@ -9,7 +7,6 @@ using Broiler.UI.ComboBox;
 using Broiler.UI.ComboBox.Standard;
 using Broiler.UI.Menu;
 using Broiler.UI.Menu.Standard;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

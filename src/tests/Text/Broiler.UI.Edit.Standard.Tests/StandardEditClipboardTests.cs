@@ -1,4 +1,3 @@
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.Input.Keyboard;
 using Broiler.UI.Standard;

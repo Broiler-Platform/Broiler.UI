@@ -1,5 +1,3 @@
-using Xunit;
-
 namespace Broiler.UI.Standard.Tests;
 
 /// <summary>

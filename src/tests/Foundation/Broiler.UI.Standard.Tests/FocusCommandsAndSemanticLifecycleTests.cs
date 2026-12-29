@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.CheckBox;
@@ -13,10 +9,8 @@ using Broiler.UI.RadioButton;
 using Broiler.UI.ScrollView.Standard;
 using Broiler.UI.Slider;
 using Broiler.UI.SpinBox.Standard;
-using Broiler.UI.Standard;
 using Broiler.UI.TabView.Standard;
 using Broiler.UI.TreeView;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

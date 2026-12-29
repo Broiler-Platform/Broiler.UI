@@ -1,10 +1,8 @@
 using Broiler.Graphics.Geometry;
-using Broiler.UI;
 using Broiler.UI.Edit.Standard;
 using Broiler.UI.Forms.Standard;
 using Broiler.UI.Label.Standard;
 using Broiler.UI.Panel.Standard;
-using Broiler.UI.Standard;
 using Broiler.UI.TabView.Standard;
 
 namespace Broiler.UI.Standard.Tests;

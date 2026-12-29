@@ -1,11 +1,8 @@
-using System.Linq;
-using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.UI.CheckBox.Standard;
 using Broiler.UI.RadioButton.Standard;
-using Broiler.UI.Standard;
 
 namespace Broiler.UI.Standard.Tests;
 
