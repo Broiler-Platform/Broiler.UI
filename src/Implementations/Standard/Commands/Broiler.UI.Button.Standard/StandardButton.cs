@@ -228,33 +228,9 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
         StandardControlPaint.FillRounded(context.RenderList, Bounds, background, CornerRadius);
         StandardControlPaint.StrokeRounded(context.RenderList, Bounds, border, CornerRadius, 1);
 
-        if (IconPainter is { } painter)
-        {
-            // The icon replaces the caption rather than joining it: a bar of icon buttons that
-            // also drew their text would be neither.
-            BRect box = IconBox();
-            if (!box.IsEmpty)
-                painter(context.RenderList, box, foreground);
-        }
-        else if (!string.IsNullOrEmpty(Text))
-        {
-            BSize textSize = BTextMeasurer.Measure(Text, Font).Size;
-            double x = Bounds.Left + Math.Max(0, (Bounds.Width - textSize.Width) / 2);
-            double y = Bounds.Top + Math.Max(0, (Bounds.Height - textSize.Height) / 2);
-
-            // A label wider than the button it names is cut off at the button's own edge rather
-            // than painted out across its neighbours — a button in a resizable dialog can end up
-            // narrower than the caption it was sized for.
-            context.RenderList.PushClip(Bounds);
-            StandardControlPaint.DrawText(context.RenderList, Text, Font, foreground, new BPoint(x, y), context.Host.Scale);
-            context.RenderList.PopClip();
-        }
-
-        // Only under keyboard navigation: a bar whose buttons ring themselves on click reads as
-        // a page of boxes, and the user already knows which one they clicked. The ring is drawn on the
-        // fill, so it takes the label's color where the ring's own would not show on it (ADR 0032).
-        if (Session?.FocusedElement == this && Session.IsFocusVisible)
-            StandardControlPaint.StrokeRounded(context.RenderList, StandardControlPaint.Inset(Bounds, 2), StandardControlPaint.FocusRingColor(FocusRing, background, foreground), Math.Max(0, CornerRadius - 2), 1);
+        StandardButtonPaint.DrawContent(
+            context, Bounds, Text, Font, IconPainter, IconExtent, foreground);
+        StandardButtonPaint.DrawFocusRing(context, this, FocusRing, background, foreground, CornerRadius);
     }
 
     protected override bool OnInput(UiInputEvent input)
@@ -389,21 +365,5 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
 
         // The label goes with the fill ResolveBackground draws: the hover fill only while not pressed.
         return _isHovering && !_isPressed ? SecondaryHoverForeground : Foreground;
-    }
-
-    /// <summary>
-    /// The square the icon is drawn in: centred, and never larger than the control it sits in.
-    /// </summary>
-    private BRect IconBox()
-    {
-        double extent = Math.Min(IconExtent, Math.Min(Bounds.Width, Bounds.Height));
-        if (!(extent > 0))
-            return BRect.Empty;
-
-        return new BRect(
-            Bounds.Left + ((Bounds.Width - extent) / 2),
-            Bounds.Top + ((Bounds.Height - extent) / 2),
-            extent,
-            extent);
     }
 }
