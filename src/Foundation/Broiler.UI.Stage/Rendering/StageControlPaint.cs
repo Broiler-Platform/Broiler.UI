@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
@@ -162,6 +163,11 @@ public static class StageControlPaint
         renderList.DrawText(run, new BPoint(x, y));
     }
 
+    /// <summary>
+    /// <paramref name="text"/> when it fits <paramref name="maxWidth"/>, and otherwise its longest beginning that fits
+    /// with an ellipsis, without the space it may end in. Whole text elements are kept or dropped, so an emoji or a
+    /// letter with its accents is never cut in two. Empty when not even the ellipsis fits.
+    /// </summary>
     public static string FitTextWithEllipsis(string text, BFontStyle font, double maxWidth)
     {
         if (string.IsNullOrEmpty(text))
@@ -176,18 +182,20 @@ public static class StageControlPaint
         if (BTextMeasurer.Measure(Ellipsis, font).Size.Width > maxWidth)
             return string.Empty;
 
-        int low = 0;
-        int high = text.Length;
-        while (low < high)
+        // The text itself does not fit, so at least its last element goes.
+        int[] elementStarts = StringInfo.ParseCombiningCharacters(text);
+        int fits = 0;
+        int tooLong = elementStarts.Length;
+        while (tooLong - fits > 1)
         {
-            int mid = (low + high + 1) / 2;
-            string candidate = string.Concat(text.AsSpan(0, mid), Ellipsis);
+            int middle = (fits + tooLong) / 2;
+            string candidate = string.Concat(text.AsSpan(0, elementStarts[middle]), Ellipsis);
             if (BTextMeasurer.Measure(candidate, font).Size.Width <= maxWidth)
-                low = mid;
+                fits = middle;
             else
-                high = mid - 1;
+                tooLong = middle;
         }
 
-        return low <= 0 ? Ellipsis : string.Concat(text.AsSpan(0, low).TrimEnd(), Ellipsis);
+        return string.Concat(text.AsSpan(0, elementStarts[fits]).TrimEnd(), Ellipsis);
     }
 }
