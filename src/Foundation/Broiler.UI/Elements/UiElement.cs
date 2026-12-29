@@ -849,6 +849,7 @@ public abstract class UiElement : IDisposable, IUiFocusable
         foreach (UiElement child in _children)
             child.DetachFromSession();
         OnDetached();
+        Session.ForgetInvalidation(this);
         Session = null;
         _isMeasureValid = false;
         _isArrangeValid = false;

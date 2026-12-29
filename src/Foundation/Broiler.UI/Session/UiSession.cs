@@ -9,7 +9,10 @@ namespace Broiler.UI;
 public sealed class UiSession : IDisposable
 {
     private readonly List<UiElement> _roots = [];
+    // One entry per element. While a frame is under way the entries it started with are no longer indexed, so what
+    // is invalidated meanwhile gets an entry of its own, which outlives the frame.
     private readonly List<UiInvalidation> _invalidations = [];
+    private readonly Dictionary<UiElement, int> _invalidationIndex = new(ReferenceEqualityComparer.Instance);
     private readonly List<UiElement> _modalElements = [];
     private readonly Dictionary<long, TouchRoute> _touchRoutes = [];
     // Elements whose StructureChanged waits for the end of the input dispatch or frame under way, in
@@ -40,6 +43,11 @@ public sealed class UiSession : IDisposable
 
     public IReadOnlyList<UiElement> Roots => _roots;
 
+    /// <summary>
+    /// What was invalidated since the last frame, in no particular order: one entry per element, with every kind asked
+    /// for. An element that leaves the session is dropped. (During a frame, an element can have a second entry for what
+    /// was invalidated meanwhile.)
+    /// </summary>
     public IReadOnlyList<UiInvalidation> Invalidations => _invalidations;
 
     public bool HasPendingInvalidations => _invalidations.Count > 0;
@@ -228,10 +236,53 @@ public sealed class UiSession : IDisposable
             return;
 
         var invalidation = new UiInvalidation(element, kind);
-        _invalidations.Add(invalidation);
+        RecordInvalidation(invalidation);
         Host.Invalidate(invalidation);
         if (kind.HasFlag(UiInvalidationKind.Semantic))
             RaiseSemanticChanged(element, UiSemanticChangeKind.StateChanged);
+    }
+
+    // Merged, so a host that draws no frames, such as a minimized window, does not collect an entry per change.
+    private void RecordInvalidation(UiInvalidation invalidation)
+    {
+        if (_invalidationIndex.TryGetValue(invalidation.Element, out int index))
+        {
+            _invalidations[index] = invalidation with { Kind = _invalidations[index].Kind | invalidation.Kind };
+            return;
+        }
+
+        _invalidationIndex.Add(invalidation.Element, _invalidations.Count);
+        _invalidations.Add(invalidation);
+    }
+
+    /// <summary>Drops what is recorded for an element that leaves the session, which would keep it alive until the next frame.</summary>
+    internal void ForgetInvalidation(UiElement element)
+    {
+        if (!_invalidationIndex.Remove(element, out int index))
+            return;
+
+        // The last entry takes the place of the one that goes. During a frame both are entries made meanwhile, since
+        // no others are indexed.
+        int last = _invalidations.Count - 1;
+        if (index != last)
+        {
+            _invalidations[index] = _invalidations[last];
+            _invalidationIndex[_invalidations[index].Element] = index;
+        }
+
+        _invalidations.RemoveAt(last);
+    }
+
+    // Removes the entries a frame started with, once it has drawn them, and indexes the rest again.
+    private void EndInvalidationFrame(int drawnCount)
+    {
+        IReadOnlyList<UiInvalidation> remaining = _invalidations.Count == drawnCount
+            ? []
+            : _invalidations.GetRange(drawnCount, _invalidations.Count - drawnCount);
+        _invalidations.Clear();
+        _invalidationIndex.Clear();
+        foreach (UiInvalidation invalidation in remaining)
+            RecordInvalidation(invalidation);
     }
 
     public void AnnounceStatus(UiElement source, string message)
@@ -294,9 +345,11 @@ public sealed class UiSession : IDisposable
     {
         ThrowIfDisposed();
         BeginStructureBatch();
+        int initialInvalidationCount = _invalidations.Count;
+        int drawnInvalidationCount = 0;
+        _invalidationIndex.Clear();
         try
         {
-            int initialInvalidationCount = _invalidations.Count;
             BRenderList renderList = Host.CreateRenderList(_lastCommandCount);
             var context = new UiRenderContext(renderList, this, Host);
 
@@ -311,12 +364,12 @@ public sealed class UiSession : IDisposable
             renderList.Validate();
             _lastCommandCount = renderList.Count;
             Host.Present(renderList);
-            if (initialInvalidationCount > 0)
-                _invalidations.RemoveRange(0, Math.Min(initialInvalidationCount, _invalidations.Count));
+            drawnInvalidationCount = Math.Min(initialInvalidationCount, _invalidations.Count);
             return renderList;
         }
         finally
         {
+            EndInvalidationFrame(drawnInvalidationCount);
             EndStructureBatch();
         }
     }
@@ -490,6 +543,7 @@ public sealed class UiSession : IDisposable
             root.Dispose();
         _roots.Clear();
         _invalidations.Clear();
+        _invalidationIndex.Clear();
         _structureChanges.Clear();
         FocusedElement = null;
         CapturedElement = null;
