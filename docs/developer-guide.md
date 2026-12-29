@@ -66,7 +66,7 @@ Broiler.UI/
 ### Build Configurations
 
 `Broiler.UI.slnx` provides six build configurations:
-- `Debug` / `Release`: Builds the packable platform-neutral runtime libraries and all test suites. This is the configuration verified in CI.
+- `Debug` / `Release`: Builds the packable platform-neutral runtime libraries and all test suites. CI tests and packs this configuration.
 - `Debug-Windows` / `Release-Windows`: Includes the Windows-specific Direct2D sample host (`Broiler.UI.Win32.Demo`).
 - `Debug-Linux` / `Release-Linux`: Includes the Linux OpenGL sample host (`Broiler.UI.Linux.Demo`).
 
@@ -160,7 +160,7 @@ Triggers on push to `main`, pull requests, workflow dispatch, and calls from the
 1. Sets up .NET 10.0.x and Node.js 24.
 2. Runs Node.js preview version selection tests (`eng/resolve-preview-version.test.mjs`).
 3. Verifies single-assembly-per-name graph (`scripts/check-component-graph.sh`).
-4. Builds the solution in `Release` configuration.
+4. Builds the solution as `Release-Linux`: everything in `Release`, and the Linux demo.
 5. Runs test suites with `eng/run-tests.ps1` (enforcing nonempty TRX report generation).
 6. Uploads test report artifacts.
 7. Packs and verifies every package via `eng/pack.ps1`.

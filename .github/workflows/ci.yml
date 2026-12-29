@@ -52,12 +52,13 @@ jobs:
           CONFIGURATION: Release
 
       - name: Build
+        # Release plus the Linux demo, which nothing else compiles.
         run: |
           args=()
           if [ -n "$PACKAGE_VERSION" ]; then
             args+=("-p:Version=$PACKAGE_VERSION" "-p:PackageVersion=$PACKAGE_VERSION")
           fi
-          dotnet build Broiler.UI.slnx -c Release --nologo "${args[@]}"
+          dotnet build Broiler.UI.slnx -c Release-Linux --nologo "${args[@]}"
 
       - name: Test
         # xUnit timeouts require async tests; bound the synchronous suite here.
