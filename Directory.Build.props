@@ -11,10 +11,6 @@
   <!-- Broiler NuGet packaging metadata (vendored; do not edit by hand). -->
   <Import Project="$(MSBuildThisFileDirectory)eng\Broiler.Packaging.props" />
 
-  <PropertyGroup Condition="'$(BroilerSharedParagraphComposition)' == 'true'">
-    <DefineConstants>$(DefineConstants);BROILER_SHARED_PARAGRAPH_COMPOSITION</DefineConstants>
-  </PropertyGroup>
-
   <!-- Custom platform configurations inherit the matching Debug or Release
        settings unless the parent build has already applied them. -->
   <PropertyGroup Condition="'$(BroilerBaseConfiguration)' == ''">
