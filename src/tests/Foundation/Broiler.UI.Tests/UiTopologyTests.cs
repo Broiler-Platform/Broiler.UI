@@ -25,7 +25,7 @@ public sealed class UiTopologyTests
     {
         ProjectInfo[] projects = UiProjects();
 
-        // Guard against a silently empty sweep: if root detection or the submodule filter
+        // Guard against a silently empty sweep: if root detection or the checkout filter
         // ever misfires, every rule in this class would pass without inspecting anything.
         Assert.True(projects.Length >= 50, $"Expected the full project set, found {projects.Length}.");
 
@@ -185,7 +185,7 @@ public sealed class UiTopologyTests
     private static ProjectInfo[] UiProjects()
     {
         string componentRoot = FindComponentRoot();
-        string[] submodules = SubmodulePaths(componentRoot);
+        string[] checkouts = NestedCheckouts(componentRoot);
 
         return Directory
             .EnumerateFiles(componentRoot, "*.csproj", SearchOption.AllDirectories)
@@ -194,27 +194,21 @@ public sealed class UiTopologyTests
                 path,
                 Path.GetRelativePath(componentRoot, path).Replace('\\', '/')))
             .Where(static project => !IsBuildOutput(project.RelativePath))
-            // Cross-component submodules carry their own topology rules; only this
-            // repository's own projects are governed here.
-            .Where(project => !submodules.Any(submodule =>
-                project.RelativePath.StartsWith(submodule + "/", StringComparison.Ordinal)))
+            // Other components checked out inside this one, as the WebAssembly demo needs, carry
+            // their own topology rules; only this repository's own projects are governed here.
+            .Where(project => !checkouts.Any(checkout =>
+                project.RelativePath.StartsWith(checkout + "/", StringComparison.Ordinal)))
             .OrderBy(static project => project.RelativePath, StringComparer.Ordinal)
             .ToArray();
     }
 
-    private static string[] SubmodulePaths(string componentRoot)
-    {
-        string gitmodules = Path.Combine(componentRoot, ".gitmodules");
-        if (!File.Exists(gitmodules))
-            return [];
-
-        return File.ReadAllLines(gitmodules)
-            .Select(static line => line.Trim())
-            .Where(static line => line.StartsWith("path", StringComparison.Ordinal))
-            .Select(static line => line[(line.IndexOf('=') + 1)..].Trim().Replace('\\', '/'))
-            .Where(static path => path.Length > 0)
+    // A clone has a .git folder, and a submodule or a worktree a .git file.
+    private static string[] NestedCheckouts(string componentRoot) =>
+        Directory
+            .EnumerateDirectories(componentRoot)
+            .Where(static directory => Path.Exists(Path.Combine(directory, ".git")))
+            .Select(static directory => Path.GetFileName(directory))
             .ToArray();
-    }
 
     private static ProjectReferenceInfo[] ProjectReferences(ProjectInfo project)
     {
