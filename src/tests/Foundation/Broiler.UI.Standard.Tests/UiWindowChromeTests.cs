@@ -1,7 +1,6 @@
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.Imaging;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Resources;
 using Broiler.Input;
 using Broiler.Input.Mouse;
@@ -24,7 +23,7 @@ public sealed class UiWindowChromeTests
     [Fact]
     public void A_Logical_Subwindow_Always_Draws_Its_Own_Title_Bar()
     {
-        var host = new PlainHost();
+        var host = new RecordingUiHost(new BSize(640, 480));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var owner = new StandardWindow();
         session.AddRoot(owner);
@@ -37,7 +36,7 @@ public sealed class UiWindowChromeTests
     [Fact]
     public void A_Root_Window_Leaves_The_Title_Bar_To_A_Host_Without_The_Chrome_Capability()
     {
-        var host = new PlainHost();
+        var host = new RecordingUiHost(new BSize(640, 480));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         var window = new StandardWindow { Title = "Main" };
         session.AddRoot(window);
@@ -431,30 +430,9 @@ public sealed class UiWindowChromeTests
             new InputTimestamp(1, TimeSpan.TicksPerSecond, "test"),
             1);
 
-    private sealed class PlainHost : IUiHost
-    {
-        public BSize ViewportSize => new(640, 480);
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
-
     /// <summary>A primary host that also drives its native window's chrome — the frameless case.</summary>
-    private sealed class FakeChromeHost : IUiHost, IUiWindowChromeHost
+    private sealed class FakeChromeHost() : RecordingUiHost(new BSize(400, 300)), IUiWindowChromeHost
     {
-        public BSize ViewportSize => new(400, 300);
-
-        public double Scale => 1.0;
-
         public UiHostWindowChrome Chrome { get; set; } = UiHostWindowChrome.Owner;
 
         public bool IsResizable { get; set; } = true;
@@ -475,16 +453,6 @@ public sealed class UiWindowChromeTests
         public List<UiWindowEdge> ResizeDrags { get; } = [];
 
         public event EventHandler? WindowStateChanged;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
 
         public void SetWindowState(UiHostWindowState state)
         {

@@ -16,4 +16,10 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+
+  <!-- The fake host every suite draws into. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Shared\RecordingUiHost.cs" Link="Shared\RecordingUiHost.cs" />
+    <Using Include="Broiler.UI.Testing" />
+  </ItemGroup>
 </Project>

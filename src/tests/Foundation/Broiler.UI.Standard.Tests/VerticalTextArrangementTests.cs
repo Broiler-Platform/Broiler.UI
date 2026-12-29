@@ -27,13 +27,13 @@ public sealed class VerticalTextArrangementTests
     public void Default_Button_And_Menu_Baselines_Align_To_Device_Pixels(double scale, double height)
     {
         using var button = new StandardButton { Text = "Hg" };
-        using var buttonSession = new StandardUiSessionBuilder().Build(new Host(new BSize(220, height), scale));
+        using var buttonSession = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(220, height), scale));
         buttonSession.AddRoot(button);
         AssertPixelAligned(Assert.Single(buttonSession.RenderFrame().Commands.OfType<BRenderCommand.DrawText>()), button.Bounds, scale);
 
         using var menu = new StandardMenu();
         menu.SetItems([new UiMenuItem("item", "Hg")]);
-        using var menuSession = new StandardUiSessionBuilder().Build(new Host(new BSize(220, height), scale));
+        using var menuSession = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(220, height), scale));
         menuSession.AddRoot(menu);
         AssertPixelAligned(Assert.Single(menuSession.RenderFrame().Commands.OfType<BRenderCommand.DrawText>()), menu.TopLevelBounds[0], scale);
     }
@@ -55,7 +55,7 @@ public sealed class VerticalTextArrangementTests
     {
         using var menu = new StandardMenu { PresentationMode = UiMenuPresentationMode.ContextMenu, ItemHeight = height };
         menu.SetItems([new UiMenuItem("first", "Hg"), new UiMenuItem("second", "Hg"), new UiMenuItem("third", "Hg")]);
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(400, 300), scale));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300), scale));
         session.AddRoot(menu);
         session.RenderFrame();
         menu.OpenPopup();
@@ -71,7 +71,7 @@ public sealed class VerticalTextArrangementTests
     public void Buttons_Center_Their_Caption_Ink_When_The_Caption_Changes(double size, double height)
     {
         using var button = new StandardButton { Text = "OK", Font = new BFontStyle("Arial", size) };
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(220, height)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(220, height)));
         session.AddRoot(button);
         var first = Assert.Single(session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>());
         AssertCentered(first, button.Bounds);
@@ -86,7 +86,7 @@ public sealed class VerticalTextArrangementTests
     public void Labels_Center_The_Whole_Text_Block(string text, int lines)
     {
         using var label = new StandardLabel { Text = text, Wrapping = UiTextWrapping.Wrap };
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(300, 100)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(300, 100)));
         session.AddRoot(label);
         var commands = session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>().ToArray();
         Assert.Equal(lines, commands.Length);
@@ -106,7 +106,7 @@ public sealed class VerticalTextArrangementTests
     [InlineData(50)]
     public void Every_Dialog_Title_Is_Centered_In_Its_Title_Bar(double height)
     {
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(900, 700)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(900, 700)));
         var owner = new StandardWindow();
         session.AddRoot(owner);
         const string title = "Title with gy";
@@ -126,7 +126,7 @@ public sealed class VerticalTextArrangementTests
     {
         using var list = new StandardListView { Font = new BFontStyle("Arial", size), ItemHeight = 50 };
         list.SetItems([new UiListItem("first", "First"), new UiListItem("second", "Second")]);
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(400, 180)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 180)));
         session.AddRoot(list);
         var commands = session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>().ToArray();
         Assert.Equal(2, commands.Length);
@@ -148,7 +148,7 @@ public sealed class VerticalTextArrangementTests
     public void Rendered_Label_Ink_Is_Centered_In_Pixels(double size, int height)
     {
         using var label = new StandardLabel { Text = "Hg", Font = new BFontStyle("Arial", size), Foreground = BColor.Black };
-        using var session = new StandardUiSessionBuilder().Build(new Host(new BSize(200, height)));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(200, height)));
         session.AddRoot(label);
         using var renderer = new BImageRenderer();
         using var bitmap = renderer.RenderToImage(session.RenderFrame(), BSurfaceDescriptor.Default(new BSize(200, height)), new BFrameContext(BColor.White));
@@ -193,14 +193,5 @@ public sealed class VerticalTextArrangementTests
         }
         Assert.InRange(Math.Abs(center - (4 + bounds.Height / 2)), 0, 1);
         Assert.True(rows[0] >= 4 && rows[^1] < 4 + bounds.Height);
-    }
-
-    private sealed class Host(BSize size, double scale = 1) : IUiHost
-    {
-        public BSize ViewportSize => size;
-        public double Scale => scale;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

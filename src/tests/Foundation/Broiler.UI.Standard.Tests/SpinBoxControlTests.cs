@@ -306,30 +306,13 @@ public sealed class SpinBoxControlTests
     {
         internal static SpinFixture Create(double value)
         {
-            UiSession session = new StandardUiSessionBuilder().Build(new TestHost());
+            UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 200)));
             var spin = new StandardSpinBox { Minimum = 0, Maximum = 100, Value = value };
             session.AddRoot(spin);
             spin.Measure(new BSize(200, 40));
             spin.Arrange(new BRect(10, 10, 160, 32));
             session.SetFocus(spin.Edit);
             return new SpinFixture(session, spin);
-        }
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(400, 200);
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
         }
     }
 }

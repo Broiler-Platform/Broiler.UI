@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI.Standard;
 using Broiler.UI.TreeView.Standard;
 
@@ -78,7 +77,7 @@ public sealed class TreeRowsInViewSemanticsTests
     [Fact]
     public void Resizing_The_Tree_Tells_Hosts_The_Rows_In_View_Changed()
     {
-        var host = new ResizableHost(new BSize(300, 200));
+        var host = new RecordingUiHost(new BSize(300, 200));
         using UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -111,7 +110,7 @@ public sealed class TreeRowsInViewSemanticsTests
         // StandardTreeView works out how many rows fit inside its arrange, at its first layout and on
         // every resize. While every row is in view either way, the children are the same, so nothing
         // is said from inside the layout and nothing is left pending for another frame.
-        var host = new ResizableHost(new BSize(300, 200));
+        var host = new RecordingUiHost(new BSize(300, 200));
         using UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -182,22 +181,5 @@ public sealed class TreeRowsInViewSemanticsTests
         }
 
         private static string Label(TreeNodeId node) => node.Value[(node.Value.LastIndexOf('/') + 1)..];
-    }
-
-    private sealed class ResizableHost(BSize size) : IUiHost
-    {
-        public BSize ViewportSize { get; set; } = size;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

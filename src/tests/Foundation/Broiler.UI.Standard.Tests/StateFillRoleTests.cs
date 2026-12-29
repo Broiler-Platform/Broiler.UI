@@ -229,7 +229,7 @@ public sealed class StateFillRoleTests
         /// <summary>A spin box themed with <paramref name="theme"/>, or left as built when that is null.</summary>
         public static SpinFixture Create(StandardThemeTokens? theme)
         {
-            UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost());
+            UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(160, 32)));
             var spin = new StandardSpinBox { Minimum = 0, Maximum = 100, Value = 5 };
             if (theme is not null)
                 spin.ApplyTheme(theme);
@@ -253,14 +253,5 @@ public sealed class StateFillRoleTests
         }
 
         public void Dispose() => Session.Dispose();
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(160, 32);
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

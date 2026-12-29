@@ -64,7 +64,7 @@ public sealed class StandardSplitterTests
 
     private static SplitterScene Create()
     {
-        var host = new Host();
+        var host = new RecordingUiHost(new BSize(200, 10));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -98,22 +98,5 @@ public sealed class StandardSplitterTests
         StandardInputRoute Route) : IDisposable
     {
         public void Dispose() => Session.Dispose();
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(200, 10);
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

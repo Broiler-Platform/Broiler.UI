@@ -54,29 +54,12 @@ public sealed class DisabledToggleRenderingTests
 
     private static BRenderList Render(UiElement element)
     {
-        UiSession session = new StandardUiSessionBuilder().Build(new TestHost());
+        UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 200)));
         session.AddRoot(element);
         element.Measure(new BSize(200, 40));
         element.Arrange(new BRect(10, 10, 160, 24));
         BRenderList list = session.RenderFrame();
         list.Validate();
         return list;
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(400, 200);
-
-        public double Scale => 1.0;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

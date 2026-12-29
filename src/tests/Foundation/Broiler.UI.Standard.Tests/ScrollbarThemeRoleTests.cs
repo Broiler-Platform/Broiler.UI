@@ -284,7 +284,7 @@ public sealed class ScrollbarThemeRoleTests
 
     internal static BRenderList Render(UiElement element)
     {
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new TestHost(new BSize(400, 300)));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(400, 300)));
         var root = new FixedRoot((element, ControlBounds));
         session.AddRoot(root);
 
@@ -372,15 +372,6 @@ public sealed class ScrollbarThemeRoleTests
                 child.Arrange(rect);
         }
     }
-
-    internal sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
 }
 
 /// <summary>
@@ -427,7 +418,7 @@ public sealed class ScrollbarSharedPaletteTests
 
         using UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
-            .Build(new ScrollbarThemeRoleTests.TestHost(new BSize(720, 280)));
+            .Build(new RecordingUiHost(new BSize(720, 280)));
         session.AddRoot(new ScrollbarThemeRoleTests.FixedRoot(children));
         try
         {

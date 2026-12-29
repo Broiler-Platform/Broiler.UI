@@ -31,7 +31,7 @@ public sealed class TextTrimmingTests
     {
         foreach (double width in Widths())
         {
-            using UiSession session = new StandardUiSessionBuilder().Build(new Host(new BSize(width, 30)));
+            using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(width, 30)));
             session.AddRoot(new StandardLabel { Text = Text, Trimming = UiTextTrimming.CharacterEllipsis });
             string drawn = session.RenderFrame().Commands.OfType<BRenderCommand.DrawText>().SingleOrDefault()?.Text.Text ?? string.Empty;
             Assert.Equal(Longest(width, "..."), drawn);
@@ -68,22 +68,5 @@ public sealed class TextTrimmingTests
 
         return StringInfo.ParseCombiningCharacters(Text).Reverse().Select(start => Text[..start])
             .First(beginning => BTextMeasurer.MeasureAdvance(beginning, Font) <= room) + ellipsis;
-    }
-
-    private sealed class Host(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

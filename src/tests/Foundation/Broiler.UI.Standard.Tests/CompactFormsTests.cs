@@ -43,7 +43,7 @@ public sealed class CompactFormsTests
             save.Font = save.Font with { Size = save.Font.Size * textScale };
             cancel.Font = cancel.Font with { Size = cancel.Font.Size * textScale };
             using var surface = new FormSurface(fields, FormSurface.ActionBar(save, cancel), feedback);
-            using var session = new StandardUiSessionBuilder().Build(new Host(width, 480));
+            using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(width, 480)));
             session.AddRoot(surface);
             session.RenderFrame();
             Assert.InRange(save.Bounds.Top, surface.Content.Bounds.Bottom, 480);
@@ -70,7 +70,7 @@ public sealed class CompactFormsTests
         using var section = new FormSection("Cc & Bcc", collapsible: true);
         var edit = new StandardEdit { Text = "hidden@example.test" };
         section.Content.AddChild(new FormField("Bcc", edit));
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(section);
         session.RenderFrame();
         session.SetFocus(edit);
@@ -103,7 +103,7 @@ public sealed class CompactFormsTests
         using var surface = new FormSurface(new StandardPanel(), FormSurface.ActionBar(), feedback);
         var size = surface.Measure(new BSize(double.PositiveInfinity, double.PositiveInfinity));
         Assert.True(double.IsFinite(size.Width) && double.IsFinite(size.Height));
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         var announced = new List<string?>();
         session.SemanticChanged += (_, e) => { if (e.Change == UiSemanticChangeKind.StatusAnnounced) announced.Add(e.Message); };
@@ -120,7 +120,7 @@ public sealed class CompactFormsTests
         for (int index = 1; index <= 12; index++)
             fields.AddChild(last = new FormField($"Field {index}", new StandardEdit()));
         using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), new InlineFeedback());
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
 
@@ -140,7 +140,7 @@ public sealed class CompactFormsTests
         for (int index = 1; index <= 12; index++)
             fields.AddChild(last = new FormField($"Field {index}", new StandardEdit()));
         using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), new InlineFeedback());
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
 
@@ -216,7 +216,7 @@ public sealed class CompactFormsTests
         foreach (var edit in edits)
             fields.AddChild(new FormField("Email address", edit));
         using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), new InlineFeedback());
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
         session.SetFocus(edits[0]);
@@ -253,7 +253,7 @@ public sealed class CompactFormsTests
                 fields.AddChild(new FormField("Email address", edit));
             var feedback = new InlineFeedback();
             using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), feedback);
-            using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+            using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
             session.AddRoot(surface);
             session.RenderFrame();
             session.SetFocus(edits[0]);
@@ -293,7 +293,7 @@ public sealed class CompactFormsTests
         var feedback = new InlineFeedback();
         var edit = new StandardEdit();
         using var surface = new FormSurface(new FormField("Email address", edit), FormSurface.ActionBar(new StandardButton { Text = "Save" }), feedback);
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         feedback.Set("Settings saved.", FeedbackKind.Success);
         session.RenderFrame();
@@ -321,7 +321,7 @@ public sealed class CompactFormsTests
         fields.AddChild(edit);
         var viewport = new FormViewport(fields);
         double natural = fields.Measure(new BSize(638, double.PositiveInfinity)).Height;
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, natural + (2 * viewport.Scroll.VerticalContentInset) - overflow));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, natural + (2 * viewport.Scroll.VerticalContentInset) - overflow)));
         session.AddRoot(viewport);
         session.RenderFrame();
         Assert.False(viewport.Scroll.HasVerticalScrollbar);
@@ -342,7 +342,7 @@ public sealed class CompactFormsTests
         foreach (var edit in edits)
             fields.AddChild(new FormField("Email address", edit));
         using var surface = new FormSurface(fields, FormSurface.ActionBar(new StandardButton { Text = "Save" }), new InlineFeedback());
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
         BRect first = edits[0].Bounds;
@@ -381,7 +381,7 @@ public sealed class CompactFormsTests
         banners.AddChild(info);
         banners.AddChild(error);
         using var surface = new FormSurface(new StandardPanel(), FormSurface.ActionBar(new StandardButton { Text = "Send" }), banners);
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         session.RenderFrame();
         Assert.Equal(480 - 12, surface.Actions.Bounds.Bottom, 6);
@@ -405,7 +405,7 @@ public sealed class CompactFormsTests
         using var surface = new FormSurface(new StandardPanel(), FormSurface.ActionBar(new StandardButton { Text = "Save" }), feedback);
         // A viewport that wants all it is offered reports the size the form measured it at.
         surface.Content.Scroll.PreferredSize = new BSize(10_000, 10_000);
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(surface);
         feedback.Set("Settings saved.", FeedbackKind.Success);
         session.RenderFrame();
@@ -455,7 +455,7 @@ public sealed class CompactFormsTests
             foreach (var field in Fields)
                 panel.AddChild(field);
             Surface = new FormSurface(panel, FormSurface.ActionBar(new StandardButton { Text = "Save" }), Feedback);
-            Session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+            Session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
             Session.AddRoot(Surface);
             Session.RenderFrame();
         }
@@ -484,14 +484,5 @@ public sealed class CompactFormsTests
     {
         protected override BSize MeasureCore(BSize availableSize) =>
             new(double.IsFinite(availableSize.Width) ? availableSize.Width : 0, height);
-    }
-
-    private sealed class Host(double width, double height) : IUiHost
-    {
-        public BSize ViewportSize => new(width, height);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

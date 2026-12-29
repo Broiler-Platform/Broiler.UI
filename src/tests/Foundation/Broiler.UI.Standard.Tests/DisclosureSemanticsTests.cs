@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.ComboBox;
@@ -102,7 +101,7 @@ public sealed class DisclosureSemanticsTests
         using var section = new FormSection("Cc and Bcc", collapsible: true, expanded: false);
         var bcc = new StandardEdit { Text = "hidden@example.test" };
         section.Content.AddChild(new FormField("Bcc", bcc));
-        using var session = new StandardUiSessionBuilder().Build(new Host(640, 480));
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(section);
         session.RenderFrame();
 
@@ -128,7 +127,7 @@ public sealed class DisclosureSemanticsTests
     public void ChangingTheSectionInvalidatesTheToggleSemantics()
     {
         using var section = new FormSection("Cc and Bcc", collapsible: true, expanded: false);
-        var host = new Host(640, 480);
+        var host = new RecordingUiHost(new BSize(640, 480));
         using var session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(section);
         session.RenderFrame();
@@ -224,14 +223,5 @@ public sealed class DisclosureSemanticsTests
         public bool Expand() => !IsExpanded && (IsExpanded = true);
 
         public bool Collapse() => IsExpanded && !(IsExpanded = false);
-    }
-
-    private sealed class Host(int width, int height) : IUiHost
-    {
-        public BSize ViewportSize => new(width, height);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

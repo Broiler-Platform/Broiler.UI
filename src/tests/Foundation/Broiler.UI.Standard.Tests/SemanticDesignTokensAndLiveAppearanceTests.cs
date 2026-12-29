@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.Edit.Standard;
@@ -421,11 +420,8 @@ public sealed class SemanticDesignTokensAndLiveAppearanceTests : IDisposable
             .Build(host);
     }
 
-    private sealed class SettingsThemeHost(BSize viewportSize, UiSystemSettings? settings = null) : IUiHost, IUiSystemSettingsHost
+    private sealed class SettingsThemeHost(BSize viewportSize, UiSystemSettings? settings = null) : RecordingUiHost(viewportSize), IUiSystemSettingsHost
     {
-        public BSize ViewportSize { get; } = viewportSize;
-        public double Scale => 1.0;
-        public List<UiInvalidation> Invalidations { get; } = [];
         public UiSystemSettings Settings { get; set; } = settings ?? UiSystemSettings.Default;
 
         public event EventHandler<UiSystemSettingsChangedEventArgs>? SettingsChanged;
@@ -435,10 +431,6 @@ public sealed class SemanticDesignTokensAndLiveAppearanceTests : IDisposable
             Settings = newSettings;
             SettingsChanged?.Invoke(this, new UiSystemSettingsChangedEventArgs(newSettings));
         }
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-        public void Present(BRenderList renderList) { }
     }
 
     private sealed class FixedClock : IUiClock

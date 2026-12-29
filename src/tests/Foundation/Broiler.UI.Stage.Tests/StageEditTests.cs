@@ -98,7 +98,7 @@ public sealed class StageEditTests
         panel.AddChild(other);
         var scroll = new StageScrollView();
         scroll.AddChild(panel);
-        using UiSession session = new StageUiSessionBuilder().Build(new TestStageHost(new BSize(400, 300)));
+        using UiSession session = new StageUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300)));
         session.AddRoot(scroll);
         session.RenderFrame();
         session.SetFocus(edit);
@@ -118,7 +118,7 @@ public sealed class StageEditTests
     private static UiSession Edit(out StageEdit edit)
     {
         edit = new StageEdit();
-        UiSession session = new StageUiSessionBuilder().Build(new TestStageHost(new BSize(400, 300)));
+        UiSession session = new StageUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300)));
         session.AddRoot(edit);
         session.RenderFrame();
         session.SetFocus(edit);

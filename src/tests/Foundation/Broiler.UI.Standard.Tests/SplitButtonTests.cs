@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
@@ -154,7 +153,7 @@ public sealed class SplitButtonTests
     {
         split = new StandardSplitButton { Text = "Launch Writer" };
         split.Menu.SetItems([new UiMenuItem("user", "Install for user"), new UiMenuItem("all", "Install for all")]);
-        var session = new StandardUiSessionBuilder().Build(new Host());
+        var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(400, 300)));
         session.AddRoot(new Container(split, bounds ?? new BRect(20, 20, 160, 32)));
         session.RenderFrame();
         return session;
@@ -183,14 +182,5 @@ public sealed class SplitButtonTests
         }
         protected override BSize MeasureCore(BSize size) { split.Measure(bounds.Size); return size; }
         protected override void ArrangeCore(BRect rect) => split.Arrange(bounds);
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(400, 300);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList list) { }
     }
 }

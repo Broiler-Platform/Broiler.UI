@@ -27,7 +27,7 @@ public sealed class ToolbarOverflowTests
     /// </summary>
     private static Bar Create(double barWidth = 220, double viewportHeight = 400, int buttons = 4, double barTop = 0)
     {
-        var host = new TestHost(new BSize(Math.Max(barWidth, 320), viewportHeight));
+        var host = new RecordingUiHost(new BSize(Math.Max(barWidth, 320), viewportHeight));
         UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -459,22 +459,5 @@ public sealed class ToolbarOverflowTests
         }
 
         protected override void ArrangeCore(BRect finalRect) => _child.Arrange(_box);
-    }
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

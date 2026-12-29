@@ -349,7 +349,7 @@ public sealed class ScrollViewFocusTests
         // extent, and the arrange that makes it a stop finds them unchanged.
         var scroll = new StandardScrollView { ScrollbarThickness = 10, Constraint = UiScrollConstraint.ConstrainWidth, FocusWhenScrollable = true };
         scroll.AddChild(new Fixed(new BSize(80, 200)));
-        using UiSession session = new StandardUiSessionBuilder().Build(new Host(new BSize(100, 100)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(100, 100)));
         var reported = new List<bool>();
         session.SemanticChanged += (_, e) =>
         {
@@ -638,7 +638,7 @@ public sealed class ScrollViewFocusTests
         var before = new StandardButton { Text = "Before" };
         var after = new StandardButton { Text = "After" };
         var dispatcher = new StandardQueuedUiDispatcher();
-        UiSession session = new StandardUiSessionBuilder().WithDispatcher(dispatcher).Build(new Host(new BSize(200, 600)));
+        UiSession session = new StandardUiSessionBuilder().WithDispatcher(dispatcher).Build(new RecordingUiHost(new BSize(200, 600)));
         using (session)
         {
             session.AddRoot(new Column().Add(before, 30).Add(scroll, 100).Add(after, 30));
@@ -682,7 +682,7 @@ public sealed class ScrollViewFocusTests
 
     private static UiSession Attach(UiElement root, double width, double height)
     {
-        UiSession session = new StandardUiSessionBuilder().Build(new Host(new BSize(width, height)));
+        UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(width, height)));
         session.AddRoot(root);
         session.RenderFrame();
         return session;
@@ -847,14 +847,5 @@ public sealed class ScrollViewFocusTests
                 top += _heights[index];
             }
         }
-    }
-
-    private sealed class Host(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize => viewportSize;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

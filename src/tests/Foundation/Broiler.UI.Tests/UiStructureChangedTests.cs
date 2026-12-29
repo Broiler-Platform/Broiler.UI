@@ -190,12 +190,12 @@ public sealed class UiStructureChangedTests
         session.SemanticChanged += (_, e) =>
         {
             if (e.Change == UiSemanticChangeKind.StructureChanged)
-                presentedWhenRaised.Add(host.Presented);
+                presentedWhenRaised.Add(host.Presented.Count);
         };
         events.Clear();
 
         form.ShowFeedback = true;
-        int presented = host.Presented;
+        int presented = host.Presented.Count;
         session.RenderFrame();
 
         Assert.Equal([presented + 1], presentedWhenRaised);
@@ -274,15 +274,9 @@ public sealed class UiStructureChangedTests
         }
     }
 
-    private sealed class AccessibilityHost : IUiHost, IUiAccessibilityHost
+    private sealed class AccessibilityHost() : RecordingUiHost(new BSize(100, 50)), IUiAccessibilityHost
     {
-        public BSize ViewportSize => new(100, 50);
-        public double Scale => 1;
         public List<(UiElement, UiSemanticChangeKind)> Notifications { get; } = [];
-        public int Presented { get; private set; }
-        public Broiler.Graphics.RenderList.BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(Broiler.Graphics.RenderList.BRenderList renderList) => Presented++;
         public void PublishSemanticSnapshot(IReadOnlyList<UiSemanticNode> roots) { }
         public void NotifySemanticChanged(UiElement element, UiSemanticChangeKind change) => Notifications.Add((element, change));
     }

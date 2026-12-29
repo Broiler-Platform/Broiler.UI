@@ -118,7 +118,7 @@ public sealed class SessionThemeDrawingTests : IDisposable
     }
 
     private static UiSession CreateSession() =>
-        new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new Host());
+        new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(new BSize(400, 300)));
 
     private static StandardToolbar Toolbar(bool isEnabled = true)
     {
@@ -177,22 +177,5 @@ public sealed class SessionThemeDrawingTests : IDisposable
         }
 
         protected override void ArrangeCore(BRect finalRect) => _child.Arrange(ControlBounds);
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(400, 300);
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
     }
 }

@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Windowing;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
@@ -124,7 +123,7 @@ public sealed class TabViewKeyboardTests
         {
             UiSession session = new StandardUiSessionBuilder()
                 .WithDispatcher(new ImmediateUiDispatcher())
-                .Build(new Host(new BSize(480, 240)));
+                .Build(new RecordingUiHost(new BSize(480, 240)));
             session.AddRoot(tabs);
             var scene = new Scene(tabs, session);
             scene.Render();
@@ -147,14 +146,5 @@ public sealed class TabViewKeyboardTests
                 Source: InputEventSource.Synthetic));
 
         public void Dispose() => Session.Dispose();
-    }
-
-    private sealed class Host(BSize size) : IUiHost
-    {
-        public BSize ViewportSize { get; } = size;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
@@ -367,24 +366,10 @@ public sealed class TooltipControllerTests
         public void Advance(TimeSpan by) => _elapsed += by;
     }
 
-    private sealed class PlainHost : IUiHost, IUiAnimationHost
+    private sealed class PlainHost() : RecordingUiHost(new BSize(800, 600)), IUiAnimationHost
     {
         public bool AnimationStarted { get; private set; }
         public bool AnimationStopped { get; private set; }
-
-        public BSize ViewportSize => new(800, 600);
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
 
         public void StartAnimation() => AnimationStarted = true;
 

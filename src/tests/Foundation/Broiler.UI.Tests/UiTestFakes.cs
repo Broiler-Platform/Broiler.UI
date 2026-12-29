@@ -1,37 +1,8 @@
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 
 namespace Broiler.UI.Tests;
-
-internal sealed class RecordingUiHost : IUiHost
-{
-    public RecordingUiHost(BSize viewportSize)
-    {
-        ViewportSize = viewportSize;
-    }
-
-    public BSize ViewportSize { get; set; }
-
-    public double Scale { get; set; } = 1.0;
-
-    public List<UiInvalidation> Invalidations { get; } = [];
-
-    public List<BRenderList> Presented { get; } = [];
-
-    public List<int> RequestedCapacities { get; } = [];
-
-    public BRenderList CreateRenderList(int capacity = 0)
-    {
-        RequestedCapacities.Add(capacity);
-        return new BRenderList(capacity);
-    }
-
-    public void Invalidate(UiInvalidation invalidation) => Invalidations.Add(invalidation);
-
-    public void Present(BRenderList renderList) => Presented.Add(renderList);
-}
 
 internal sealed class ManualUiClock : IUiClock
 {

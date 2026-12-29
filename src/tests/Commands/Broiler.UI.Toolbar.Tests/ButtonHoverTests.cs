@@ -16,7 +16,7 @@ public sealed class ButtonHoverTests
     [Fact]
     public void Button_Hover_Background_Clears_After_Pointer_Leaves()
     {
-        var host = new TestHost(new BSize(220, 60));
+        var host = new RecordingUiHost(new BSize(220, 60));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Padding = 6, Spacing = 8 };
         var button = new StandardButton
@@ -48,7 +48,7 @@ public sealed class ButtonHoverTests
         UiElement[] buttons = [new StandardButton { Text = "Hover" }, new StandardToggleButton { Text = "Hover" }];
         foreach (UiElement button in buttons)
         {
-            var host = new TestHost(new BSize(220, 60));
+            var host = new RecordingUiHost(new BSize(220, 60));
             using UiSession session = CreateSession(host);
             session.AddRoot(button);
             session.RenderFrame();
@@ -63,14 +63,14 @@ public sealed class ButtonHoverTests
 
             int InvalidationsWhile(Action action)
             {
-                int before = host.InvalidationCount;
+                int before = host.Invalidations.Count;
                 action();
-                return host.InvalidationCount - before;
+                return host.Invalidations.Count - before;
             }
         }
     }
 
-    private static UiSession CreateSession(TestHost host) =>
+    private static UiSession CreateSession(RecordingUiHost host) =>
         new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -90,26 +90,4 @@ public sealed class ButtonHoverTests
             .OfType<BRenderCommand.FillRoundedRect>()
             .Single(command => command.Rect == button.Bounds)
             .Color;
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public int InvalidationCount { get; private set; }
-
-        public void Invalidate(UiInvalidation invalidation) => InvalidationCount++;
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
 }

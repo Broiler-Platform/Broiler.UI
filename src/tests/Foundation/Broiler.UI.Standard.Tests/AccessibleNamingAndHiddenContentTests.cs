@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI;
 using Broiler.UI.Edit.Standard;
 using Broiler.UI.Forms.Standard;
@@ -115,7 +114,7 @@ public sealed class AccessibleNamingAndHiddenContentTests
         var tabs = new StandardTabView();
         tabs.AddTab("inbox", "Inbox", inboxContent);
         tabs.AddTab("account", "Account", accountContent);
-        using var session = new StandardUiSessionBuilder().Build(new Host());
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(800, 600)));
         session.AddRoot(tabs);
         session.RenderFrame();
 
@@ -173,14 +172,5 @@ public sealed class AccessibleNamingAndHiddenContentTests
     private sealed class Plain : UiElement
     {
         public static void Hide(UiElement element) => SetHiddenFromAccessibility(element, true);
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(800, 600);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

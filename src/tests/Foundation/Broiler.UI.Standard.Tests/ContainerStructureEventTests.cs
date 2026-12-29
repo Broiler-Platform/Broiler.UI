@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Mouse;
 using Broiler.UI;
@@ -89,7 +88,7 @@ public sealed class ContainerStructureEventTests
 
     private static UiSession Attach(UiElement root, out List<UiSemanticChangedEventArgs> events)
     {
-        UiSession session = new StandardUiSessionBuilder().Build(new Host());
+        UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(root);
         session.RenderFrame();
         var recorded = new List<UiSemanticChangedEventArgs>();
@@ -110,13 +109,4 @@ public sealed class ContainerStructureEventTests
                 MouseButton.Left,
                 MouseButtonTransition.Down,
                 InputEventSource.Synthetic));
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(640, 480);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
 }

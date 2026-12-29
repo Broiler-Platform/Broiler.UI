@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Mouse;
 using Broiler.UI.Button.Standard;
@@ -84,7 +83,7 @@ public sealed class TabViewHiddenContentLayoutTests
         using var tabs = new StandardTabView { InactiveContentPolicy = policy };
         tabs.AddTab("content", "Content", content);
         tabs.AddTab("other", "Other", new StandardPanel());
-        var host = new Host(new BSize(640, 480));
+        var host = new RecordingUiHost(new BSize(640, 480));
         using UiSession session = new StandardUiSessionBuilder().Build(host);
         session.AddRoot(tabs);
         session.RenderFrame();
@@ -110,7 +109,7 @@ public sealed class TabViewHiddenContentLayoutTests
         tabs.AddTab("only", "Only", content);
         var parent = new MeasuresUnboundedHeight();
         parent.AddChild(tabs);
-        using UiSession session = new StandardUiSessionBuilder().Build(new Host(new BSize(640, 480)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(parent);
         session.RenderFrame();
 
@@ -130,7 +129,7 @@ public sealed class TabViewHiddenContentLayoutTests
         tabs.AddTab("other", "Other", new StandardPanel());
         var stack = new StandardPanel();
         stack.AddChild(tabs);
-        using UiSession session = new StandardUiSessionBuilder().Build(new Host(new BSize(640, 480)));
+        using UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(stack);
         session.RenderFrame();
         Assert.Equal(new BSize(640, 200), content.Bounds.Size);
@@ -207,7 +206,7 @@ public sealed class TabViewHiddenContentLayoutTests
 
     private sealed class Scene : IDisposable
     {
-        private Scene(StandardTabView tabs, FormSurface form, StandardPanel other, UiSession session, Host host)
+        private Scene(StandardTabView tabs, FormSurface form, StandardPanel other, UiSession session, RecordingUiHost host)
         {
             Tabs = tabs;
             Form = form;
@@ -220,7 +219,7 @@ public sealed class TabViewHiddenContentLayoutTests
         public FormSurface Form { get; }
         public StandardPanel Other { get; }
         public UiSession Session { get; }
-        public Host Host { get; }
+        public RecordingUiHost Host { get; }
         public UiScrollView FeedbackScroll => Descendants(Form).OfType<UiScrollView>().Last();
 
         public static Scene Create(UiTabContentLifetimePolicy policy, BSize size, bool formFirst = true)
@@ -245,7 +244,7 @@ public sealed class TabViewHiddenContentLayoutTests
                 tabs.AddTab("form", "Form", form);
             }
 
-            var host = new Host(size);
+            var host = new RecordingUiHost(size);
             UiSession session = new StandardUiSessionBuilder().Build(host);
             session.AddRoot(tabs);
             var scene = new Scene(tabs, form, other, session, host);
@@ -292,14 +291,5 @@ public sealed class TabViewHiddenContentLayoutTests
             foreach (UiElement child in Children)
                 child.Arrange(finalRect);
         }
-    }
-
-    private sealed class Host(BSize size) : IUiHost
-    {
-        public BSize ViewportSize { get; set; } = size;
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

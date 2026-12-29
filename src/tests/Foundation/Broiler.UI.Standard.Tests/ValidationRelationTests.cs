@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.UI;
 using Broiler.UI.Edit.Standard;
 using Broiler.UI.Forms.Standard;
@@ -85,7 +84,7 @@ public sealed class ValidationRelationTests
     {
         var edit = new StandardEdit();
         using var field = new FormField("Server", edit);
-        using var session = new StandardUiSessionBuilder().Build(new Host());
+        using var session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(640, 480)));
         session.AddRoot(field);
         session.RenderFrame();
         var events = new List<UiSemanticChangedEventArgs>();
@@ -215,14 +214,5 @@ public sealed class ValidationRelationTests
         Assert.Equal("Left", second.GetSemanticNode().Description);
         Assert.Equal("Left", left.GetSemanticNode().Name);
         Assert.Equal("Right", right.GetSemanticNode().Name);
-    }
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize => new(640, 480);
-        public double Scale => 1;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
     }
 }

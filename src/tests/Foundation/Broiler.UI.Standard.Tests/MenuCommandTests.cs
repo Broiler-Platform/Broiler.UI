@@ -1,6 +1,5 @@
 using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Windowing;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
@@ -59,7 +58,7 @@ public sealed class MenuCommandTests
     {
         menu = new StandardMenu { PresentationMode = UiMenuPresentationMode.ContextMenu };
         menu.SetItems([item]);
-        UiSession session = new StandardUiSessionBuilder().Build(new Host());
+        UiSession session = new StandardUiSessionBuilder().Build(new RecordingUiHost(new BSize(300, 200)));
         session.AddRoot(menu);
         session.RenderFrame();
         Assert.True(menu.OpenPopup());
@@ -71,21 +70,4 @@ public sealed class MenuCommandTests
             new InputEventHeader(InputDeviceId.FromOpaqueValue("keyboard"), new InputTimestamp(1, TimeSpan.TicksPerSecond, "menu"), 1),
             KeyboardKey.FromName("VirtualKey:" + virtualKey), KeyboardKeyTransition.Down, KeyboardModifierState.None,
             virtualKey, 0, 0, false, false, Source: InputEventSource.Synthetic));
-
-    private sealed class Host : IUiHost
-    {
-        public BSize ViewportSize { get; } = new(300, 200);
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
 }

@@ -1,5 +1,4 @@
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Input;
 using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
@@ -44,7 +43,7 @@ public sealed class StageFoundationAndControlsTests
     [Fact]
     public void FocusVisibilityPolicy_Always_Keeps_Focus_Halo_Visible_Across_Pointer_Input()
     {
-        var host = new TestStageHost(new BSize(1280, 720));
+        var host = new RecordingUiHost(new BSize(1280, 720));
         using UiSession session = new StageUiSessionBuilder().Build(host);
         var window = new StageWindow();
         var button = new StageButton { Text = "Play" };
@@ -63,7 +62,7 @@ public sealed class StageFoundationAndControlsTests
     [Fact]
     public void StageSpatialNavigator_Navigates_2D_Rails_And_Restores_Remembered_Rail_Item()
     {
-        var host = new TestStageHost(new BSize(1280, 720));
+        var host = new RecordingUiHost(new BSize(1280, 720));
         using UiSession session = new StageUiSessionBuilder().Build(host);
         var navigator = new StageSpatialNavigator(session);
         var window = new StageWindow { Navigator = navigator };
@@ -130,7 +129,7 @@ public sealed class StageFoundationAndControlsTests
     [Fact]
     public void StageSlider_And_StageEdit_Pass_Orthogonal_Directions_To_Spatial_Navigator()
     {
-        var host = new TestStageHost(new BSize(1280, 720));
+        var host = new RecordingUiHost(new BSize(1280, 720));
         using UiSession session = new StageUiSessionBuilder().Build(host);
         var navigator = new StageSpatialNavigator(session);
         var window = new StageWindow { Navigator = navigator };
@@ -163,7 +162,7 @@ public sealed class StageFoundationAndControlsTests
     [Fact]
     public void A_Dialog_That_Gets_A_Title_Makes_Room_For_It()
     {
-        using UiSession session = new StageUiSessionBuilder().Build(new TestStageHost(new BSize(800, 600)));
+        using UiSession session = new StageUiSessionBuilder().Build(new RecordingUiHost(new BSize(800, 600)));
         var content = new StageLabel { Text = "Content" };
         var dialog = new StageDialog();
         dialog.AddChild(content);
@@ -232,16 +231,7 @@ internal sealed class TestStageClock : IUiClock
     public void Advance(TimeSpan delta) => Now = new UiTimestamp(Now.Elapsed + delta);
 }
 
-internal class TestStageHost(BSize size) : IUiHost
-{
-    public BSize ViewportSize { get; } = size;
-    public double Scale => 1.0;
-    public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-    public void Invalidate(UiInvalidation invalidation) { }
-    public void Present(BRenderList renderList) { }
-}
-
-internal sealed class TestBreakOutCapableStageHost(BSize size) : TestStageHost(size), IUiWindowHost
+internal sealed class TestBreakOutCapableStageHost(BSize size) : RecordingUiHost(size), IUiWindowHost
 {
     public int BreakOutCount { get; private set; }
 

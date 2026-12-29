@@ -15,7 +15,7 @@ public sealed class ToggleButtonControlTests
     [Fact]
     public void Pointer_Click_Leaves_Button_Checked_Until_The_Next_Click()
     {
-        var host = new TestHost(new BSize(120, 50));
+        var host = new RecordingUiHost(new BSize(120, 50));
         using UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -49,7 +49,7 @@ public sealed class ToggleButtonControlTests
     {
         using UiSession session = new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
-            .Build(new TestHost(new BSize(60, 30)));
+            .Build(new RecordingUiHost(new BSize(60, 30)));
         var button = new StandardToggleButton { Text = "A label much wider than the button" };
         session.AddRoot(button);
 
@@ -76,21 +76,4 @@ public sealed class ToggleButtonControlTests
             MouseButton.Left,
             transition,
             InputEventSource.Synthetic);
-
-    private sealed class TestHost(BSize viewportSize) : IUiHost
-    {
-        public BSize ViewportSize { get; } = viewportSize;
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
-        }
-    }
 }

@@ -1,3 +1,4 @@
+using Broiler.Graphics.Geometry;
 using System.Collections.Concurrent;
 
 namespace Broiler.UI.Standard.Tests;
@@ -200,26 +201,9 @@ public sealed class StandardQueuedUiDispatcherTests
     {
         var dispatcher = new StandardQueuedUiDispatcher();
 
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(dispatcher).Build(new NullHost());
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(dispatcher).Build(new RecordingUiHost(new BSize(100, 100)));
 
         Assert.Same(dispatcher, session.Dispatcher);
         Assert.True(session.Dispatcher.CheckAccess());
-    }
-
-    private sealed class NullHost : IUiHost
-    {
-        public Broiler.Graphics.Geometry.BSize ViewportSize { get; } = new(100, 100);
-
-        public double Scale => 1;
-
-        public Broiler.Graphics.RenderList.BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(Broiler.Graphics.RenderList.BRenderList renderList)
-        {
-        }
     }
 }

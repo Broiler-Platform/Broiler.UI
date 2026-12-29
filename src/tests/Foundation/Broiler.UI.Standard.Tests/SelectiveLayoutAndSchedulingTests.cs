@@ -6,7 +6,6 @@ using System.Threading;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
 using Broiler.Graphics.Windowing;
 using Broiler.Input;
@@ -28,7 +27,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void Hover_On_Unchanged_Size_Does_Not_Rewrap_Large_Document()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         var container = new TestContainer();
@@ -72,7 +71,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void Layout_Affecting_Changes_Do_Invalidate_And_Rewrap()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         var container = new TestContainer();
@@ -117,7 +116,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void Audit_Property_Setters_Invalidate_Layout_Correctly()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         var container = new TestContainer();
@@ -163,7 +162,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void Preserves_Invalidations_Raised_During_Rendering_And_Deferred()
     {
-        var host = new TestHost(new BSize(400, 300));
+        var host = new RecordingUiHost(new BSize(400, 300));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         var renderInvalidator = new InvalidationDuringRenderElement();
@@ -316,7 +315,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void Invalidation_Benchmark_FastPath_Performance()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         var container = new TestContainer();
@@ -353,7 +352,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void A_Change_Below_An_Element_Left_Invalid_During_Its_Parents_Measure_Still_Relayouts()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         // The middle element invalidates its child while measuring, as a layout that changes a
@@ -380,7 +379,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void An_Offset_Change_Below_An_Element_Left_Arrange_Invalid_Under_A_Valid_Parent_Still_Moves_The_Content()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         // The middle element invalidates its child's arrange while arranging, so the child is left
@@ -409,7 +408,7 @@ public sealed class SelectiveLayoutAndSchedulingTests
     [Fact]
     public void An_Element_Whose_Desired_Size_Changes_Is_Arranged_Again_Under_A_Parent_That_Keeps_Its_Size()
     {
-        var host = new TestHost(new BSize(800, 600));
+        var host = new RecordingUiHost(new BSize(800, 600));
         using var session = new UiSession(host, new ImmediateUiDispatcher(), new ManualClock());
 
         // Like a layout that chooses its mode while arranging: the first arrange changes what it
@@ -599,24 +598,9 @@ public sealed class SelectiveLayoutAndSchedulingTests
         }
     }
 
-    private sealed class TestHost(BSize viewportSize) : IUiHost
+    private sealed class AnimationTestHost(BSize viewportSize) : RecordingUiHost(viewportSize), IUiAnimationHost
     {
-        public BSize ViewportSize { get; set; } = viewportSize;
-        public double Scale => 1.0;
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
-    }
-
-    private sealed class AnimationTestHost(BSize viewportSize) : IUiHost, IUiAnimationHost
-    {
-        public BSize ViewportSize { get; set; } = viewportSize;
-        public double Scale => 1.0;
         public bool IsAnimationActive { get; private set; }
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-        public void Invalidate(UiInvalidation invalidation) { }
-        public void Present(BRenderList renderList) { }
 
         public void StartAnimation() => IsAnimationActive = true;
         public void StopAnimation() => IsAnimationActive = false;

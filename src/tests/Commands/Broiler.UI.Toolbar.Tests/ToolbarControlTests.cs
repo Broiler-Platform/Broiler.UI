@@ -16,7 +16,7 @@ public sealed class ToolbarControlTests
     [Fact]
     public void Toolbar_Arranges_Children_Separators_And_Semantics()
     {
-        var host = new TestHost(new BSize(360, 64));
+        var host = new RecordingUiHost(new BSize(360, 64));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Title = "Navigation", Padding = 5, Spacing = 7, PreferredSize = new BSize(300, 44) };
         var back = new StandardButton { Text = "Back", PreferredSize = new BSize(54, 30) };
@@ -47,7 +47,7 @@ public sealed class ToolbarControlTests
     [Fact]
     public void Toolbar_Keyboard_Navigation_Moves_Focus_Across_Visible_Children()
     {
-        var host = new TestHost(new BSize(360, 64));
+        var host = new RecordingUiHost(new BSize(360, 64));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Title = "Commands" };
         var first = new StandardButton { Text = "One", PreferredSize = new BSize(48, 30) };
@@ -76,7 +76,7 @@ public sealed class ToolbarControlTests
     [Fact]
     public void Toolbar_Keyboard_Navigation_Skips_Disabled_And_Collapsed_Items_Like_Tab()
     {
-        var host = new TestHost(new BSize(480, 64));
+        var host = new RecordingUiHost(new BSize(480, 64));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Title = "Zoom" };
         var reset = new StandardButton { Text = "Reset", IsEnabled = false, PreferredSize = new BSize(56, 30) };
@@ -124,7 +124,7 @@ public sealed class ToolbarControlTests
     [Fact]
     public void Toolbar_Keyboard_Navigation_Passes_Over_Text_And_Lands_Inside_A_Group_Like_Tab()
     {
-        var host = new TestHost(new BSize(480, 64));
+        var host = new RecordingUiHost(new BSize(480, 64));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Title = "Reader" };
         var back = new StandardButton { Text = "Back", PreferredSize = new BSize(56, 30) };
@@ -168,7 +168,7 @@ public sealed class ToolbarControlTests
     {
         // Every command on the bar disabled while it works, the focused one included. The bar keeps
         // its arrows, Home and End, as it always has, and nothing around it acts on them.
-        var host = new TestHost(new BSize(480, 200));
+        var host = new RecordingUiHost(new BSize(480, 200));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Title = "Message" };
         var reply = new StandardButton { Text = "Reply", PreferredSize = new BSize(64, 30) };
@@ -197,7 +197,7 @@ public sealed class ToolbarControlTests
     [Fact]
     public void Toolbar_Vertical_Orientation_Stacks_Items_And_Uses_Vertical_Keys()
     {
-        var host = new TestHost(new BSize(96, 180));
+        var host = new RecordingUiHost(new BSize(96, 180));
         using UiSession session = CreateSession(host);
         var toolbar = new StandardToolbar { Orientation = UiToolbarOrientation.Vertical, PreferredSize = new BSize(84, 160) };
         var first = new StandardButton { Text = "A", PreferredSize = new BSize(54, 30) };
@@ -219,7 +219,7 @@ public sealed class ToolbarControlTests
         Assert.Same(first, session.FocusedElement);
     }
 
-    private static UiSession CreateSession(TestHost host) =>
+    private static UiSession CreateSession(RecordingUiHost host) =>
         new StandardUiSessionBuilder()
             .WithDispatcher(new ImmediateUiDispatcher())
             .Build(host);
@@ -245,28 +245,6 @@ public sealed class ToolbarControlTests
             foreach (UiElement child in Children)
                 child.Measure(size);
             return size;
-        }
-    }
-
-    private sealed class TestHost : IUiHost
-    {
-        public TestHost(BSize viewportSize)
-        {
-            ViewportSize = viewportSize;
-        }
-
-        public BSize ViewportSize { get; }
-
-        public double Scale => 1;
-
-        public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-        public void Invalidate(UiInvalidation invalidation)
-        {
-        }
-
-        public void Present(BRenderList renderList)
-        {
         }
     }
 }

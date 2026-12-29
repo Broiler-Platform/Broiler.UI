@@ -206,7 +206,7 @@ public sealed class UnreadDotContrastTests
     private static BRenderList Render(StandardListView list)
     {
         BSize size = new(320, 200);
-        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new ScrollbarThemeRoleTests.TestHost(size));
+        using UiSession session = new StandardUiSessionBuilder().WithDispatcher(new ImmediateUiDispatcher()).Build(new RecordingUiHost(size));
         session.AddRoot(list);
         list.Measure(size);
         list.Arrange(new BRect(0, 0, size.Width, size.Height));

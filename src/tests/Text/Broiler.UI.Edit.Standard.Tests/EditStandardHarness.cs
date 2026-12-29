@@ -24,25 +24,9 @@ internal static class TestKey
     public const int F10 = 0x79;
 }
 
-internal sealed class TestHost : IUiHost, IUiTextInputHost
+internal sealed class TestHost(BSize viewportSize) : RecordingUiHost(viewportSize), IUiTextInputHost
 {
-    public TestHost(BSize viewportSize) => ViewportSize = viewportSize;
-
-    public BSize ViewportSize { get; }
-
-    public double Scale => 1;
-
     public UiTextCaretInfo? LastCaret { get; private set; }
-
-    public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-    public void Invalidate(UiInvalidation invalidation)
-    {
-    }
-
-    public void Present(BRenderList renderList)
-    {
-    }
 
     public void PublishCaret(UiTextCaretInfo caret) => LastCaret = caret;
 
@@ -50,28 +34,12 @@ internal sealed class TestHost : IUiHost, IUiTextInputHost
 }
 
 /// <summary>A host that also owns a clipboard, as every real desktop host does.</summary>
-internal sealed class ClipboardTestHost : IUiHost, IUiClipboardHost
+internal sealed class ClipboardTestHost(BSize viewportSize) : RecordingUiHost(viewportSize), IUiClipboardHost
 {
-    public ClipboardTestHost(BSize viewportSize) => ViewportSize = viewportSize;
-
-    public BSize ViewportSize { get; }
-
-    public double Scale => 1;
-
     /// <summary>Null means the clipboard holds no text at all, not empty text.</summary>
     public string? ClipboardText { get; set; }
 
     public int SetTextCount { get; private set; }
-
-    public BRenderList CreateRenderList(int capacity = 0) => new(capacity);
-
-    public void Invalidate(UiInvalidation invalidation)
-    {
-    }
-
-    public void Present(BRenderList renderList)
-    {
-    }
 
     public bool CanQueryTextSynchronously { get; set; } = true;
     public int ClipboardReadCount { get; private set; }
