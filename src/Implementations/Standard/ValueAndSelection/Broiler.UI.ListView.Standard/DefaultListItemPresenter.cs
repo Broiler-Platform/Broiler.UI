@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
@@ -105,32 +104,6 @@ public sealed class DefaultListItemPresenter : IUiListItemPresenter
             []);
     }
 
-    public static string TruncateWithEllipsis(string text, BFontStyle font, double maxWidth)
-    {
-        if (string.IsNullOrEmpty(text) || maxWidth <= 0)
-            return string.Empty;
-
-        if (BTextMeasurer.MeasureAdvance(text, font) <= maxWidth)
-            return text;
-
-        double ellipsisWidth = BTextMeasurer.MeasureAdvance(Ellipsis, font);
-        if (ellipsisWidth > maxWidth)
-            return string.Empty;
-
-        // The longest beginning that fits, in whole text elements. The text itself does not fit, so
-        // at least its last element goes.
-        int[] elementStarts = StringInfo.ParseCombiningCharacters(text);
-        int fits = 0;
-        int tooLong = elementStarts.Length;
-        while (tooLong - fits > 1)
-        {
-            int middle = (fits + tooLong) / 2;
-            if (BTextMeasurer.MeasureAdvance(text[..elementStarts[middle]], font) + ellipsisWidth <= maxWidth)
-                fits = middle;
-            else
-                tooLong = middle;
-        }
-
-        return text[..elementStarts[fits]] + Ellipsis;
-    }
+    public static string TruncateWithEllipsis(string text, BFontStyle font, double maxWidth) =>
+        StandardTextTrimming.TruncateWithEllipsis(text, font, maxWidth, Ellipsis);
 }
