@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.TileGrid.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.TileGrid.Stage</AssemblyName>
-    <PackageId>Broiler.UI.TileGrid.Stage</PackageId>
     <Description>Stage virtualized 2D media tile grid and carousel shelf implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

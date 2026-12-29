@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Tooltip</RootNamespace>
-    <AssemblyName>Broiler.UI.Tooltip</AssemblyName>
-    <PackageId>Broiler.UI.Tooltip</PackageId>
     <Description>Platform-neutral Broiler tooltip abstraction.</Description>
   </PropertyGroup>
 

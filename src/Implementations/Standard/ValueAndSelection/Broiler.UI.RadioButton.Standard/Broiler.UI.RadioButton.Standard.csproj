@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.RadioButton.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.RadioButton.Standard</AssemblyName>
-    <PackageId>Broiler.UI.RadioButton.Standard</PackageId>
     <Description>Standard platform-neutral Broiler radio button implementation.</Description>
   </PropertyGroup>
 

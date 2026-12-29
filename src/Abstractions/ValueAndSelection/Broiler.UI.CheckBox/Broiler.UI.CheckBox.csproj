@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.CheckBox</RootNamespace>
-    <AssemblyName>Broiler.UI.CheckBox</AssemblyName>
-    <PackageId>Broiler.UI.CheckBox</PackageId>
     <Description>Platform-neutral Broiler checkbox abstraction.</Description>
   </PropertyGroup>
 

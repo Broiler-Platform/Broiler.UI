@@ -4,7 +4,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <PackageId>Broiler.UI.All</PackageId>
     <Description>Meta-package that pulls in the complete Broiler retained-mode UI toolkit: every control contract and its Standard implementation.</Description>
     <PackageTags>broiler;ui;controls;widgets;meta</PackageTags>
 

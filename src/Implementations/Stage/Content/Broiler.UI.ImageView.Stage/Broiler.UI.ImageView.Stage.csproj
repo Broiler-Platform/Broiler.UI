@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ImageView.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.ImageView.Stage</AssemblyName>
-    <PackageId>Broiler.UI.ImageView.Stage</PackageId>
     <Description>Stage rounded/matted artwork and image view implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Edit.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.Edit.Stage</AssemblyName>
-    <PackageId>Broiler.UI.Edit.Stage</PackageId>
     <Description>Stage ten-foot text entry field implementation with explicit edit-capture mode for Broiler.UI.</Description>
   </PropertyGroup>
 

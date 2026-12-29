@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Splitter.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.Splitter.Standard</AssemblyName>
-    <PackageId>Broiler.UI.Splitter.Standard</PackageId>
     <Description>Standard platform-neutral splitter grip.</Description>
   </PropertyGroup>
 

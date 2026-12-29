@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.TreeView.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.TreeView.Standard</AssemblyName>
-    <PackageId>Broiler.UI.TreeView.Standard</PackageId>
     <Description>Standard virtualized tree: visible-row rendering, keyboard navigation, and semantics.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Button.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.Button.Stage</AssemblyName>
-    <PackageId>Broiler.UI.Button.Stage</PackageId>
     <Description>Stage ten-foot pill/card button implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

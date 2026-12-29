@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ScrollView.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.ScrollView.Standard</AssemblyName>
-    <PackageId>Broiler.UI.ScrollView.Standard</PackageId>
     <Description>Standard platform-neutral Broiler scroll view implementation.</Description>
   </PropertyGroup>
 

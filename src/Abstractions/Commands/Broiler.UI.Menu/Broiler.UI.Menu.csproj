@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Menu</RootNamespace>
-    <AssemblyName>Broiler.UI.Menu</AssemblyName>
-    <PackageId>Broiler.UI.Menu</PackageId>
     <Description>Platform-neutral Broiler menu abstraction.</Description>
   </PropertyGroup>
 

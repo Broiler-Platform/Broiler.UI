@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Menu.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.Menu.Stage</AssemblyName>
-    <PackageId>Broiler.UI.Menu.Stage</PackageId>
     <Description>Stage ten-foot modal action-sheet menu implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

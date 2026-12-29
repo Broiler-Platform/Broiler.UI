@@ -1,13 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Forms.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.Forms.Standard</AssemblyName>
-    <PackageId>Broiler.UI.Forms.Standard</PackageId>
     <Description>Standard platform-neutral Broiler form implementation.</Description>
   </PropertyGroup>
   <ItemGroup>

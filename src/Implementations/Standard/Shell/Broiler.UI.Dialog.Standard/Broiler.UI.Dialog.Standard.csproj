@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Dialog.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.Dialog.Standard</AssemblyName>
-    <PackageId>Broiler.UI.Dialog.Standard</PackageId>
     <Description>Standard platform-neutral Broiler dialog implementation.</Description>
   </PropertyGroup>
 

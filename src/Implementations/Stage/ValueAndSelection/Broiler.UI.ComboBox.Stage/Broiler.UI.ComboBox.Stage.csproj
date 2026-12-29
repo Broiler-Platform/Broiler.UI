@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ComboBox.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.ComboBox.Stage</AssemblyName>
-    <PackageId>Broiler.UI.ComboBox.Stage</PackageId>
     <Description>Stage ten-foot overlay picker combo box implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

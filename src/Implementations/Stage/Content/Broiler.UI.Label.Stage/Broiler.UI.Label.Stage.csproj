@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Label.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.Label.Stage</AssemblyName>
-    <PackageId>Broiler.UI.Label.Stage</PackageId>
     <Description>Stage distance-legible label implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.MediaTransport.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.MediaTransport.Stage</AssemblyName>
-    <PackageId>Broiler.UI.MediaTransport.Stage</PackageId>
     <Description>Stage ten-foot OSD media transport bar implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ToggleButton.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.ToggleButton.Stage</AssemblyName>
-    <PackageId>Broiler.UI.ToggleButton.Stage</PackageId>
     <Description>Stage ten-foot toggle pill button implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

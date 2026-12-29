@@ -2,7 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <PackageId>Broiler.UI.Stage.All</PackageId>
     <Description>Meta-package that pulls in the Broiler retained-mode Stage (ten-foot and media) UI toolkit: Stage foundation, Media contracts, and all Stage control implementations.</Description>
     <PackageTags>broiler;ui;stage;tenfoot;media;controls;meta</PackageTags>
 

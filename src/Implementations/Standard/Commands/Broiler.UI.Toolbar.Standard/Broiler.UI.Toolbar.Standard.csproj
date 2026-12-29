@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Toolbar.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.Toolbar.Standard</AssemblyName>
-    <PackageId>Broiler.UI.Toolbar.Standard</PackageId>
     <Description>Standard platform-neutral Broiler toolbar implementation.</Description>
   </PropertyGroup>
 
