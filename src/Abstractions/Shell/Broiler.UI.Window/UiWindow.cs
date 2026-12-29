@@ -823,4 +823,28 @@ public abstract class UiWindow : UiElement
             DeactivateWindows(element.Children, except);
         }
     }
+
+    /// <summary>
+    /// Where an owned window goes in the area its owner gives it: at its <see cref="Placement"/>, or without one a
+    /// little in from the corner at its desired size, half the area where it has none. It is cut off at the area's edge.
+    /// </summary>
+    protected static BRect PlaceOwnedWindow(UiWindow window, BRect ownerBounds)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        BRect placement = window.Placement;
+        if (placement.IsEmpty)
+        {
+            double width = window.DesiredSize.Width > 0 ? Math.Min(window.DesiredSize.Width, ownerBounds.Width) : Math.Max(0, ownerBounds.Width / 2);
+            double height = window.DesiredSize.Height > 0 ? Math.Min(window.DesiredSize.Height, ownerBounds.Height) : Math.Max(0, ownerBounds.Height / 2);
+            placement = new BRect(24, 24, width, height);
+        }
+
+        var absolute = new BRect(
+            ownerBounds.Left + placement.X,
+            ownerBounds.Top + placement.Y,
+            Math.Min(placement.Width, ownerBounds.Width),
+            Math.Min(placement.Height, ownerBounds.Height));
+
+        return absolute.Intersect(ownerBounds);
+    }
 }

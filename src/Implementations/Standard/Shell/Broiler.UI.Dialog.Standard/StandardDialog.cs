@@ -124,7 +124,7 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
             }
 
             if (child is UiWindow ownedWindow && ReferenceEquals(ownedWindow.Owner, this))
-                child.Arrange(GetOwnedWindowBounds(ownedWindow, finalRect));
+                child.Arrange(PlaceOwnedWindow(ownedWindow, finalRect));
             else
                 child.Arrange(client);
         }
@@ -237,24 +237,5 @@ public sealed class StandardDialog : UiDialog, IStandardThemedControl
             return Accept();
 
         return false;
-    }
-
-    private static BRect GetOwnedWindowBounds(UiWindow window, BRect ownerBounds)
-    {
-        BRect placement = window.Placement;
-        if (placement.IsEmpty)
-        {
-            double width = window.DesiredSize.Width > 0 ? Math.Min(window.DesiredSize.Width, ownerBounds.Width) : Math.Max(0, ownerBounds.Width / 2);
-            double height = window.DesiredSize.Height > 0 ? Math.Min(window.DesiredSize.Height, ownerBounds.Height) : Math.Max(0, ownerBounds.Height / 2);
-            placement = new BRect(24, 24, width, height);
-        }
-
-        var absolute = new BRect(
-            ownerBounds.Left + placement.X,
-            ownerBounds.Top + placement.Y,
-            Math.Min(placement.Width, ownerBounds.Width),
-            Math.Min(placement.Height, ownerBounds.Height));
-
-        return absolute.Intersect(ownerBounds);
     }
 }
