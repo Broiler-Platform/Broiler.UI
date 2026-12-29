@@ -107,18 +107,44 @@ public sealed class StandardScrollbar
         if (TrackBounds.IsEmpty || Extent <= 0 || Viewport <= 0)
             return BRect.Empty;
 
-        double track = Along(TrackBounds.Width, TrackBounds.Height);
-        double share = Viewport / Math.Max(Viewport, Extent);
-        double floor = Math.Min(_minimumThumbLength, track);
-        double length = Math.Clamp(track * share, floor, track);
-        double travel = Math.Max(0, track - length);
-        double start = Along(TrackBounds.Left, TrackBounds.Top) + (MaximumOffset <= 0
-            ? 0
-            : travel * Math.Clamp(offset / MaximumOffset, 0, 1));
+        return ThumbBounds(Orientation, TrackBounds, Viewport, Extent, offset, _minimumThumbLength);
+    }
 
-        return Orientation == StandardScrollbarOrientation.Vertical
-            ? new BRect(TrackBounds.Left, start, TrackBounds.Width, length)
-            : new BRect(start, TrackBounds.Top, length, TrackBounds.Height);
+    /// <summary>
+    /// The thumb on <paramref name="track"/>, for a control that lays out its bar itself. Its length is the viewport's
+    /// share of the extent, but at least <paramref name="minimumLength"/> as far as the track has room for it.
+    /// </summary>
+    public static BRect ThumbBounds(
+        StandardScrollbarOrientation orientation, BRect track, double viewport, double extent, double offset, double minimumLength)
+    {
+        if (track.IsEmpty)
+            return BRect.Empty;
+
+        double trackLength = Along(orientation, track.Width, track.Height);
+        double whole = Math.Max(viewport, extent);
+        double share = whole > 0 ? viewport / whole : 1;
+        double length = Math.Clamp(trackLength * share, Math.Min(Math.Max(0, minimumLength), trackLength), trackLength);
+        double maximumOffset = Math.Max(0, extent - viewport);
+        double start = Along(orientation, track.Left, track.Top) + (maximumOffset <= 0
+            ? 0
+            : Math.Max(0, trackLength - length) * Math.Clamp(offset / maximumOffset, 0, 1));
+
+        return orientation == StandardScrollbarOrientation.Vertical
+            ? new BRect(track.Left, start, track.Width, length)
+            : new BRect(start, track.Top, length, track.Height);
+    }
+
+    /// <summary>
+    /// The offset that puts the start of <paramref name="thumb"/> at <paramref name="thumbStart"/> on
+    /// <paramref name="track"/>, or null when the thumb fills the track and cannot move.
+    /// </summary>
+    public static double? OffsetAt(
+        StandardScrollbarOrientation orientation, BRect track, BRect thumb, double thumbStart, double maximumOffset)
+    {
+        double travel = Along(orientation, track.Width, track.Height) - Along(orientation, thumb.Width, thumb.Height);
+        return travel <= 0
+            ? null
+            : Math.Clamp((thumbStart - Along(orientation, track.Left, track.Top)) / travel, 0, 1) * maximumOffset;
     }
 
     public void Render(BRenderList list, double offset)
@@ -166,14 +192,8 @@ public sealed class StandardScrollbar
         if (!IsDragging)
             return false;
 
-        BRect thumb = ThumbBounds(offset);
-        double travel = Along(TrackBounds.Width, TrackBounds.Height) - Along(thumb.Width, thumb.Height);
-        if (travel <= 0)
-            return true;
-
-        double start = Along(position.X, position.Y) - _dragOffsetWithinThumb;
-        newOffset =
-            Math.Clamp((start - Along(TrackBounds.Left, TrackBounds.Top)) / travel, 0, 1) * MaximumOffset;
+        double thumbStart = Along(position.X, position.Y) - _dragOffsetWithinThumb;
+        newOffset = OffsetAt(Orientation, TrackBounds, ThumbBounds(offset), thumbStart, MaximumOffset) ?? offset;
         return true;
     }
 
@@ -185,8 +205,10 @@ public sealed class StandardScrollbar
     }
 
     /// <summary>The component of a pair that runs along this bar's axis.</summary>
-    private double Along(double x, double y) =>
-        Orientation == StandardScrollbarOrientation.Vertical ? y : x;
+    private double Along(double x, double y) => Along(Orientation, x, y);
+
+    private static double Along(StandardScrollbarOrientation orientation, double x, double y) =>
+        orientation == StandardScrollbarOrientation.Vertical ? y : x;
 
     private static double NonNegative(double value) =>
         double.IsFinite(value) && value >= 0

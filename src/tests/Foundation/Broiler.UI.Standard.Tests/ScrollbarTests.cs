@@ -19,6 +19,27 @@ public sealed class ScrollbarTests
     /// A bar over a pane whose content fits is chrome that reports nothing, and
     /// it costs the pane its width for the privilege.
     /// </summary>
+    [Theory]
+    [InlineData(StandardScrollbarOrientation.Vertical)]
+    [InlineData(StandardScrollbarOrientation.Horizontal)]
+    public void A_Thumb_Put_Where_An_Offset_Draws_It_Gives_That_Offset(StandardScrollbarOrientation orientation)
+    {
+        bool vertical = orientation == StandardScrollbarOrientation.Vertical;
+        BRect track = vertical ? new BRect(90, 10, 12, 200) : new BRect(10, 90, 200, 12);
+
+        foreach (double offset in new double[] { 0, 130, 800 })
+        {
+            BRect thumb = StandardScrollbar.ThumbBounds(orientation, track, viewport: 200, extent: 1000, offset, minimumLength: 18);
+
+            Assert.Equal(40, vertical ? thumb.Height : thumb.Width, 9);
+            Assert.Equal(offset, StandardScrollbar.OffsetAt(orientation, track, thumb, vertical ? thumb.Top : thumb.Left, 800)!.Value, 9);
+        }
+
+        BRect whole = StandardScrollbar.ThumbBounds(orientation, track, viewport: 200, extent: 100, offset: 0, minimumLength: 18);
+        Assert.Equal(track, whole);
+        Assert.Null(StandardScrollbar.OffsetAt(orientation, track, whole, 50, 0));
+    }
+
     [Fact]
     public void A_Bar_Shows_Only_When_Its_Axis_Does_Not_Fit()
     {
