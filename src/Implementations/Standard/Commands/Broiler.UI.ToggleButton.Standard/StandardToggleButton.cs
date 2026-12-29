@@ -235,7 +235,11 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
             BSize textSize = BTextMeasurer.Measure(display, Font).Size;
             double x = Bounds.Left + Math.Max(0, (Bounds.Width - textSize.Width) / 2);
             double y = Bounds.Top + Math.Max(0, (Bounds.Height - textSize.Height) / 2);
+
+            // Cut off at the button's own edge, as in StandardButton, rather than drawn over its neighbours.
+            context.RenderList.PushClip(Bounds);
             StandardControlPaint.DrawText(context.RenderList, display, Font, foreground, new BPoint(x, y), context.Host.Scale);
+            context.RenderList.PopClip();
         }
 
         // Keyboard navigation only, and on the fill in the label's color where the ring's own would not show

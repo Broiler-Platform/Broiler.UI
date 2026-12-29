@@ -44,6 +44,23 @@ public sealed class ToggleButtonControlTests
             command => command.Color == button.HoverBackground);
     }
 
+    [Fact]
+    public void A_Label_Wider_Than_The_Button_Is_Cut_Off_At_Its_Edge()
+    {
+        using UiSession session = new StandardUiSessionBuilder()
+            .WithDispatcher(new ImmediateUiDispatcher())
+            .Build(new TestHost(new BSize(60, 30)));
+        var button = new StandardToggleButton { Text = "A label much wider than the button" };
+        session.AddRoot(button);
+
+        List<BRenderCommand> commands = [.. session.RenderFrame().Commands];
+
+        int text = commands.FindIndex(command => command is BRenderCommand.DrawText);
+        Assert.True(text > 0);
+        Assert.Equal(button.Bounds, Assert.IsType<BRenderCommand.PushClip>(commands[text - 1]).Rect);
+        Assert.IsType<BRenderCommand.PopClip>(commands[text + 1]);
+    }
+
     private static void Click(UiSession session, BPoint position)
     {
         var route = new StandardInputRoute(session);
