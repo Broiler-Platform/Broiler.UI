@@ -92,7 +92,7 @@ public sealed class StandardToolbar : UiToolbar, IStandardThemedControl
     private static BColor? OpenLabel(StandardThemeTokens theme) => theme.StateText == theme.Text ? null : theme.StateText;
 
     /// <summary>The font the overflow chevron is drawn in.</summary>
-    public BFontStyle Font { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Theme.FontBody;
+    public BFontStyle Font { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
     public double CornerRadius { get; set => SetAndInvalidate(ref field, value, UiInvalidationKind.Render); } = StandardControlPaint.ControlRadius;

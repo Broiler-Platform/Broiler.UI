@@ -43,7 +43,7 @@ public sealed class StandardCheckBox : UiCheckBox, IStandardThemedControl
     {
         get;
         set => SetAndInvalidate(ref field, value, UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
-    } = StandardControlPaint.Theme.FontBody;
+    } = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
 
     public double BoxSize

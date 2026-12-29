@@ -41,7 +41,7 @@ public sealed class StandardComboBox : UiComboBox, IStandardThemedControl
     private BColor? _selectedForeground;
     private BColor _popupBackground = StandardControlPaint.Surface;
     private BColor _focusRing = StandardControlPaint.Focus;
-    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
+    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
     private double _itemHeight = DefaultItemHeight;
     private bool _itemHeightExplicit;
