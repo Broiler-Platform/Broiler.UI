@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Label</RootNamespace>
-    <AssemblyName>Broiler.UI.Label</AssemblyName>
-    <PackageId>Broiler.UI.Label</PackageId>
     <Description>Platform-neutral Broiler label abstraction.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ScrollView.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.ScrollView.Stage</AssemblyName>
-    <PackageId>Broiler.UI.ScrollView.Stage</PackageId>
     <Description>Stage ten-foot focus-following scroll view implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

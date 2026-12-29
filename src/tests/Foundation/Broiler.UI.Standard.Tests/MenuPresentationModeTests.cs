@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.Graphics.Text;
@@ -9,7 +6,6 @@ using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.UI.Menu;
 using Broiler.UI.Menu.Standard;
-using Broiler.UI.Standard;
 
 namespace Broiler.UI.Standard.Tests;
 

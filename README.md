@@ -47,7 +47,7 @@ dotnet add package Broiler.UI.All --prerelease
 
 ### Package Restore from NuGet.org
 
-Every Broiler component — including `Broiler.Graphics`, `Broiler.Input`, `Broiler.Documents`, and all `Broiler.UI.*` packages — resolves from **NuGet.org**. No personal access tokens, GitHub Packages credentials, or private package feeds are required. The repository's [`NuGet.config`](NuGet.config) configures `https://api.nuget.org/v3/index.json` as the exclusive package source with package source mapping.
+Every Broiler component — including `Broiler.Graphics`, `Broiler.Input`, and all `Broiler.UI.*` packages — resolves from **NuGet.org**. No personal access tokens, GitHub Packages credentials, or private package feeds are required. The repository's [`NuGet.config`](NuGet.config) configures `https://api.nuget.org/v3/index.json` as the exclusive package source with package source mapping.
 
 ## Quick Start
 
@@ -92,28 +92,35 @@ window.Content = panel;
 
 ## Packages
 
-60 packages, all targeting `net10.0`. Every package includes XML documentation, embedded symbol packages (`.snupkg`) with SourceLink support, and deterministic builds.
+One package per assembly, all targeting `net10.0`. Every package includes XML documentation, embedded symbol packages (`.snupkg`) with SourceLink support, and deterministic builds.
 
 | Package | Role |
 | --- | --- |
 | `Broiler.UI` | Neutral root: element tree, `UiSession`, layout protocol, input routing, host and accessibility contracts. No controls. |
 | `Broiler.UI.Standard` | Shared Standard-control infrastructure — theme tokens, visual states, painting and service plumbing. Exposes no concrete control. |
-| `Broiler.UI.All` | Meta-package: every contract and its Standard implementation. Dependencies only, no assembly. |
+| `Broiler.UI.Stage` | Shared infrastructure of the Stage design family for ten-foot and media surfaces (ADR [0036](docs/adr/0036-stage-design-family-and-media-controls.md)). |
+| `Broiler.UI.All` | Meta-package: every desktop contract and its Standard implementation. Dependencies only, no assembly. |
+| `Broiler.UI.Stage.All` | Meta-package: the Stage foundation, the contracts it implements, and every Stage implementation. Dependencies only, no assembly. |
 
-Each control type ships as a contract package and a `.Standard` implementation
-(`Broiler.UI.Button` and `Broiler.UI.Button.Standard`, and so on):
+Each control type ships as a contract package and, for each design family that draws it, an
+implementation (`Broiler.UI.Button`, `Broiler.UI.Button.Standard`, and `Broiler.UI.Button.Stage`):
 
-| Family | Controls |
-| --- | --- |
-| Shell | `Window`, `Dialog`, `AboutDialog`, `Tooltip`, `FileDialog`, `FontDialog`, `PrintDialog`, `ScanDialog` |
-| Layout | `Panel`, `ScrollView`, `Splitter`, `TabView` |
-| Content | `Label`, `ImageView`, `ProgressBar`, `PrintPreview` |
-| Commands | `Button`, `ToggleButton`, `Toolbar`, `Menu` |
-| Value and selection | `CheckBox`, `RadioButton`, `Slider`, `SpinBox`, `ListView`, `ComboBox`, `TreeView` |
-| Text | `Edit`, `CodeEditor`, `RichEdit`, `FormatCodeView` |
+| Family | Standard | Stage |
+| --- | --- | --- |
+| Shell | `Window`, `Dialog`, `Tooltip` | `Window`, `Dialog` |
+| Layout | `Panel`, `ScrollView`, `Splitter`, `TabView`, `Forms` | `Panel`, `ScrollView` |
+| Content | `Label`, `ImageView`, `ProgressBar`, `PrintPreview` | `Label`, `ImageView`, `ProgressBar` |
+| Commands | `Button`, `ToggleButton`, `Toolbar`, `Menu` | `Button`, `ToggleButton`, `Menu` |
+| Value and selection | `CheckBox`, `RadioButton`, `Slider`, `SpinBox`, `ListView`, `ComboBox`, `TreeView` | `Slider`, `ListView`, `ComboBox` |
+| Text | `Edit` | `Edit` |
+| Media | | `MediaCard`, `MediaStage`, `MediaTransport`, `TileGrid` |
 
-`Broiler.UI.RichEdit.Rtf` sits outside the pairing: it is an optional integration that
-adds RTF load and save to `Broiler.UI.RichEdit` through `Broiler.Documents.Rtf`.
+More controls build on these packages and live in repositories of their own:
+
+- [Broiler.UI.Extended](https://github.com/Broiler-Platform/Broiler.UI.Extended): `RichEdit` with its
+  RTF integration, `CodeEditor`, and `FormatCodeView`.
+- [Broiler.UI.Shell](https://github.com/Broiler-Platform/Broiler.UI.Shell): `AboutDialog`, `ColorDialog`,
+  `FileDialog`, `FontDialog`, `PrintDialog`, and `ScanDialog`.
 
 ### Dependency Direction
 
@@ -121,6 +128,8 @@ adds RTF load and save to `Broiler.UI.RichEdit` through `Broiler.Documents.Rtf`.
 Broiler.UI.<Control>.Standard -> Broiler.UI.<Control> -> Broiler.UI -> Broiler.Graphics
                               -> Broiler.UI.Standard  -> Broiler.UI -> Broiler.Input[.Keyboard|.Mouse|.Pen|.Text|.Touch]
 ```
+
+A `.Stage` implementation depends on `Broiler.UI.Stage` in the same way.
 
 `Broiler.UI` references only the platform-neutral `Broiler.Graphics` core and the neutral
 `Broiler.Input` abstractions. `Broiler.UI.Standard` holds shared infrastructure only and
@@ -139,34 +148,6 @@ and fails the build on a platform-specific reference, a project in the wrong dir
 an implementation reference from an abstraction, or a native handle on a public surface.
 
 ## Windows, Dialogs, and Chrome
-
-### About Dialog
-
-`StandardAboutDialog` (in `Broiler.UI.AboutDialog.Standard`) displays application metadata
-and a scrollable list of loaded Broiler component versions. The galleries open it from
-**Help → About controls**. OK or Enter accepts; Escape cancels; the title-bar close button
-closes the dialog.
-
-```csharp
-var about = new StandardAboutDialog();
-about.ProductName = "My Application";          // optional override
-about.Picture = BImageResource.FromEncoded(File.ReadAllBytes("About.png"), "image/png");
-about.PictureAltText = "Application mascot";
-about.ProductUrl = new Uri("https://example.com/");
-about.ProductUrlRequested += (_, url) => OpenWebsite(url); // application/host navigation
-await about.ShowModal(mainWindow);
-```
-
-The product name and version default to the entry assembly. Component versions are a
-snapshot of loaded `Broiler.*` assemblies, using informational version (including prerelease
-labels), then file version, then assembly version.
-
-`Picture` accepts a `Broiler.Graphics.Imaging.BImageResource` (encoded data or decoded pixels).
-Artwork preserves its aspect ratio and shrinks in compact windows. The dialog uploads through
-its own host's `IUiImageHost`, releases handles on replacement/detachment, and uploads again
-after moving to another host. A host without image support omits the artwork. `ProductUrl` is
-optional and accepts absolute HTTP(S) URLs; the website button supports pointer and keyboard
-activation without closing the dialog. Handle `ProductUrlRequested` to perform navigation.
 
 ### Secondary Window Break-Out
 
@@ -212,40 +193,23 @@ way.
 Moves and resizes are delegated to the host platform window manager via `BeginMoveDrag`
 and `BeginResizeDrag`, preserving native window snapping and drag dynamics.
 
-## Rich Text, Code Editing, and Formatting
-
-### StandardRichEdit
-
-`StandardRichEdit` provides a full-featured, flow-based rich text editor backed by `Broiler.Documents.Model`:
-- **Rich Formatting**: Font families, font sizes, bold, italic, underline, strikethrough, foreground and background colors.
-- **Paragraphs & Lists**: Text alignment (left, center, right, justify), paragraph indentation, custom tab stops, bulleted lists, and numbered lists.
-- **Tables**: Rich table insertion, column/row manipulation, and nested document formatting.
-- **Context Menu**: Full context menu with Cut, Copy, Paste, character formatting, paragraph styles, and list options.
-- **Images**: Seamless rendering of pictures from both encoded bytes and pre-decoded raw pixel samples (`BPixelBuffer` via `IUiImageHost.CreateImage`), with cropping and mask application.
-- **RTF Support**: Optional RTF file import and export via the `Broiler.UI.RichEdit.Rtf` integration package.
-
-### CodeEditor & Formatting Codes
-
-- `StandardCodeEditor`: High-performance source code editor with line numbering, virtualized scrolling, and syntax tokens.
-- `StandardFormatCodeView`: Visual projection of document formatting codes side-by-side with document models, enabling precise inspection and debugging of styling runs.
-
 ## Repository Layout
 
 ```text
-src/Foundation/                  Broiler.UI and Broiler.UI.Standard
+src/Foundation/                  Broiler.UI, Broiler.UI.Standard, and Broiler.UI.Stage
 src/Abstractions/<family>/       One contract assembly per control type
-src/Implementations/Standard/    One Standard implementation per contract
-src/Integrations/                Optional host integrations (RichEdit RTF)
-src/Bundles/                     The Broiler.UI.All meta-package
+src/Implementations/Standard/    The Standard implementations
+src/Implementations/Stage/       The Stage implementations
+src/Bundles/                     The Broiler.UI.All and Broiler.UI.Stage.All meta-packages
 src/tests/                       xUnit suites, grouped by family
-src/samples/                     Win32, Linux, WebAssembly, and RichEdit sample hosts
+src/samples/                     Win32, Linux, and WebAssembly sample hosts
 eng/                             Vendored packaging metadata, tools, and build props
 docs/                            Developer guide, roadmap, and ADRs
 .github/workflows/               CI and publish pipelines
 Broiler.UI.slnx                  Solution over every project in src/
 ```
 
-`Directory.Packages.props` (NuGet Central Package Management) holds every package version, including the pins for external Broiler dependencies; project files declare `PackageReference` items without versions. Shared test SDK and xUnit references live in `src/tests/Directory.Build.props`.
+`Directory.Packages.props` (NuGet Central Package Management) holds every package version, including the pins for external Broiler dependencies; project files declare `PackageReference` items without versions. The settings every library shares are in `src/Directory.Build.props`; test SDK and xUnit references live in `src/tests/Directory.Build.props`.
 
 ## Building and Testing
 
@@ -275,9 +239,6 @@ Run sample hosts across platforms:
 # Win32 control gallery with owner-drawn chrome
 dotnet run --project src/samples/Win32/Broiler.UI.Win32.Demo -c Release-Windows
 
-# Win32 RichEdit editor sample
-dotnet run --project src/samples/RichEdit.Win32/Broiler.UI.RichEdit.Win32.Demo -c Release-Windows
-
 # Linux OpenGL sample
 dotnet run --project src/samples/Linux/Broiler.UI.Linux.Demo -c Release-Linux -- --window --input --interactive
 ```
@@ -296,14 +257,14 @@ dotnet build Broiler.UI.slnx -c Release
 
 ## Continuous Integration and Releases
 
-- **CI**: Runs on every push to `main` and pull requests. Executes graph checks, builds `Release`, runs all test suites with TRX generation, packs all 60 NuGet packages, and verifies a fresh consumer restore from NuGet.org without pushing. A second job builds `Release-Windows`, which includes the Win32 demo, and runs all test suites on Windows, including the DirectWrite tests that need it.
+- **CI**: Runs on every push to `main` and pull requests. Executes graph checks, builds `Release`, runs all test suites with TRX generation, packs every NuGet package, and verifies a fresh consumer restore from NuGet.org without pushing. A second job builds `Release-Windows`, which includes the Win32 demo, and runs all test suites on Windows, including the DirectWrite tests that need it.
 - **Publishing**: The publish workflow (`publish.yml`) resolves the next preview version against **NuGet.org** using `eng/resolve-preview-version.mjs`, validates consumer restore using `eng/verify-feed.ps1 -Target nuget`, and pushes packages directly to **NuGet.org** using the `NUGET_TOKEN` secret. GitHub Packages is not used.
 
 ## Documentation
 
 - [Developer Guide](docs/developer-guide.md): In-depth guide for contributors, covering architecture, testing, and creating controls.
 - [Current Roadmap](docs/roadmap.md): Planned work, touch gestures, and release milestones.
-- [ADR Index](docs/adr/README.md): Architecture Decision Records (0001–0026).
+- [ADR Index](docs/adr/README.md): Architecture Decision Records (0001–0036).
 - [Human-Review Record](HUMAN_REVIEW.md): Revision-scoped human sign-off status.
 
 ## License

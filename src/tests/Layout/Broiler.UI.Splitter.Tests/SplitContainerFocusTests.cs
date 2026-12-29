@@ -1,8 +1,6 @@
-using System.Linq;
 using Broiler.Graphics.Geometry;
 using Broiler.UI.Splitter.Standard;
 using Broiler.UI.Standard;
-using Xunit;
 
 namespace Broiler.UI.Splitter.Tests;
 

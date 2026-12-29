@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 
 namespace Broiler.UI.Splitter;

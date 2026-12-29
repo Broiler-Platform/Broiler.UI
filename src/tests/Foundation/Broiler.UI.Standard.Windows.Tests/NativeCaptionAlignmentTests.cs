@@ -9,8 +9,6 @@ using Broiler.UI.ListView;
 using Broiler.UI.ListView.Standard;
 using Broiler.UI.Menu;
 using Broiler.UI.Menu.Standard;
-using Broiler.UI.Standard;
-using Broiler.UI.Window.Standard;
 
 namespace Broiler.UI.Standard.Windows.Tests;
 

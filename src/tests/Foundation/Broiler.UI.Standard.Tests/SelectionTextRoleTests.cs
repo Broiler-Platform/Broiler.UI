@@ -1,12 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.UI.ListView;
 using Broiler.UI.ListView.Standard;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

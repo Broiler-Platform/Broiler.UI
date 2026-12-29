@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;

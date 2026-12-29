@@ -1,14 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
 using Broiler.UI.Label;
 using Broiler.UI.Label.Standard;
 using Broiler.UI.ScrollView;
 using Broiler.UI.ScrollView.Standard;
-using Broiler.UI.TabView;
 using Broiler.UI.TabView.Standard;
 
 namespace Broiler.UI.Standard.Tests;

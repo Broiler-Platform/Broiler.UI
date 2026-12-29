@@ -1,5 +1,4 @@
 using Broiler.Graphics.Color;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

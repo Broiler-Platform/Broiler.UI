@@ -1,15 +1,9 @@
-using System;
-using System.Linq;
-using Broiler.Graphics;
 using Broiler.Graphics.Geometry;
-using Broiler.Graphics.Windowing;
 using Broiler.Input;
-using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.Standard;
 using Broiler.UI.Toolbar.Standard;
-using Xunit;
 
 namespace Broiler.UI.Toolbar.Tests;
 

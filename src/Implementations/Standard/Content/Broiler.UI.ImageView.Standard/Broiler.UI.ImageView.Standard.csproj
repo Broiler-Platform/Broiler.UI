@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ImageView.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.ImageView.Standard</AssemblyName>
-    <PackageId>Broiler.UI.ImageView.Standard</PackageId>
     <Description>Standard platform-neutral Broiler image view implementation.</Description>
   </PropertyGroup>
 

@@ -1,5 +1,4 @@
 using System;
-using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
@@ -52,7 +51,7 @@ public sealed class StandardButton : UiButton, IStandardThemedControl
     private BColor _secondaryHoverBackground = StandardControlPaint.StateFill;
     private BColor? _secondaryHoverForeground = HoverLabel(StandardControlPaint.Theme);
     private BColor _secondaryPressedBackground = StandardControlPaint.SurfaceDisabled;
-    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
+    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
     private double _paddingX = 14;
     private double _paddingY = 7;

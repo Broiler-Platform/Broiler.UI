@@ -1,0 +1,16 @@
+<Project>
+  <!-- Keep the component's build and packaging defaults when MSBuild discovers
+       this nearer props file for the projects below src/. The test suites have
+       their own, src/tests/Directory.Build.props. -->
+  <Import Project="$(MSBuildThisFileDirectory)..\Directory.Build.props" />
+
+  <!-- What every library shares. Its assembly, root namespace and package are
+       named after the project file, which are the SDK's defaults. TargetFramework
+       stays in each project: the architecture tests read it there. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors Condition="!$(MSBuildProjectName.EndsWith('.Demo'))">true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

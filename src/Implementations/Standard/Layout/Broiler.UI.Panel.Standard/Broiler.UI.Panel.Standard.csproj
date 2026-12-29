@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Panel.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.Panel.Standard</AssemblyName>
-    <PackageId>Broiler.UI.Panel.Standard</PackageId>
     <Description>Standard platform-neutral Broiler panel implementation.</Description>
   </PropertyGroup>
 

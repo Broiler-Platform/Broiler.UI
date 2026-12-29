@@ -1,5 +1,4 @@
 using System;
-using Broiler.Graphics;
 using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.RenderList;
@@ -52,7 +51,7 @@ public sealed class StandardToggleButton : UiToggleButton, IStandardThemedContro
     private BColor _pressedBackground = UnthemedStateFill(BColor.FromArgb(0xFF, 0xD8, 0xE8, 0xFC));
     private BColor _hoverBackground = BColor.FromArgb(0xFF, 0xF2, 0xF7, 0xFF);
     private BColor _focusRing = StandardControlPaint.Focus;
-    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
+    private BFontStyle _font = StandardControlPaint.Theme.FontBody;
     private BFontStyle _themeFont = StandardControlPaint.Theme.FontBody;
     private double _paddingX = 14;
     private double _paddingY = 7;

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Slider</RootNamespace>
-    <AssemblyName>Broiler.UI.Slider</AssemblyName>
-    <PackageId>Broiler.UI.Slider</PackageId>
     <Description>Platform-neutral Broiler slider abstraction.</Description>
   </PropertyGroup>
 

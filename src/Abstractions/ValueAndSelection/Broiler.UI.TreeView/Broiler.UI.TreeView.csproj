@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.TreeView</RootNamespace>
-    <AssemblyName>Broiler.UI.TreeView</AssemblyName>
-    <PackageId>Broiler.UI.TreeView</PackageId>
     <Description>Platform-neutral virtualized tree abstraction with a lazy hierarchical data source.</Description>
   </PropertyGroup>
 

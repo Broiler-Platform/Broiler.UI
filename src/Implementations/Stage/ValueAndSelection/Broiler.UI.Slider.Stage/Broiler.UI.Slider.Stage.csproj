@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Slider.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.Slider.Stage</AssemblyName>
-    <PackageId>Broiler.UI.Slider.Stage</PackageId>
     <Description>Stage ten-foot media scrubbing and value slider implementation for Broiler.UI.</Description>
   </PropertyGroup>
 

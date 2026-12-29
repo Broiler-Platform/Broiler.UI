@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.Splitter</RootNamespace>
-    <AssemblyName>Broiler.UI.Splitter</AssemblyName>
-    <PackageId>Broiler.UI.Splitter</PackageId>
     <Description>Platform-neutral keyboard-operable splitter abstraction.</Description>
   </PropertyGroup>
 

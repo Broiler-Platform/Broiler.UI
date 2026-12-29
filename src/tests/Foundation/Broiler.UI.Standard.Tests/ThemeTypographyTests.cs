@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.Text;
 using Broiler.UI.Button.Standard;
@@ -10,7 +7,6 @@ using Broiler.UI.Forms.Standard;
 using Broiler.UI.Label.Standard;
 using Broiler.UI.ListView.Standard;
 using Broiler.UI.TabView.Standard;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

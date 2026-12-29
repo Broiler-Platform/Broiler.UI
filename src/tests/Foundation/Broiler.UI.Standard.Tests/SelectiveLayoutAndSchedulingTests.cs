@@ -1,15 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Threading;
-using Broiler.Graphics;
-using Broiler.Graphics.Color;
 using Broiler.Graphics.Geometry;
 using Broiler.Graphics.Text;
-using Broiler.Graphics.Windowing;
 using Broiler.Input;
-using Broiler.Input.Keyboard;
 using Broiler.Input.Mouse;
 using Broiler.UI.Button.Standard;
 using Broiler.UI.ComboBox;
@@ -18,7 +9,6 @@ using Broiler.UI.Label;
 using Broiler.UI.Label.Standard;
 using Broiler.UI.ListView.Standard;
 using Broiler.UI.SpinBox.Standard;
-using Xunit;
 
 namespace Broiler.UI.Standard.Tests;
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ProgressBar.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.ProgressBar.Standard</AssemblyName>
-    <PackageId>Broiler.UI.ProgressBar.Standard</PackageId>
     <Description>Standard platform-neutral Broiler progress bar implementation.</Description>
   </PropertyGroup>
 

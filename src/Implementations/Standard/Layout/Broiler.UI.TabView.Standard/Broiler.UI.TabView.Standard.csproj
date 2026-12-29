@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.TabView.Standard</RootNamespace>
-    <AssemblyName>Broiler.UI.TabView.Standard</AssemblyName>
-    <PackageId>Broiler.UI.TabView.Standard</PackageId>
     <Description>Standard platform-neutral Broiler tab view implementation.</Description>
   </PropertyGroup>
 

@@ -2,13 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RootNamespace>Broiler.UI.ListView.Stage</RootNamespace>
-    <AssemblyName>Broiler.UI.ListView.Stage</AssemblyName>
-    <PackageId>Broiler.UI.ListView.Stage</PackageId>
     <Description>Stage ten-foot list view implementation for queues, folders, and settings in Broiler.UI.</Description>
   </PropertyGroup>
 
