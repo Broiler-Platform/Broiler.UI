@@ -632,7 +632,7 @@ public abstract class UiWindow : UiElement
             string.IsNullOrWhiteSpace(Title) ? GetType().Name : Title,
             Bounds,
             CreateSemanticState(),
-            CreateChildSemanticNodes());
+            GetChildSemanticNodes());
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Medium; Resources=3; Fingerprint=TBF
     // Broiler-Falsified-If: attaching a window to a session whose host is chrome-capable leaves the host showing a title other than the window's
@@ -693,23 +693,6 @@ public abstract class UiWindow : UiElement
         if (IsActive)
             state |= UiSemanticState.Focused;
         return state;
-    }
-
-    // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=4; Fingerprint=TBF
-    // Broiler-Human:        PENDING
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
-    {
-        if (Children.Count == 0)
-            return [];
-
-        var nodes = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                nodes.Add(child.GetSemanticNode());
-        }
-
-        return nodes;
     }
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=1; Fingerprint=TBF

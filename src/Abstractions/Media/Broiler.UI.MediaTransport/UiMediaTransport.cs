@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 
 namespace Broiler.UI.MediaTransport;
@@ -222,18 +221,11 @@ public abstract class UiMediaTransport : UiElement
 
     protected override UiSemanticNode GetSemanticNodeCore()
     {
-        var children = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                children.Add(child.GetSemanticNode());
-        }
-
         return new UiSemanticNode(
             UiSemanticRole.Toolbar,
             "Playback controls",
             Bounds,
             Visibility == UiVisibility.Visible ? UiSemanticState.Visible | UiSemanticState.Enabled : UiSemanticState.None,
-            children);
+            GetChildSemanticNodes());
     }
 }

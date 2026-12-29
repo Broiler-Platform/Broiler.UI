@@ -138,6 +138,27 @@ public sealed class AccessibleNamingAndHiddenContentTests
     }
 
     [Fact]
+    public void AContainerInHiddenContentReportsNoChildrenWhateverItsType()
+    {
+        var plain = new Plain();
+        var panel = new StandardPanel();
+        plain.AddChild(new StandardLabel { Text = "In a plain element" });
+        panel.AddChild(new StandardLabel { Text = "In a panel" });
+        var content = new StandardPanel();
+        content.AddChild(plain);
+        content.AddChild(panel);
+        var root = new Plain();
+        root.AddChild(content);
+        Assert.Single(plain.GetSemanticNode().Children);
+        Assert.Single(panel.GetSemanticNode().Children);
+
+        Plain.Hide(content);
+
+        Assert.Empty(plain.GetSemanticNode().Children);
+        Assert.Empty(panel.GetSemanticNode().Children);
+    }
+
+    [Fact]
     public void HiddenChildrenAreLeftOutOfTheDefaultSemanticChildren()
     {
         var parent = new Plain();

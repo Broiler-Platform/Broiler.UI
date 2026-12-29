@@ -86,7 +86,7 @@ public abstract class UiPanel : UiElement
             string.Empty,
             Bounds,
             Visibility == UiVisibility.Visible ? UiSemanticState.Visible : UiSemanticState.None,
-            CreateChildSemanticNodes());
+            GetChildSemanticNodes());
 
     // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=0; Fingerprint=TBF
     // Broiler-Falsified-If: GetDock returns a removed child's old dock instead of Fill after RemoveChild
@@ -94,23 +94,5 @@ public abstract class UiPanel : UiElement
     protected override void OnChildRemoved(UiElement child)
     {
         _docks.Remove(child);
-    }
-
-    // Broiler-AI:           Origin=AI; IP=Low; Security=Low; Resources=4; Fingerprint=TBF
-    // Broiler-Falsified-If: a Collapsed child appears among the panel's semantic children
-    // Broiler-Human:        PENDING
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
-    {
-        if (Children.Count == 0)
-            return [];
-
-        var nodes = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                nodes.Add(child.GetSemanticNode());
-        }
-
-        return nodes;
     }
 }

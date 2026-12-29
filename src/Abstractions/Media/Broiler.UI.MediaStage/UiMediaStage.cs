@@ -149,20 +149,13 @@ public abstract class UiMediaStage : UiElement
 
     protected override UiSemanticNode GetSemanticNodeCore()
     {
-        var children = new List<UiSemanticNode>(Children.Count);
-        foreach (UiElement child in Children)
-        {
-            if (child.Visibility != UiVisibility.Collapsed && !child.IsHiddenFromAccessibility)
-                children.Add(child.GetSemanticNode());
-        }
-
         string name = string.IsNullOrWhiteSpace(_headline) ? "Media stage" : _headline;
         return new UiSemanticNode(
             UiSemanticRole.Panel,
             name,
             Bounds,
             Visibility == UiVisibility.Visible ? UiSemanticState.Visible | UiSemanticState.Enabled : UiSemanticState.None,
-            children)
+            GetChildSemanticNodes())
         {
             Description = string.IsNullOrWhiteSpace(_metadataText) ? null : _metadataText,
         };

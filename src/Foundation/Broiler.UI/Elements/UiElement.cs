@@ -791,7 +791,7 @@ public abstract class UiElement : IDisposable, IUiFocusable
             string.Empty,
             Bounds,
             Visibility == UiVisibility.Visible ? UiSemanticState.Visible : UiSemanticState.None,
-            CreateChildSemanticNodes(),
+            GetChildSemanticNodes(),
             null,
             SemanticId);
 
@@ -873,9 +873,14 @@ public abstract class UiElement : IDisposable, IUiFocusable
 
     protected void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-    private IReadOnlyList<UiSemanticNode> CreateChildSemanticNodes()
+    /// <summary>
+    /// For <see cref="GetSemanticNodeCore"/> of a container: the nodes of the children assistive technology is told
+    /// about, which leaves out those that are collapsed or that the container hides (see
+    /// <see cref="SetHiddenFromAccessibility"/>). None at all while this element is itself in hidden content.
+    /// </summary>
+    protected IReadOnlyList<UiSemanticNode> GetChildSemanticNodes()
     {
-        if (_children.Count == 0)
+        if (_children.Count == 0 || IsHiddenFromAccessibility)
             return [];
 
         var nodes = new List<UiSemanticNode>(_children.Count);
